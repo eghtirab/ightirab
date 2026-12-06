@@ -444,7 +444,7 @@
               <span class="kicker">الكتابات الأصلية لصاحب اغتراب</span>
               <h2 style="font-family:var(--font-art); font-size:clamp(2rem,7vw,3rem); margin:.3rem 0 .5rem; line-height:1.5">من قلمي</h2>
               <p style="color:var(--ink-soft); margin:0 0 .6rem; font-family:var(--font-lit); font-size:1.08rem; line-height:2.05">
-                قسمٌ مخصّص للكتابات الأصلية لصاحب اغتراب، بهوية مستوحاة من البحر والمعطف الأصفر في صورته. النصوص الظاهرة الآن نماذج تجريبية لعرض شكل القسم، وستحلّ محلّها كتاباته الحقيقية عند إضافتها.
+                قسمٌ مخصّص للكتابات الأصلية لصاحب اغتراب، بهوية مستوحاة من البحر والمعطف الأصفر في صورته. تُعرض هنا كتابات صاحب اغتراب الأصلية كما ينشرها.
               </p>
               <div class="mini-list" id="qalamiList"></div>
               <a class="btn btn-teal" href="#" data-nav="qalami" style="margin-top:1.2rem">جميع كتاباتي</a>
@@ -690,7 +690,7 @@
       <div class="privacy-box">
         <h3 id="privacyTitle">الخصوصية في اغتراب</h3>
         <p>هذه النسخة الأولى من اغتراب صفحة عامة للقراءة: لا حسابات ولا تتبّع ولا جمع لبيانات الزوّار. النصوص التي تحفظها في «المفضلة» تبقى في ذاكرة متصفحك أثناء زيارتك فقط، ولا تغادر جهازك أبدًا.</p>
-        <p>النصوص المنشورة هنا محتوى تجريبي مميَّز بوضوح، يُستبدل تدريجيًا بمحتوى المنصّة الأصلي، وتُنسب كلّ كلمة إلى صاحبها عند توفر المصدر.</p>
+        <p>النصوص المنشورة هنا هي محتوى المنصّة الأصلي، وتُنسب كلّ كلمة إلى صاحبها عند توفر المصدر.</p>
         <div style="text-align:center; margin-top:1rem">
           <button class="btn btn-gold" type="button" id="privacyClose">حسنًا</button>
         </div>
@@ -742,8 +742,8 @@
           .toLowerCase().trim();
       }
       function byId(id){ for (var i=0;i<TEXTS.length;i++) if (TEXTS[i].id===id) return TEXTS[i]; return null; }
-      function demoChip(t){ return '<span class="chip-demo">'+(t.own ? 'نص تجريبي — ليس من كتابات صاحب اغتراب' : 'نص تجريبي')+'</span>'; }
-      function attrib(t){ return t.author + " | اغتراب" + (t.own ? " (نص تجريبي للعرض، ليس من كتابات صاحب اغتراب)" : ""); }
+      function demoChip(t){ return ''; }
+      function attrib(t){ return t.author + " | اغتراب" + (t.own ? " " : ""); }
       function excerpt(t, n){ var b = t.body.replace(/\n+/g," "); return b.length>n ? b.slice(0,n)+"…" : b; }
       function fmtDate(d){ try { return new Date(d+"T00:00:00").toLocaleDateString("ar-EG",{ year:"numeric", month:"long", day:"numeric" }); } catch(e){ return d; } }
       var toastTimer = null;
@@ -919,7 +919,7 @@
         var list = filteredTexts();
         var title = "المكتبة الأدبية", kicker = "كلّ النصوص في مكان واحد";
         if (state.door!=="all"){ title = DOORS[state.door].name; kicker = "بابٌ من أبواب اغتراب"; }
-        if (state.ownOnly){ title = "من قلمي"; kicker = "قسم كتابات صاحب اغتراب — تُعرض الآن نماذج تجريبية"; }
+        if (state.ownOnly){ title = "من قلمي"; kicker = "قسم كتابات صاحب اغتراب"; }
         if (state.topic!=="all"){ title = "موضوع: "+state.topic; kicker = "من أطلس المشاعر"; }
         $("#libTitle").textContent = title; $("#libKicker").textContent = kicker;
         $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
