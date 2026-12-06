@@ -320,6 +320,44 @@
       .back-link{ display:inline-flex; align-items:center; gap:.4rem; color:var(--ink-soft); text-decoration:none; font-size:.92rem; min-height:2.5rem; }
       .back-link:hover{ color:var(--ink); }
 
+
+      /* text images */
+      .tcard-img{ width:100%; height:190px; object-fit:cover; border-radius:10px; display:block; }
+      .feat-card .tcard-img{ height:260px; }
+      .daily-img{ width:100%; max-height:360px; object-fit:cover; border-radius:8px; display:block; margin:0 auto 1.2rem; position:relative; z-index:2; }
+      .reader-img{ width:100%; max-height:420px; object-fit:cover; border-radius:8px; display:block; margin:1rem auto 0; position:relative; z-index:2; }
+
+      /* ---------- admin ---------- */
+      .admin-wrap{ padding-bottom:6rem; }
+      .admin-card{ background:var(--card); border:1px solid var(--line-soft); border-radius:16px; padding:1.4rem 1.5rem; margin-bottom:1.2rem; box-shadow:0 8px 26px rgba(0,0,0,.10); }
+      .admin-card h3{ font-family:var(--font-art); font-size:1.45rem; margin:0 0 .4rem; line-height:1.6; }
+      .admin-card p.hint{ color:var(--ink-soft); font-size:.92rem; margin:.2rem 0 .9rem; line-height:1.9; }
+      .admin-label{ display:block; font-size:.85rem; font-weight:700; color:var(--ink-soft); margin:.8rem 0 .3rem; }
+      .admin-input, .admin-select, .admin-textarea{
+        width:100%; background:var(--surface); border:1px solid var(--line-soft); border-radius:10px;
+        padding:.55rem .9rem; color:var(--ink); font-family:var(--font-ui); font-size:.98rem; min-height:2.7rem;
+      }
+      .admin-textarea{ font-family:var(--font-lit); line-height:2; min-height:9rem; resize:vertical; }
+      .admin-grid2{ display:grid; grid-template-columns:1fr; gap:0 1rem; }
+      @media (min-width:760px){ .admin-grid2{ grid-template-columns:1fr 1fr; } }
+      .admin-row{ display:flex; gap:.55rem; flex-wrap:wrap; align-items:center; margin-top:1rem; }
+      .admin-item{ display:flex; gap:.7rem; align-items:center; padding:.75rem .2rem; border-bottom:1px solid var(--line-soft); flex-wrap:wrap; }
+      .admin-item:last-child{ border-bottom:0; }
+      .admin-item .ai-t{ font-family:var(--font-lit); font-weight:700; font-size:1.05rem; }
+      .admin-item .ai-m{ color:var(--ink-faint); font-size:.8rem; }
+      .admin-item .ai-btns{ margin-inline-start:auto; display:flex; gap:.4rem; flex-wrap:wrap; }
+      .admin-status{ border-radius:12px; padding:.8rem 1.1rem; font-size:.95rem; margin-top:1rem; display:none; line-height:1.9; }
+      .admin-status.show{ display:block; }
+      .admin-status.ok{ background:color-mix(in srgb, var(--teal) 16%, transparent); border:1px solid var(--teal); }
+      .admin-status.err{ background:rgba(200,60,60,.12); border:1px solid rgba(200,60,60,.55); }
+      .admin-status.busy{ background:color-mix(in srgb, var(--gold) 14%, transparent); border:1px solid var(--line); }
+      .token-state{ font-size:.9rem; font-weight:700; }
+      .token-state.on{ color:var(--teal-l); }
+      html[data-theme="light"] .token-state.on{ color:var(--teal); }
+      .admin-publish{ position:sticky; bottom:4.6rem; z-index:40; background:color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter:blur(10px); border:1px solid var(--gold); border-radius:16px; padding:1rem 1.2rem; box-shadow:var(--shadow); }
+      @media (min-width:821px){ .admin-publish{ bottom:1rem; } }
+      .img-preview{ max-width:100%; max-height:220px; object-fit:cover; border-radius:10px; display:block; margin-top:.6rem; }
+
       /* toast */
       .toast{
         position:fixed; bottom:5.6rem; inset-inline-start:50%; transform:translate(50%, 20px); z-index:90;
@@ -494,6 +532,7 @@
           <a href="#" data-nav="library">المكتبة</a>
           <a href="#" data-nav="favorites">المفضلة</a>
           <button type="button" id="privacyBtn">الخصوصية</button>
+          <button type="button" id="adminBtn">دخول المدير</button>
         </div>
         <p class="fsmall">اغتراب © ٢٠٢٦ — تُحفظ النصوص لأصحابها، وتُنسب الكلمات إلى قائليها.</p>
       </footer>
@@ -544,6 +583,119 @@
       </div>
     </main>
 
+
+    <!-- ======= ADMIN ======= -->
+    <main class="view" id="view-admin">
+      <div class="wrap admin-wrap">
+        <div class="page-head">
+          <span class="kicker">للمالك وحده — بمفتاح GitHub الخاص</span>
+          <h2>لوحة إدارة اغتراب</h2>
+          <p>عدّل النصوص والأبواب ومختارة اليوم، ثم اضغط «حفظ ونشر» فيُكتب التحديث إلى مستودع GitHub نفسه ويظهر على الموقع العام خلال دقيقة تقريبًا.</p>
+        </div>
+
+        <section class="admin-card" aria-labelledby="admTokenH">
+          <h3 id="admTokenH">مفتاح GitHub</h3>
+          <p class="hint">أنشئ مفتاح وصول دقيقًا (Fine-grained personal access token) من إعدادات GitHub، واختر مستودع <bdi>eghtirab/ightirab</bdi> وحده، وامنحه صلاحية <bdi>Contents: Read and write</bdi>، ثم الصقه هنا مرة واحدة. يُحفظ في متصفح جهازك فقط، ولا يراه الزوّار، وبدونه يرفض GitHub أي حفظ.</p>
+          <p class="token-state" id="tokenState"></p>
+          <label class="admin-label" for="tokenInput">مفتاح الوصول (Personal access token)</label>
+          <input class="admin-input" type="password" id="tokenInput" placeholder="github_pat_…" autocomplete="off" dir="ltr" style="text-align:left" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-gold" id="tokenSaveBtn" style="min-height:2.6rem">حفظ المفتاح والتحقق منه</button>
+            <button type="button" class="btn btn-line" id="tokenRemoveBtn" style="min-height:2.6rem">إزالة المفتاح من هذا الجهاز</button>
+            <a class="btn btn-line" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="min-height:2.6rem">إنشاء مفتاح جديد في GitHub</a>
+          </div>
+          <div class="admin-status" id="tokenStatus" role="status"></div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admDailyH">
+          <h3 id="admDailyH">مختارة اليوم</h3>
+          <p class="hint">اختر النص الذي يتصدّر الصفحة الرئيسية، ثم انشر من الأسفل.</p>
+          <label class="admin-label" for="adminDailySelect">نص مختارة اليوم</label>
+          <select class="admin-select" id="adminDailySelect"></select>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admDoorsH">
+          <h3 id="admDoorsH">إدارة الأبواب الأدبية</h3>
+          <p class="hint">عدّل عنوان أي باب أو وصفه، أو أضف بابًا جديدًا. لا يمكن حذف بابٍ فيه نصوص — انقل نصوصه أولًا أو احذفها.</p>
+          <div id="adminDoorList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="newDoorName">اسم باب جديد</label>
+          <input class="admin-input" type="text" id="newDoorName" placeholder="مثال: خواطر مسائية" />
+          <label class="admin-label" for="newDoorShort">الاسم المختصر</label>
+          <input class="admin-input" type="text" id="newDoorShort" placeholder="مثال: الخواطر" />
+          <label class="admin-label" for="newDoorDesc">وصف الباب</label>
+          <textarea class="admin-textarea" id="newDoorDesc" style="min-height:5rem" placeholder="سطر أو سطران يصفان روح هذا الباب…"></textarea>
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="addDoorBtn" style="min-height:2.6rem">＋ إضافة الباب</button>
+          </div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admTextsH">
+          <h3 id="admTextsH">النصوص</h3>
+          <p class="hint">أضف نصًا جديدًا أو عدّل أي نص أو احذفه. التعديلات تظهر هنا فورًا، ولا تصل إلى الموقع العام إلا بعد «حفظ ونشر».</p>
+          <div class="admin-row" style="margin-top:0">
+            <button type="button" class="btn btn-gold" id="newTextBtn" style="min-height:2.6rem">＋ نص جديد</button>
+          </div>
+          <div id="adminTextList"></div>
+        </section>
+
+        <section class="admin-card" id="adminFormCard" hidden aria-labelledby="admFormH">
+          <h3 id="admFormH">تحرير نص</h3>
+          <input type="hidden" id="fId" />
+          <label class="admin-label" for="fTitle">العنوان</label>
+          <input class="admin-input" type="text" id="fTitle" />
+          <div class="admin-grid2">
+            <div>
+              <label class="admin-label" for="fDoor">الباب / القسم</label>
+              <select class="admin-select" id="fDoor"></select>
+            </div>
+            <div>
+              <label class="admin-label" for="fType">النوع</label>
+              <input class="admin-input" type="text" id="fType" placeholder="تأمل، شعر، رسالة، موعظة…" />
+            </div>
+            <div>
+              <label class="admin-label" for="fAuthor">الكاتب</label>
+              <input class="admin-input" type="text" id="fAuthor" />
+            </div>
+            <div>
+              <label class="admin-label" for="fSource">المصدر</label>
+              <input class="admin-input" type="text" id="fSource" />
+            </div>
+            <div>
+              <label class="admin-label" for="fDate">تاريخ النشر</label>
+              <input class="admin-input" type="date" id="fDate" dir="ltr" style="text-align:right" />
+            </div>
+            <div>
+              <label class="admin-label" for="fTopics">الموضوعات (افصل بينها بفاصلة عربية «،»)</label>
+              <input class="admin-input" type="text" id="fTopics" />
+            </div>
+          </div>
+          <label class="admin-label">نص من قلمي؟</label>
+          <button type="button" class="toggle-btn" id="fOwn" aria-pressed="false">✎ من قلمي</button>
+          <label class="admin-label" for="fImage">صورة اختيارية — رابط مباشر</label>
+          <input class="admin-input" type="url" id="fImage" placeholder="https://… أو images/اسم-الصورة.jpg بعد الرفع" dir="ltr" style="text-align:left" />
+          <label class="admin-label" for="fImageFile">أو ارفع صورة من جهازك (تُرفع إلى مجلد images في المستودع عند النشر)</label>
+          <input class="admin-input" type="file" id="fImageFile" accept="image/*" />
+          <img class="img-preview" id="fImagePreview" alt="" hidden />
+          <label class="admin-label" for="fBody">نص النص (حافظ على التشكيل والفقرات والأسطر كما هي)</label>
+          <textarea class="admin-textarea" id="fBody" style="min-height:14rem"></textarea>
+          <div class="admin-row">
+            <button type="button" class="btn btn-gold" id="formSaveBtn" style="min-height:2.6rem">حفظ النص في القائمة</button>
+            <button type="button" class="btn btn-line" id="formCancelBtn" style="min-height:2.6rem">إلغاء</button>
+          </div>
+          <p class="hint">«حفظ النص في القائمة» يثبّت التعديل داخل اللوحة فقط؛ النشر الفعلي على الموقع يكون بزر «حفظ ونشر إلى GitHub» في الأسفل.</p>
+        </section>
+
+        <div class="admin-publish">
+          <div class="admin-row" style="margin-top:0">
+            <button type="button" class="btn btn-gold" id="publishBtn">حفظ ونشر إلى GitHub</button>
+            <button type="button" class="btn btn-line" id="adminBackBtn">معاينة الموقع</button>
+          </div>
+          <div class="admin-status" id="publishStatus" role="status"></div>
+        </div>
+      </div>
+    </main>
+
     <!-- bottom nav -->
     <div class="bottomnav" role="navigation" aria-label="تنقل سفلي">
       <nav>
@@ -567,65 +719,322 @@
       </div>
     </div>
 
+    <script type="application/json" id="ightirab-data">
+{
+  "doors": {
+    "nathr": {
+      "name": "كلامٌ مَنثورٌ",
+      "short": "النثر",
+      "desc": "النثر والخواطر والنصوص الأدبية والتأملات الإنسانية، على ورقٍ عاجيّ وحبرٍ لا يجفّ.",
+      "cls": "door-nathr",
+      "glyph": "ن"
+    },
+    "shiir": {
+      "name": "شِعرٌ مَرصوفٌ",
+      "short": "الشعر",
+      "desc": "الشعر والأبيات والقصائد، حيث تصطفّ الكلمات كما تصطفّ النجوم في ليلٍ بحريّ صافٍ.",
+      "cls": "door-shiir",
+      "glyph": "ش"
+    },
+    "mawris": {
+      "name": "مَوعِظةٌ بالِغةٌ ورسالةٌ بَليغةٌ",
+      "short": "الموعظة والرسالة",
+      "desc": "المواعظ والحِكم والرسائل الوجدانية في بابٍ واحد: تأملاتٌ إيمانية بسكينةٍ خضراء، ورسائل مكتوبة بحبرٍ دافئ ومختومةً بشوقٍ لا يبهت.",
+      "cls": "door-mawris",
+      "glyph": "م"
+    }
+  },
+  "doorOrder": [
+    "nathr",
+    "shiir",
+    "mawris"
+  ],
+  "texts": [
+    {
+      "id": 1,
+      "daily": true,
+      "own": true,
+      "door": "nathr",
+      "type": "تأمل",
+      "title": "حين يجلس القلبُ قبالة البحر",
+      "author": "صاحب اغتراب",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-12-05",
+      "topics": [
+        "الحنين",
+        "السكينة",
+        "الاغتراب"
+      ],
+      "body": "أجلس على الصخر كما يجلس السؤال على حافة الجواب؛ لا أنتظر شيئًا، ولا أهرب من شيء.\n\nالبحر أمامي لا يتكلّم، لكنّه يقول كلّ شيء: يقول إنّ الموج مهما ابتعد يعود، وإنّ الغائب مهما طال غيابه يترك في الشاطئ أثرًا لا تمحوه الريح.\n\nأرتدي معطفي الأصفر كأنّي أستعير من الشمس قطعةً صغيرة أتدفّأ بها من برد الغربة، وأترك للفيروز أن يغسل عن قلبي غبار المدن.\n\nهنا، بين زرقةٍ لا تنتهي وصخرٍ لا يتذمّر، أفهم أنّ الاغتراب ليس أن تكون بعيدًا عن وطنك؛ الاغتراب أن تكون بعيدًا عن نفسك. ومن وجد نفسه، وجد في كلّ بحرٍ وطنًا."
+    },
+    {
+      "id": 2,
+      "own": true,
+      "door": "shiir",
+      "type": "شعر",
+      "title": "غريبٌ على الشاطئ",
+      "author": "صاحب اغتراب",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-12-03",
+      "topics": [
+        "الاغتراب",
+        "العزلة",
+        "الأمل"
+      ],
+      "body": "وَقَفتُ على صَخرِ البَحرِ وَحدي\nوَقَلبي بِأَمواجِهِ يَغتَسِل\n\nأُناجي غِيابًا طَويلَ المَدى\nوَأَسأَلُ: هَل لِلغَريبِ أَمَل؟\n\nمَعي مِعطَفٌ أَصفَرُ اللَّونِ يَحكي\nحِكايَةَ شَمسٍ تُحِبُّ الأُفُل\n\nفَلا تَحسَبَنَّ الغَريبَ انطَفا\nفَفي صَدرِهِ أَلفُ صُبحٍ أَقَل\n\nسَأَرجِعُ يَومًا إِلى ضِفَّتي\nوَيَرجِعُ لِلمَوجِ ما قَد رَحَل"
+    },
+    {
+      "id": 3,
+      "own": true,
+      "door": "mawris",
+      "type": "رسالة",
+      "title": "إلى من سكن الغياب",
+      "author": "صاحب اغتراب",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-28",
+      "topics": [
+        "الشوق",
+        "الفراق",
+        "الذكريات"
+      ],
+      "body": "إليك أكتب، لا لأنّ الكلام يصلك، بل لأنّ قلبي يضيق إن لم أكتب.\n\nما زلتُ أعدّ الأيام على أصابع البحر: موجةٌ لضحكتك، وموجةٌ لصوتك، وموجةٌ ثالثة لذاك المساء الذي قلتَ فيه «لن يطول الغياب» فطال.\n\nإن مررتَ يومًا بهذا الشاطئ، فاجلس حيث أجلس الآن، وستسمع الصخور تحفظ أسماءنا. وإن لم تمرّ، فاعلم أنّ الرسائل التي لا تصل… تصل، لكن إلى عنوانٍ آخر: إلى الله، وهو لا يردّ رسالةً خائبة.\n\nالمشتاق أبدًا."
+    },
+    {
+      "id": 4,
+      "own": true,
+      "door": "mawris",
+      "type": "موعظة",
+      "title": "سكونٌ بعد العاصفة",
+      "author": "صاحب اغتراب",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-20",
+      "topics": [
+        "الصبر",
+        "السكينة",
+        "اليقين"
+      ],
+      "body": "رأيت البحر في عاصفته فخفت، ورأيته بعدها فتعجّبت: هو البحر نفسه، لم ينقص منه الغضب شيئًا، ولم يزده الهدوء شيئًا.\n\nكذلك قلبك يا صاحبي؛ العواصف لا تنقص من قيمتك، والسكينة لا تزيدها. أنت أنت في الحالين، فلا تجعل طقس الأيام حاكمًا على فصول روحك.\n\nاصبر على الموجة العالية كما تصبر الصخور؛ فالصخر لا يقاوم الماء بعنف، بل يقف… فيمرّ الماء، ويبقى الصخر."
+    },
+    {
+      "id": 5,
+      "own": false,
+      "door": "nathr",
+      "type": "حكمة",
+      "title": "المكتبة القديمة",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-12-01",
+      "topics": [
+        "الذكريات",
+        "الحكمة"
+      ],
+      "body": "في آخر الحارة مكتبةٌ قديمة، رفوفها من خشبٍ تعب من حمل الحكايات، وصاحبها يعرف كلّ كتابٍ باسمه كما يعرف الأب أبناءه.\n\nكنت أدخلها صغيرًا فأشمّ رائحة الورق الأصفر، وأظنّ أنّ العالم كلّه يسكن بين دفّتين. وحين كبرت، عرفت أنّ ظنّي لم يكن بعيدًا: فمن قرأ، عاش ألف حياة، ومن لم يقرأ عاش حياةً واحدة ومات غريبًا عن نفسه.\n\nما زالت المكتبة هناك، وما زال صاحبها يقول لمن يدخل: خذ الكتاب الذي يشبهك، فالكتب كالأصدقاء؛ لا تُختار عبثًا."
+    },
+    {
+      "id": 6,
+      "own": false,
+      "door": "shiir",
+      "type": "شعر",
+      "title": "قصيدة المطر",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-25",
+      "topics": [
+        "الأمل",
+        "الحنين"
+      ],
+      "body": "يَهطِلُ المَطَرُ الآنَ فَوقَ المَدينَة\nوَتَغسِلُ أَحزانَها الشُّرُفات\n\nوَيَضحَكُ طِفلٌ بِبابِ الحَنينِ\nكَأَنَّ الغُيومَ تُجيدُ الحَياة\n\nفَلا تَيأَسَنَّ إِذا جَفَّ نَهرُك\nفَالماءُ يَأتي وَلَو بَعدَ فَوات\n\nوَكُلُّ غِيابٍ سَيُثمِرُ يَومًا\nلِقاءً تُزَغِّدُ فيهِ الجِهات"
+    },
+    {
+      "id": 7,
+      "own": false,
+      "door": "shiir",
+      "type": "شعر",
+      "title": "أبياتٌ في الصبر",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-18",
+      "topics": [
+        "الصبر",
+        "الإيمان"
+      ],
+      "body": "إِذا ضاقَ صَدرُكَ بِالهَمِّ يَومًا\nفَقُل: إِنَّ بَعدَ الظَّلامِ الصَّباح\n\nفَما خابَ مَن جَعَلَ الصَّبرَ زادًا\nوَلا ذَلَّ مَن بِاليَقينِ استَراح\n\nتَمُرُّ اللَيالي عَلى كُلِّ قَلبٍ\nوَتَبقى الجِراحُ بِحُسنٍ تُباح\n\nوَما اللهُ يُخلِفُ وَعدًا لِعَبدٍ\nدَعاهُ بِقَلبٍ عَلَيهِ انشِراح"
+    },
+    {
+      "id": 8,
+      "own": false,
+      "door": "mawris",
+      "type": "موعظة",
+      "title": "في اليقين",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-15",
+      "topics": [
+        "اليقين",
+        "الإيمان",
+        "الدعاء"
+      ],
+      "body": "اليقين ليس أن ترى الطريق كاملًا، بل أن تخطو الخطوة الأولى وأنت مطمئنّ أنّ مَن رسم لك الطريق لا يضلّ ولا ينسى.\n\nكم من بابٍ ظننّاه مغلقًا فكان مفتاحه دعوةً في جوف الليل! وكم من همٍّ حسبناه جبلًا فإذا هو غيمةٌ عبرت!\n\nعلّق قلبك بمن لا يتغيّر، يستقم لك كلّ متغيّر."
+    },
+    {
+      "id": 9,
+      "own": false,
+      "door": "mawris",
+      "type": "حكمة",
+      "title": "حكمة الليل",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-10",
+      "topics": [
+        "الحكمة",
+        "السكينة"
+      ],
+      "body": "قال الليل للمتعبين: أنا لست ظلامًا، أنا ستارةٌ يختبئ خلفها النور ليستريح.\n\nلا تحكم على يومك من منتصفه، ولا على حياتك من أصعب فصولها؛ فالحكايات العظيمة لا تُقرأ من صفحاتها الوسطى.\n\nومن عرف قيمة السكون، لم يستعجل الضجيج."
+    },
+    {
+      "id": 10,
+      "own": false,
+      "door": "mawris",
+      "type": "رسالة",
+      "title": "رسالة إلى صديقٍ بعيد",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-08",
+      "topics": [
+        "المحبة",
+        "الشوق"
+      ],
+      "body": "صديقي البعيد،\n\nتبعد بيننا المدن، وتقرب بيننا الذكريات؛ فكلّما مررتُ بمقهانا القديم سمعت ضحكتك تسبقني إلى الطاولة.\n\nأكتب إليك لأقول: الصداقة الحقيقية لا تحتاج حضورًا دائمًا، بل قلبًا حاضرًا؛ وقد كنتَ حاضرًا في كلّ غياب.\n\nاكتب لي حين يثقل عليك الصمت، فالرسائل جسورٌ لا تراها العين، لكن تعبرها الأرواح.\n\nأخوك المشتاق."
+    },
+    {
+      "id": 11,
+      "own": false,
+      "door": "nathr",
+      "type": "رسالة",
+      "title": "مدينةٌ لا تنام في الذاكرة",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-05",
+      "topics": [
+        "الحنين",
+        "الذكريات",
+        "الفراق"
+      ],
+      "body": "غادرتُ المدينة منذ سنوات، لكنّها لم تغادرني يومًا واحدًا.\n\nأزقّتها تسكن أحلامي، ونوافذها تطلّ من ذاكرتي كلّ مساء، وصوت المؤذّن فيها ما زال يوقظ فيّ طفلًا يركض حافيًا خلف كرةٍ من قماش.\n\nالفراق علّمني أنّ الأمكنة لا تسكننا حين نسكنها، بل حين نغادرها؛ فالوطن الحقيقي هو الذي يؤلمك غيابُه."
+    },
+    {
+      "id": 12,
+      "own": false,
+      "door": "shiir",
+      "type": "دعاء",
+      "title": "دعاء الفجر",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-11-02",
+      "topics": [
+        "الدعاء",
+        "الأمل",
+        "الإيمان"
+      ],
+      "body": "يا رَبِّ في الفَجرِ رَفَعتُ يَدَيَّا\nوَالقَلبُ يَبكي وَالدُّموعُ نَدِيَّة\n\nفَافتَح لَنا بابًا مِنَ الرِّزقِ واسِعًا\nوَاشرَح صُدورًا بِالهُمومِ مَلِيَّة\n\nوَاجعَل لَنا مِن كُلِّ ضيقٍ مَخرَجًا\nوَارزُق قُلوبًا بِاليَقينِ غَنِيَّة"
+    },
+    {
+      "id": 13,
+      "own": false,
+      "door": "nathr",
+      "type": "تأمل",
+      "title": "عن العزلة الجميلة",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-10-29",
+      "topics": [
+        "العزلة",
+        "السكينة"
+      ],
+      "body": "ليست العزلة هروبًا من الناس، بل عودةً إلى الذات.\n\nحين تختلي بنفسك على شاطئٍ هادئ، تسمع صوتًا داخليًا ظلّ الضجيج يغطّي عليه سنوات: صوتك أنت، كما كنت قبل أن تُشبه الجميع.\n\nاجعل لك من العزلة موعدًا، كما تجعل للقاءات مواعيد؛ فبعض الأرواح لا تُرمَّم إلا في الصمت."
+    },
+    {
+      "id": 14,
+      "own": false,
+      "door": "mawris",
+      "type": "رسالة",
+      "title": "آخر الرسائل",
+      "author": "كاتبٌ تجريبي",
+      "source": "نص تجريبي للعرض",
+      "date": "2026-10-24",
+      "topics": [
+        "الفراق",
+        "الفقد"
+      ],
+      "body": "هذه آخر رسالة أكتبها إليك، لا لأنّ الكلام انتهى، بل لأنّ بعض الكلام إذا قيل مرّةً أخيرة صار وداعًا.\n\nسأترك لك على الطاولة مفتاح البيت وذكرى الضحكات، وسآخذ معي صورتك التي في قلبي؛ فهي أثقل من أن تُترك، وأخفّ من أن تُنسى.\n\nإن سألوك عنّي فقل: كان هنا… وكان يحبّ بصدق، وهذا يكفي لتُروى الحكاية."
+    }
+  ],
+  "topics": [
+    "الحنين",
+    "الشوق",
+    "المحبة",
+    "الفقد",
+    "الفراق",
+    "الاغتراب",
+    "الصبر",
+    "الإيمان",
+    "اليقين",
+    "السكينة",
+    "الأمل",
+    "العزلة",
+    "الذكريات",
+    "الحكمة",
+    "الدعاء"
+  ],
+  "feelSizes": [
+    3,
+    4,
+    2,
+    1,
+    2,
+    4,
+    2,
+    3,
+    4,
+    2,
+    3,
+    1,
+    2,
+    1,
+    3
+  ],
+  "dailyId": 1,
+  "owner": "صاحب اغتراب",
+  "guest": "كاتبٌ تجريبي"
+}
+    </script>
     <script>
     (function(){
       "use strict";
 
-      /* ================= data ================= */
-      var DOORS = {
-        nathr:  { name:"كلامٌ مَنثورٌ",  short:"النثر",   desc:"النثر والخواطر والنصوص الأدبية والتأملات الإنسانية، على ورقٍ عاجيّ وحبرٍ لا يجفّ.", cls:"door-nathr", glyph:"ن" },
-        shiir:  { name:"شِعرٌ مَرصوفٌ",  short:"الشعر",   desc:"الشعر والأبيات والقصائد، حيث تصطفّ الكلمات كما تصطفّ النجوم في ليلٍ بحريّ صافٍ.", cls:"door-shiir", glyph:"ش" },
-        mawris: { name:"مَوعِظةٌ بالِغةٌ ورسالةٌ بَليغةٌ", short:"الموعظة والرسالة", desc:"المواعظ والحِكم والرسائل الوجدانية في بابٍ واحد: تأملاتٌ إيمانية بسكينةٍ خضراء، ورسائل مكتوبة بحبرٍ دافئ ومختومةً بشوقٍ لا يبهت.", cls:"door-mawris", glyph:"م" }
-      };
-      var OWNER = "صاحب اغتراب";
-      var GUEST = "كاتبٌ تجريبي";
-
-      var TEXTS = [
-        { id:1, daily:true, own:true, door:"nathr", type:"تأمل", title:"حين يجلس القلبُ قبالة البحر",
-          author:OWNER, source:"نص تجريبي للعرض", date:"2026-12-05", topics:["الحنين","السكينة","الاغتراب"],
-          body:"أجلس على الصخر كما يجلس السؤال على حافة الجواب؛ لا أنتظر شيئًا، ولا أهرب من شيء.\n\nالبحر أمامي لا يتكلّم، لكنّه يقول كلّ شيء: يقول إنّ الموج مهما ابتعد يعود، وإنّ الغائب مهما طال غيابه يترك في الشاطئ أثرًا لا تمحوه الريح.\n\nأرتدي معطفي الأصفر كأنّي أستعير من الشمس قطعةً صغيرة أتدفّأ بها من برد الغربة، وأترك للفيروز أن يغسل عن قلبي غبار المدن.\n\nهنا، بين زرقةٍ لا تنتهي وصخرٍ لا يتذمّر، أفهم أنّ الاغتراب ليس أن تكون بعيدًا عن وطنك؛ الاغتراب أن تكون بعيدًا عن نفسك. ومن وجد نفسه، وجد في كلّ بحرٍ وطنًا." },
-        { id:2, own:true, door:"shiir", type:"شعر", title:"غريبٌ على الشاطئ",
-          author:OWNER, source:"نص تجريبي للعرض", date:"2026-12-03", topics:["الاغتراب","العزلة","الأمل"],
-          body:"وَقَفتُ على صَخرِ البَحرِ وَحدي\nوَقَلبي بِأَمواجِهِ يَغتَسِل\n\nأُناجي غِيابًا طَويلَ المَدى\nوَأَسأَلُ: هَل لِلغَريبِ أَمَل؟\n\nمَعي مِعطَفٌ أَصفَرُ اللَّونِ يَحكي\nحِكايَةَ شَمسٍ تُحِبُّ الأُفُل\n\nفَلا تَحسَبَنَّ الغَريبَ انطَفا\nفَفي صَدرِهِ أَلفُ صُبحٍ أَقَل\n\nسَأَرجِعُ يَومًا إِلى ضِفَّتي\nوَيَرجِعُ لِلمَوجِ ما قَد رَحَل" },
-        { id:3, own:true, door:"mawris", type:"رسالة", title:"إلى من سكن الغياب",
-          author:OWNER, source:"نص تجريبي للعرض", date:"2026-11-28", topics:["الشوق","الفراق","الذكريات"],
-          body:"إليك أكتب، لا لأنّ الكلام يصلك، بل لأنّ قلبي يضيق إن لم أكتب.\n\nما زلتُ أعدّ الأيام على أصابع البحر: موجةٌ لضحكتك، وموجةٌ لصوتك، وموجةٌ ثالثة لذاك المساء الذي قلتَ فيه «لن يطول الغياب» فطال.\n\nإن مررتَ يومًا بهذا الشاطئ، فاجلس حيث أجلس الآن، وستسمع الصخور تحفظ أسماءنا. وإن لم تمرّ، فاعلم أنّ الرسائل التي لا تصل… تصل، لكن إلى عنوانٍ آخر: إلى الله، وهو لا يردّ رسالةً خائبة.\n\nالمشتاق أبدًا." },
-        { id:4, own:true, door:"mawris", type:"موعظة", title:"سكونٌ بعد العاصفة",
-          author:OWNER, source:"نص تجريبي للعرض", date:"2026-11-20", topics:["الصبر","السكينة","اليقين"],
-          body:"رأيت البحر في عاصفته فخفت، ورأيته بعدها فتعجّبت: هو البحر نفسه، لم ينقص منه الغضب شيئًا، ولم يزده الهدوء شيئًا.\n\nكذلك قلبك يا صاحبي؛ العواصف لا تنقص من قيمتك، والسكينة لا تزيدها. أنت أنت في الحالين، فلا تجعل طقس الأيام حاكمًا على فصول روحك.\n\nاصبر على الموجة العالية كما تصبر الصخور؛ فالصخر لا يقاوم الماء بعنف، بل يقف… فيمرّ الماء، ويبقى الصخر." },
-        { id:5, own:false, door:"nathr", type:"حكمة", title:"المكتبة القديمة",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-12-01", topics:["الذكريات","الحكمة"],
-          body:"في آخر الحارة مكتبةٌ قديمة، رفوفها من خشبٍ تعب من حمل الحكايات، وصاحبها يعرف كلّ كتابٍ باسمه كما يعرف الأب أبناءه.\n\nكنت أدخلها صغيرًا فأشمّ رائحة الورق الأصفر، وأظنّ أنّ العالم كلّه يسكن بين دفّتين. وحين كبرت، عرفت أنّ ظنّي لم يكن بعيدًا: فمن قرأ، عاش ألف حياة، ومن لم يقرأ عاش حياةً واحدة ومات غريبًا عن نفسه.\n\nما زالت المكتبة هناك، وما زال صاحبها يقول لمن يدخل: خذ الكتاب الذي يشبهك، فالكتب كالأصدقاء؛ لا تُختار عبثًا." },
-        { id:6, own:false, door:"shiir", type:"شعر", title:"قصيدة المطر",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-11-25", topics:["الأمل","الحنين"],
-          body:"يَهطِلُ المَطَرُ الآنَ فَوقَ المَدينَة\nوَتَغسِلُ أَحزانَها الشُّرُفات\n\nوَيَضحَكُ طِفلٌ بِبابِ الحَنينِ\nكَأَنَّ الغُيومَ تُجيدُ الحَياة\n\nفَلا تَيأَسَنَّ إِذا جَفَّ نَهرُك\nفَالماءُ يَأتي وَلَو بَعدَ فَوات\n\nوَكُلُّ غِيابٍ سَيُثمِرُ يَومًا\nلِقاءً تُزَغِّدُ فيهِ الجِهات" },
-        { id:7, own:false, door:"shiir", type:"شعر", title:"أبياتٌ في الصبر",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-11-18", topics:["الصبر","الإيمان"],
-          body:"إِذا ضاقَ صَدرُكَ بِالهَمِّ يَومًا\nفَقُل: إِنَّ بَعدَ الظَّلامِ الصَّباح\n\nفَما خابَ مَن جَعَلَ الصَّبرَ زادًا\nوَلا ذَلَّ مَن بِاليَقينِ استَراح\n\nتَمُرُّ اللَيالي عَلى كُلِّ قَلبٍ\nوَتَبقى الجِراحُ بِحُسنٍ تُباح\n\nوَما اللهُ يُخلِفُ وَعدًا لِعَبدٍ\nدَعاهُ بِقَلبٍ عَلَيهِ انشِراح" },
-        { id:8, own:false, door:"mawris", type:"موعظة", title:"في اليقين",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-11-15", topics:["اليقين","الإيمان","الدعاء"],
-          body:"اليقين ليس أن ترى الطريق كاملًا، بل أن تخطو الخطوة الأولى وأنت مطمئنّ أنّ مَن رسم لك الطريق لا يضلّ ولا ينسى.\n\nكم من بابٍ ظننّاه مغلقًا فكان مفتاحه دعوةً في جوف الليل! وكم من همٍّ حسبناه جبلًا فإذا هو غيمةٌ عبرت!\n\nعلّق قلبك بمن لا يتغيّر، يستقم لك كلّ متغيّر." },
-        { id:9, own:false, door:"mawris", type:"حكمة", title:"حكمة الليل",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-11-10", topics:["الحكمة","السكينة"],
-          body:"قال الليل للمتعبين: أنا لست ظلامًا، أنا ستارةٌ يختبئ خلفها النور ليستريح.\n\nلا تحكم على يومك من منتصفه، ولا على حياتك من أصعب فصولها؛ فالحكايات العظيمة لا تُقرأ من صفحاتها الوسطى.\n\nومن عرف قيمة السكون، لم يستعجل الضجيج." },
-        { id:10, own:false, door:"mawris", type:"رسالة", title:"رسالة إلى صديقٍ بعيد",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-11-08", topics:["المحبة","الشوق"],
-          body:"صديقي البعيد،\n\nتبعد بيننا المدن، وتقرب بيننا الذكريات؛ فكلّما مررتُ بمقهانا القديم سمعت ضحكتك تسبقني إلى الطاولة.\n\nأكتب إليك لأقول: الصداقة الحقيقية لا تحتاج حضورًا دائمًا، بل قلبًا حاضرًا؛ وقد كنتَ حاضرًا في كلّ غياب.\n\nاكتب لي حين يثقل عليك الصمت، فالرسائل جسورٌ لا تراها العين، لكن تعبرها الأرواح.\n\nأخوك المشتاق." },
-        { id:11, own:false, door:"nathr", type:"رسالة", title:"مدينةٌ لا تنام في الذاكرة",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-11-05", topics:["الحنين","الذكريات","الفراق"],
-          body:"غادرتُ المدينة منذ سنوات، لكنّها لم تغادرني يومًا واحدًا.\n\nأزقّتها تسكن أحلامي، ونوافذها تطلّ من ذاكرتي كلّ مساء، وصوت المؤذّن فيها ما زال يوقظ فيّ طفلًا يركض حافيًا خلف كرةٍ من قماش.\n\nالفراق علّمني أنّ الأمكنة لا تسكننا حين نسكنها، بل حين نغادرها؛ فالوطن الحقيقي هو الذي يؤلمك غيابُه." },
-        { id:12, own:false, door:"shiir", type:"دعاء", title:"دعاء الفجر",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-11-02", topics:["الدعاء","الأمل","الإيمان"],
-          body:"يا رَبِّ في الفَجرِ رَفَعتُ يَدَيَّا\nوَالقَلبُ يَبكي وَالدُّموعُ نَدِيَّة\n\nفَافتَح لَنا بابًا مِنَ الرِّزقِ واسِعًا\nوَاشرَح صُدورًا بِالهُمومِ مَلِيَّة\n\nوَاجعَل لَنا مِن كُلِّ ضيقٍ مَخرَجًا\nوَارزُق قُلوبًا بِاليَقينِ غَنِيَّة" },
-        { id:13, own:false, door:"nathr", type:"تأمل", title:"عن العزلة الجميلة",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-10-29", topics:["العزلة","السكينة"],
-          body:"ليست العزلة هروبًا من الناس، بل عودةً إلى الذات.\n\nحين تختلي بنفسك على شاطئٍ هادئ، تسمع صوتًا داخليًا ظلّ الضجيج يغطّي عليه سنوات: صوتك أنت، كما كنت قبل أن تُشبه الجميع.\n\nاجعل لك من العزلة موعدًا، كما تجعل للقاءات مواعيد؛ فبعض الأرواح لا تُرمَّم إلا في الصمت." },
-        { id:14, own:false, door:"mawris", type:"رسالة", title:"آخر الرسائل",
-          author:GUEST, source:"نص تجريبي للعرض", date:"2026-10-24", topics:["الفراق","الفقد"],
-          body:"هذه آخر رسالة أكتبها إليك، لا لأنّ الكلام انتهى، بل لأنّ بعض الكلام إذا قيل مرّةً أخيرة صار وداعًا.\n\nسأترك لك على الطاولة مفتاح البيت وذكرى الضحكات، وسآخذ معي صورتك التي في قلبي؛ فهي أثقل من أن تُترك، وأخفّ من أن تُنسى.\n\nإن سألوك عنّي فقل: كان هنا… وكان يحبّ بصدق، وهذا يكفي لتُروى الحكاية." }
-      ];
-      var TOPICS = ["الحنين","الشوق","المحبة","الفقد","الفراق","الاغتراب","الصبر","الإيمان","اليقين","السكينة","الأمل","العزلة","الذكريات","الحكمة","الدعاء"];
-      var FEEL_SIZES = [3,4,2,1,2,4,2,3,4,2,3,1,2,1,3];
+      /* ================= data (loaded from #ightirab-data, overridden by data.json when present) ================= */
+      var GH = { owner: "eghtirab", repo: "ightirab", branch: "main", dataFile: "data.json" };
+      var EMBEDDED_DATA = JSON.parse(document.getElementById("ightirab-data").textContent);
+      var DOORS = {}, DOOR_ORDER = [], TEXTS = [], TOPICS = [], FEEL_SIZES = [];
+      var OWNER = "صاحب اغتراب", GUEST = "كاتبٌ تجريبي", DAILY_ID = null;
+      function applyData(d){
+        if (!d || !d.texts || !d.doors) return;
+        DOORS = d.doors;
+        DOOR_ORDER = (d.doorOrder && d.doorOrder.length) ? d.doorOrder.slice() : Object.keys(d.doors);
+        DOOR_ORDER = DOOR_ORDER.filter(function(k){ return !!DOORS[k]; });
+        Object.keys(DOORS).forEach(function(k){ if (DOOR_ORDER.indexOf(k) < 0) DOOR_ORDER.push(k); });
+        TEXTS = d.texts.map(function(t){ var c = {}; Object.keys(t).forEach(function(k){ c[k] = t[k]; }); if (!c.image) c.image = ""; if (!c.topics) c.topics = []; return c; });
+        TOPICS = (d.topics || []).slice();
+        TEXTS.forEach(function(t){ t.topics.forEach(function(tp){ if (TOPICS.indexOf(tp) < 0) TOPICS.push(tp); }); });
+        FEEL_SIZES = (d.feelSizes || []).slice();
+        while (FEEL_SIZES.length < TOPICS.length) FEEL_SIZES.push(2);
+        if (d.owner) OWNER = d.owner;
+        if (d.guest) GUEST = d.guest;
+        DAILY_ID = d.dailyId || (TEXTS.filter(function(x){ return x.daily; })[0] || TEXTS[0] || {}).id;
+        TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
+      }
+      applyData(EMBEDDED_DATA);
+      function renderAllPublic(){ renderDaily(); renderDoors(); renderQalami(); renderFeelings(); renderLatest(); syncFavUI(); observeRise(); }
 
       /* ================= state ================= */
       var favs = new Set();
@@ -700,6 +1109,7 @@
         return '<article class="tcard'+(feat?' feat-card':'')+'">'
           + '<div><span class="door-tag">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
           + (t.own ? '<span class="own-badge">من قلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
+          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
           + '<h3>'+esc(t.title)+'</h3>'
           + '<p class="ex">'+esc(excerpt(t, feat?340:170))+'</p>'
           + '<div class="meta"><span>'+esc(t.author)+'</span><span>·</span><span>'+fmtDate(t.date)+'</span></div>'
@@ -717,6 +1127,7 @@
           + '<svg class="corner br" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 32 V10 Q2 2 10 2 H32"/><path d="M8 32 V14 Q8 8 14 8 H32" opacity=".5"/></svg>'
           + '<div style="text-align:center; position:relative; z-index:2">' + demoChip(t) + '</div>'
           + '<h3 style="font-family:var(--font-art); text-align:center; font-size:clamp(1.5rem,5vw,2.1rem); margin:.5rem 0 1rem; position:relative; z-index:2">'+esc(t.title)+'</h3>'
+          + (t.image ? '<img class="daily-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
           + '<div class="daily-body" style="position:relative; z-index:2">'+esc(t.body)+'</div>'
           + '<div class="daily-meta"><span class="who">'+esc(t.author)+'</span>'
           + (t.source ? '<br />'+esc(t.source) : '') + ' · '+esc(DOORS[t.door].short)+' · '+fmtDate(t.date)+'</div>'
@@ -845,6 +1256,7 @@
           + '<h2>'+esc(t.title)+'</h2>'
           + '<p class="reader-meta">'+esc(t.author)+(t.source?' · '+esc(t.source):'')+'<br />نُشر في '+fmtDate(t.date)+'</p>'
           + '<div class="divider" aria-hidden="true"><span>✦</span></div>'
+          + (t.image ? '<img class="reader-img" src="'+esc(t.image)+'" alt="" />' : '')
           + '<div class="reader-body'+(t.door==="shiir"?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(t.body)+'</div>'
           + '<div class="font-ctrl"><button type="button" id="fontMinus" aria-label="تصغير خط القراءة">أ−</button><span style="font-size:.85rem; color:var(--ink-faint)">حجم الخط</span><button type="button" id="fontPlus" aria-label="تكبير خط القراءة">أ+</button></div>'
           + '<div class="actions">'+actionRow(t,true)+'</div>'
@@ -871,6 +1283,7 @@
         window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
         if (v==="library") renderLibrary();
         if (v==="favorites") renderFavorites();
+        if (v==="admin") renderAdmin();
         if (v==="search"){ showView("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); }
         if (v==="qalami"){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=true; state.query=""; state.view="library"; showView("library"); }
         observeRise();
@@ -950,9 +1363,301 @@
       $("#privacyBtn").addEventListener("click", function(){ $("#privacyOverlay").classList.add("open"); });
       $("#privacyClose").addEventListener("click", function(){ $("#privacyOverlay").classList.remove("open"); });
       $("#privacyOverlay").addEventListener("click", function(e){ if (e.target===this) this.classList.remove("open"); });
+
+      /* ================= admin (GitHub auto-publish) ================= */
+      var TOKEN_KEY = "ightirab_gh_token";
+      var pendingImage = null; /* {name, base64} waiting to upload on publish */
+      var editingId = null;
+      function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || ""; } catch(e){ return ""; } }
+      function setToken(v){ try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch(e){} }
+      function adminStatus(id, msg, kind){
+        var el = document.getElementById(id); if (!el) return;
+        el.textContent = msg; el.className = "admin-status show " + (kind || "busy");
+      }
+      function clearStatus(id){ var el = document.getElementById(id); if (el){ el.className = "admin-status"; el.textContent = ""; } }
+      function utf8ToBase64(str){
+        var bytes = new TextEncoder().encode(str);
+        var bin = ""; bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+      function ghHeaders(){
+        return { "Authorization": "Bearer " + getToken(), "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+      }
+      function ghUrl(path){ return "https://api.github.com/repos/" + GH.owner + "/" + GH.repo + "/contents/" + path; }
+      function ghGetSha(path){
+        return fetch(ghUrl(path) + "?ref=" + encodeURIComponent(GH.branch), { headers: ghHeaders() })
+          .then(function(r){ if (r.status === 404) return null; if (!r.ok) throw new Error("gh" + r.status); return r.json(); })
+          .then(function(j){ return j ? j.sha : null; });
+      }
+      function ghPut(path, base64Content, message){
+        return ghGetSha(path).then(function(sha){
+          var body = { message: message, content: base64Content, branch: GH.branch };
+          if (sha) body.sha = sha;
+          return fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) })
+            .then(function(r){
+              if (r.ok) return r.json();
+              return r.json().catch(function(){ return {}; }).then(function(j){
+                var err = new Error((j && j.message) ? j.message : ("HTTP " + r.status)); err.status = r.status; throw err;
+              });
+            });
+        });
+      }
+      function buildDataObject(){
+        TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
+        return {
+          doors: DOORS, doorOrder: DOOR_ORDER.slice(),
+          texts: TEXTS.map(function(t){ var c = {}; Object.keys(t).forEach(function(k){ if (k.charAt(0) !== "_") c[k] = t[k]; }); return c; }),
+          topics: TOPICS, feelSizes: FEEL_SIZES, dailyId: DAILY_ID, owner: OWNER, guest: GUEST
+        };
+      }
+      function renderAdmin(){
+        var has = !!getToken();
+        var ts = $("#tokenState");
+        ts.textContent = has ? "المفتاح محفوظ في هذا الجهاز — يمكنك النشر." : "لا يوجد مفتاح محفوظ في هذا الجهاز بعد.";
+        ts.className = "token-state" + (has ? " on" : "");
+        if (has && !$("#tokenInput").value) $("#tokenInput").value = getToken();
+        /* daily select */
+        var ds = $("#adminDailySelect");
+        ds.innerHTML = TEXTS.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).map(function(t){
+          return '<option value="' + t.id + '"' + (t.id === DAILY_ID ? " selected" : "") + '>' + esc(t.title) + " — " + esc(t.author) + "</option>";
+        }).join("");
+        /* doors list */
+        $("#adminDoorList").innerHTML = DOOR_ORDER.map(function(k){
+          var d = DOORS[k]; if (!d) return "";
+          var n = TEXTS.filter(function(x){ return x.door === k; }).length;
+          return '<div class="admin-item">'
+            + '<span><span class="ai-t">' + esc(d.name) + '</span><br /><span class="ai-m">' + n + ' نصوص · الاسم المختصر: ' + esc(d.short) + "</span></span>"
+            + '<span class="ai-btns">'
+            + '<button type="button" class="mini-act" data-door-edit="' + k + '">تعديل العنوان والوصف</button>'
+            + '<button type="button" class="mini-act" data-door-del="' + k + '"' + (n ? ' disabled style="opacity:.45"' : "") + ">حذف</button>"
+            + "</span></div>"
+            + '<div id="doorEdit-' + k + '" hidden style="width:100%">'
+            + '<label class="admin-label">عنوان الباب</label><input class="admin-input" type="text" id="de-name-' + k + '" value="' + esc(d.name) + '" />'
+            + '<label class="admin-label">الاسم المختصر</label><input class="admin-input" type="text" id="de-short-' + k + '" value="' + esc(d.short) + '" />'
+            + '<label class="admin-label">الوصف</label><textarea class="admin-textarea" style="min-height:5rem" id="de-desc-' + k + '">' + esc(d.desc) + "</textarea>"
+            + '<div class="admin-row"><button type="button" class="btn btn-teal" data-door-save="' + k + '" style="min-height:2.5rem">حفظ بيانات الباب</button></div>'
+            + "</div>";
+        }).join("");
+        /* texts list */
+        $("#adminTextList").innerHTML = TEXTS.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).map(function(t){
+          return '<div class="admin-item">'
+            + '<span><span class="ai-t">' + esc(t.title) + '</span>' + (t.id === DAILY_ID ? ' <span class="own-badge">مختارة اليوم</span>' : "") + (t.own ? ' <span class="own-badge">من قلمي</span>' : "")
+            + '<br /><span class="ai-m">' + esc(t.author) + " · " + esc((DOORS[t.door] || {}).name || t.door) + " · " + fmtDate(t.date) + "</span></span>"
+            + '<span class="ai-btns">'
+            + '<button type="button" class="mini-act" data-text-edit="' + t.id + '">تعديل</button>'
+            + '<button type="button" class="mini-act" data-text-daily="' + t.id + '">اجعله مختارة اليوم</button>'
+            + '<button type="button" class="mini-act" data-text-del="' + t.id + '">حذف</button>'
+            + "</span></div>";
+        }).join("");
+      }
+      function fillDoorSelect(){
+        $("#fDoor").innerHTML = DOOR_ORDER.map(function(k){
+          return '<option value="' + k + '">' + esc(DOORS[k].name) + "</option>";
+        }).join("");
+      }
+      function openTextForm(t){
+        editingId = t ? t.id : null;
+        fillDoorSelect();
+        $("#admFormH").textContent = t ? "تحرير نص" : "نص جديد";
+        $("#fId").value = t ? t.id : "";
+        $("#fTitle").value = t ? t.title : "";
+        $("#fDoor").value = t ? t.door : DOOR_ORDER[0];
+        $("#fType").value = t ? t.type : "";
+        $("#fAuthor").value = t ? t.author : OWNER;
+        $("#fSource").value = t ? (t.source || "") : "";
+        $("#fDate").value = t ? t.date : new Date().toISOString().slice(0, 10);
+        $("#fTopics").value = t ? t.topics.join("، ") : "";
+        $("#fImage").value = t ? (t.image || "") : "";
+        $("#fImageFile").value = "";
+        var pv = $("#fImagePreview");
+        if (t && t.image){ pv.src = t.image; pv.hidden = false; } else { pv.hidden = true; pv.removeAttribute("src"); }
+        var ownBtn = $("#fOwn");
+        ownBtn.classList.toggle("on", !!(t && t.own));
+        ownBtn.setAttribute("aria-pressed", (t && t.own) ? "true" : "false");
+        $("#fBody").value = t ? t.body : "";
+        var card = $("#adminFormCard"); card.hidden = false;
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function closeTextForm(){ $("#adminFormCard").hidden = true; editingId = null; }
+      function saveTextForm(){
+        var title = $("#fTitle").value.trim();
+        var body = $("#fBody").value;
+        if (!title){ toast("اكتب عنوان النص أولًا"); return; }
+        if (!body.trim()){ toast("نص النص فارغ — اكتب المحتوى أولًا"); return; }
+        var topics = $("#fTopics").value.split(/[،,]/).map(function(s){ return s.trim(); }).filter(Boolean);
+        topics.forEach(function(tp){ if (TOPICS.indexOf(tp) < 0){ TOPICS.push(tp); FEEL_SIZES.push(2); } });
+        var data = {
+          title: title, door: $("#fDoor").value, type: $("#fType").value.trim() || "نص",
+          author: $("#fAuthor").value.trim() || OWNER, source: $("#fSource").value.trim(),
+          date: $("#fDate").value || new Date().toISOString().slice(0, 10),
+          topics: topics, own: $("#fOwn").classList.contains("on"),
+          image: $("#fImage").value.trim(), body: body
+        };
+        if (pendingImage){ data._pendingImageName = pendingImage.name; if (!data.image) data.image = "images/" + pendingImage.name; }
+        if (editingId){
+          var t = byId(editingId); if (!t) return;
+          Object.keys(data).forEach(function(k){ t[k] = data[k]; });
+          toast("حُفظ التعديل في القائمة — انشر ليصل إلى الموقع");
+        } else {
+          data.id = TEXTS.reduce(function(m, x){ return Math.max(m, x.id); }, 0) + 1;
+          TEXTS.push(data);
+          toast("أُضيف النص إلى القائمة — انشر ليصل إلى الموقع");
+        }
+        closeTextForm();
+        renderAdmin(); renderAllPublic();
+      }
+      function publishToGitHub(){
+        if (!getToken()){ adminStatus("publishStatus", "لا يوجد مفتاح GitHub محفوظ — الصق مفتاحك في الأعلى واحفظه أولًا، فبدونه يرفض GitHub الكتابة.", "err"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        var btn = $("#publishBtn"); btn.disabled = true;
+        adminStatus("publishStatus", "جارٍ النشر إلى GitHub…", "busy");
+        var steps = Promise.resolve();
+        if (pendingImage){
+          var img = pendingImage;
+          steps = steps.then(function(){
+            adminStatus("publishStatus", "جارٍ رفع الصورة «" + img.name + "» إلى مجلد images…", "busy");
+            return ghPut("images/" + img.name, img.base64, "رفع صورة من لوحة إدارة اغتراب");
+          }).then(function(){
+            TEXTS.forEach(function(t){ if (t._pendingImageName === img.name) t.image = "images/" + img.name; });
+          });
+        }
+        steps.then(function(){
+          adminStatus("publishStatus", "جارٍ كتابة ملف data.json في المستودع…", "busy");
+          var payload = utf8ToBase64(JSON.stringify(buildDataObject(), null, 2));
+          return ghPut(GH.dataFile, payload, "تحديث النصوص من لوحة الإدارة");
+        }).then(function(){
+          pendingImage = null;
+          TEXTS.forEach(function(t){ delete t._pendingImageName; });
+          adminStatus("publishStatus", "تم الحفظ والنشر بنجاح ✓ كُتب ملف data.json في مستودع eghtirab/ightirab. سيظهر التحديث على الموقع العام خلال دقيقة تقريبًا، بعد أن يعيد GitHub Pages بناء الصفحة.", "ok");
+          toast("نُشر التحديث إلى GitHub ✓");
+        }).catch(function(err){
+          var msg = "تعذّر النشر: " + (err && err.message ? err.message : "خطأ غير معروف");
+          if (err && (err.status === 401 || err.status === 403)) msg = "رفض GitHub المفتاح (401/403): تأكد أن المفتاح صحيح، وأنه مخصّص لمستودع eghtirab/ightirab، وأن صلاحية Contents فيه Read and write، وأنه لم تنتهِ صلاحيته.";
+          if (err && err.status === 404) msg = "لم يُعثر على المستودع أو الملف (404): تأكد أن المفتاح يصل إلى مستودع eghtirab/ightirab.";
+          adminStatus("publishStatus", msg, "err");
+        }).then(function(){ btn.disabled = false; });
+      }
+      /* admin events */
+      document.addEventListener("click", function(e){
+        var de = e.target.closest("[data-door-edit]");
+        if (de){ var box = document.getElementById("doorEdit-" + de.getAttribute("data-door-edit")); if (box) box.hidden = !box.hidden; return; }
+        var ds = e.target.closest("[data-door-save]");
+        if (ds){
+          var k = ds.getAttribute("data-door-save");
+          var nm = document.getElementById("de-name-" + k).value.trim();
+          var sh = document.getElementById("de-short-" + k).value.trim();
+          var dc = document.getElementById("de-desc-" + k).value.trim();
+          if (!nm){ toast("عنوان الباب لا يمكن أن يكون فارغًا"); return; }
+          DOORS[k].name = nm; if (sh) DOORS[k].short = sh; DOORS[k].desc = dc;
+          toast("حُفظت بيانات الباب — انشر ليصل إلى الموقع");
+          renderAdmin(); renderAllPublic(); return;
+        }
+        var dd = e.target.closest("[data-door-del]");
+        if (dd){
+          var k2 = dd.getAttribute("data-door-del");
+          var n = TEXTS.filter(function(x){ return x.door === k2; }).length;
+          if (n){ toast("لا يمكن حذف بابٍ فيه نصوص"); return; }
+          if (dd.getAttribute("data-armed") !== "1"){ dd.setAttribute("data-armed", "1"); dd.textContent = "تأكيد الحذف؟"; toast("اضغط «تأكيد الحذف؟» مرة أخرى لحذف الباب"); return; }
+          delete DOORS[k2]; DOOR_ORDER = DOOR_ORDER.filter(function(x){ return x !== k2; });
+          toast("حُذف الباب — انشر ليصل الحذف إلى الموقع");
+          renderAdmin(); renderAllPublic(); return;
+        }
+        var te = e.target.closest("[data-text-edit]");
+        if (te){ openTextForm(byId(+te.getAttribute("data-text-edit"))); return; }
+        var td = e.target.closest("[data-text-daily]");
+        if (td){ DAILY_ID = +td.getAttribute("data-text-daily"); TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); }); toast("صار مختارة اليوم — انشر ليظهر على الرئيسية"); renderAdmin(); renderAllPublic(); return; }
+        var tx = e.target.closest("[data-text-del]");
+        if (tx){
+          var t = byId(+tx.getAttribute("data-text-del")); if (!t) return;
+          if (tx.getAttribute("data-armed") !== "1"){ tx.setAttribute("data-armed", "1"); tx.textContent = "تأكيد الحذف؟"; toast("اضغط «تأكيد الحذف؟» مرة أخرى لحذف النص"); return; }
+          TEXTS = TEXTS.filter(function(x){ return x.id !== t.id; });
+          if (DAILY_ID === t.id && TEXTS.length) DAILY_ID = TEXTS[0].id;
+          toast("حُذف النص — انشر ليصل الحذف إلى الموقع");
+          renderAdmin(); renderAllPublic(); return;
+        }
+      });
+      $("#adminDailySelect").addEventListener("change", function(e){
+        DAILY_ID = +e.target.value;
+        TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
+        toast("تغيّرت مختارة اليوم — انشر لتظهر على الرئيسية");
+        renderAdmin(); renderAllPublic();
+      });
+      $("#addDoorBtn").addEventListener("click", function(){
+        var nm = $("#newDoorName").value.trim();
+        if (!nm){ toast("اكتب اسم الباب الجديد أولًا"); return; }
+        var key = "door" + Date.now().toString(36);
+        var classes = ["door-nathr", "door-shiir", "door-mawris"];
+        DOORS[key] = {
+          name: nm, short: $("#newDoorShort").value.trim() || nm,
+          desc: $("#newDoorDesc").value.trim() || "بابٌ جديد في مكتبة اغتراب.",
+          cls: classes[DOOR_ORDER.length % classes.length], glyph: nm.replace(/^[ال]/, "").charAt(0) || "✦"
+        };
+        DOOR_ORDER.push(key);
+        $("#newDoorName").value = ""; $("#newDoorShort").value = ""; $("#newDoorDesc").value = "";
+        toast("أُضيف الباب — انشر ليظهر في الموقع");
+        renderAdmin(); renderAllPublic();
+      });
+      $("#newTextBtn").addEventListener("click", function(){ openTextForm(null); });
+      $("#formSaveBtn").addEventListener("click", saveTextForm);
+      $("#formCancelBtn").addEventListener("click", closeTextForm);
+      $("#fOwn").addEventListener("click", function(){
+        var on = !this.classList.contains("on");
+        this.classList.toggle("on", on); this.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      $("#fImage").addEventListener("input", function(){
+        var pv = $("#fImagePreview");
+        if (this.value.trim()){ pv.src = this.value.trim(); pv.hidden = false; } else if (!pendingImage){ pv.hidden = true; }
+      });
+      $("#fImageFile").addEventListener("change", function(){
+        var f = this.files && this.files[0]; if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          var b64 = String(reader.result).split(",")[1] || "";
+          var safeName = Date.now().toString(36) + "-" + f.name.replace(/[^\w.\-]+/g, "_");
+          pendingImage = { name: safeName, base64: b64 };
+          if (editingId){ var t = byId(editingId); if (t) t._pendingImageName = safeName; }
+          else { TEXTS.forEach(function(x){ delete x._pendingImageName; }); }
+          $("#fImage").value = "images/" + safeName;
+          var pv = $("#fImagePreview"); pv.src = reader.result; pv.hidden = false;
+          toast("الصورة جاهزة — ستُرفع إلى المستودع عند النشر");
+        };
+        reader.readAsDataURL(f);
+      });
+      $("#tokenSaveBtn").addEventListener("click", function(){
+        var v = $("#tokenInput").value.trim();
+        if (!v){ adminStatus("tokenStatus", "الصق المفتاح أولًا.", "err"); return; }
+        setToken(v);
+        adminStatus("tokenStatus", "حُفظ المفتاح في هذا الجهاز — جارٍ التحقق منه لدى GitHub…", "busy");
+        fetch("https://api.github.com/repos/" + GH.owner + "/" + GH.repo, { headers: ghHeaders() })
+          .then(function(r){
+            if (r.ok){ adminStatus("tokenStatus", "المفتاح صالح ✓ وُجد مستودع eghtirab/ightirab. تذكّر: صلاحية الكتابة (Contents: Read and write) تظهر فقط عند أول محاولة نشر.", "ok"); }
+            else if (r.status === 401){ adminStatus("tokenStatus", "المفتاح غير مقبول لدى GitHub (401) — راجع نسخه كاملًا أو أنشئ مفتاحًا جديدًا.", "err"); }
+            else { adminStatus("tokenStatus", "أجاب GitHub بالحالة " + r.status + " — قد لا يصل المفتاح إلى هذا المستودع.", "err"); }
+            renderAdmin();
+          })
+          .catch(function(){ adminStatus("tokenStatus", "تعذّر الاتصال بـ GitHub للتحقق — حُفظ المفتاح في الجهاز على أي حال، وستظهر النتيجة عند النشر.", "busy"); renderAdmin(); });
+      });
+      $("#tokenRemoveBtn").addEventListener("click", function(){
+        setToken(""); $("#tokenInput").value = "";
+        adminStatus("tokenStatus", "أُزيل المفتاح من هذا الجهاز. يمكنك إلغاؤه نهائيًا من إعدادات GitHub أيضًا.", "ok");
+        renderAdmin();
+      });
+      $("#publishBtn").addEventListener("click", publishToGitHub);
+      $("#adminBackBtn").addEventListener("click", function(){ showView("home"); });
+      $("#adminBtn").addEventListener("click", function(){ showView("admin"); });
+
+
       /* ================= init ================= */
       renderDaily(); renderDoors(); renderQalami(); renderFeelings(); renderLatest();
       syncFavUI(); observeRise();
+      /* prefer the live data.json published by the admin panel (GitHub Pages) over the embedded copy */
+      if (window.fetch){
+        try {
+          fetch("data.json", { cache: "no-store" })
+            .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.json(); })
+            .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); } })
+            .catch(function(){});
+        } catch(e){}
+      }
     })();
     </script>
   </body>
