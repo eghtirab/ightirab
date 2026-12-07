@@ -93,5 +93,24 @@
    "name": "غير مصنّف"
   }
  ],
- "books": []
+ "books": [
+  {
+   "id": "b1796627649628",
+   "title": "وحي القلم",
+   "author": "مصطفى صادق الرافعي",
+   "desc": "",
+   "cover": "books/covers/cover-mxcxpk9r.jpg",
+   "file": "books/book-mxcxpk9r.pdf",
+   "category": "adab"
+  },
+  {
+   "id": "b1796627683763",
+   "title": "وحي القلم",
+   "author": "مصطفى صادق الرافعي",
+   "desc": "",
+   "cover": "books/covers/cover-mxcxq94n.jpg",
+   "file": "books/book-mxcxq94n.pdf",
+   "category": "adab"
+  }
+ ]
 }
