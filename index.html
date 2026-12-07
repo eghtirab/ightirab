@@ -483,26 +483,6 @@
         </div>
       </section>
 
-      <!-- min qalami -->
-      <section class="blk qalami-sec" id="qalamiSec">
-        <div class="wrap">
-          <div class="qalami-grid">
-            <div class="qalami-photo rise">
-              <img src="logo.jpg" alt="صاحب اغتراب بمعطفه الأصفر جالسًا على الصخور قبالة البحر الفيروزي" />
-            </div>
-            <div class="rise">
-              <span class="kicker">الكتابات الأصلية لصاحب اغتراب</span>
-              <h2 style="font-family:var(--font-art); font-size:clamp(2rem,7vw,3rem); margin:.3rem 0 .5rem; line-height:1.5">بقلمي</h2>
-              <p style="color:var(--ink-soft); margin:0 0 .6rem; font-family:var(--font-lit); font-size:1.08rem; line-height:2.05">
-                قسمٌ مخصّص للكتابات الأصلية لصاحب اغتراب، بهوية مستوحاة من البحر والمعطف الأصفر في صورته. تُعرض هنا كتابات صاحب اغتراب الأصلية كما ينشرها.
-              </p>
-              <div class="mini-list" id="qalamiList"></div>
-              <a class="btn btn-teal" href="#" data-nav="qalami" style="margin-top:1.2rem">جميع كتاباتي</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- search -->
       <section class="blk search-sec" id="searchSec">
         <div class="wrap">
@@ -806,7 +786,7 @@
         TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
       }
       applyData(EMBEDDED_DATA);
-      function renderAllPublic(){ renderDaily(); renderDoors(); renderQalami(); renderFeelings(); renderLatest(); syncFavUI(); observeRise(); }
+      function renderAllPublic(){ renderDaily(); renderDoors(); renderFeelings(); renderLatest(); syncFavUI(); observeRise(); }
 
       /* ================= state ================= */
       var favs = new Set();
@@ -918,12 +898,6 @@
             + '<span class="go">ادخل هذا الباب ←</span></span></a>';
         }).join("");
         observeRise();
-      }
-      function renderQalami(){
-        var own = TEXTS.filter(function(x){ return x.own; }).slice().sort(function(a,b){ return b.date.localeCompare(a.date); });
-        $("#qalamiList").innerHTML = own.slice(0,3).map(function(t){
-          return '<a class="mini-item" href="#" data-read="'+t.id+'"><span><span class="mt">'+esc(t.title)+'</span><br /><span class="mx">'+esc(excerpt(t,110))+'</span></span><span class="md">'+fmtDate(t.date)+'</span></a>';
-        }).join("");
       }
       var FEEL_COLORS = {"الحنين":"#D9A05B","الشوق":"#E2725B","المحبة":"#E75480","الفقد":"#9575CD","الفراق":"#5B8DB8","الاغتراب":"#4DB6AC","الصبر":"#81C784","الإيمان":"#C6A15B","اليقين":"#FFD54F","السكينة":"#80CBC4","الأمل":"#AED581","العزلة":"#90A4AE","الذكريات":"#BCAAA4","الحكمة":"#B08968","الدعاء":"#BA68C8"};
       function renderFeelings(){
@@ -1488,7 +1462,7 @@
       /* ================= init ================= */
       var deepLinkDone = false;
       function openFromHash(){ if (deepLinkDone) return; var m = /^#t=(\d+)$/.exec(location.hash || ""); if (!m){ deepLinkDone = true; return; } var id = parseInt(m[1], 10); if (byId(id)){ deepLinkDone = true; openReader(id); } }
-      renderDaily(); renderDoors(); renderQalami(); renderFeelings(); renderLatest();
+      renderDaily(); renderDoors(); renderFeelings(); renderLatest();
       syncFavUI(); observeRise();
       /* prefer the live data.json published by the admin panel (GitHub Pages) over the embedded copy */
       if (window.fetch){
