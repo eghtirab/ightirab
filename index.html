@@ -220,10 +220,10 @@
       /* feelings cloud */
       .feel-cloud{ max-width:900px; margin:0 auto; text-align:center; line-height:2.6; }
       .feel-cloud button{
-        background:none; border:0; color:var(--ink-soft); font-family:var(--font-lit); cursor:pointer;
+        background:none; border:0; color:var(--fc, var(--ink-soft)); font-family:var(--font-lit); cursor:pointer;
         padding:.2rem .7rem; border-radius:999px; transition:all .25s ease; line-height:1.6;
       }
-      .feel-cloud button:hover{ color:var(--gold-w); background:color-mix(in srgb, var(--gold) 12%, transparent); transform:translateY(-2px); }
+      .feel-cloud button:hover{ color:var(--fc, var(--gold-w)); background:color-mix(in srgb, var(--fc, var(--gold)) 16%, transparent); }
       .feel-cloud .s1{ font-size:1.05rem; } .feel-cloud .s2{ font-size:1.35rem; }
       .feel-cloud .s3{ font-size:1.7rem; font-weight:700; } .feel-cloud .s4{ font-size:2.15rem; font-weight:700; color:var(--ink); }
       .feel-cloud .dot{ color:var(--gold); font-size:.7rem; vertical-align:middle; }
@@ -294,7 +294,7 @@
       .reader-body{ font-family:var(--font-lit); line-height:2.35; margin-top:1.6rem; white-space:pre-line; }
       .reader-body.poem{ text-align:center; line-height:2.5; }
       .topic-chips{ display:flex; gap:.45rem; flex-wrap:wrap; justify-content:center; margin-top:1.6rem; }
-      .topic-chips button{ border:1px solid var(--line); background:none; color:var(--ink-soft); border-radius:999px; padding:.3rem .9rem; font-size:.85rem; font-family:var(--font-lit); min-height:2.3rem; }
+      .topic-chips button{ border:1px solid color-mix(in srgb, var(--fc, var(--line)) 55%, transparent); background:color-mix(in srgb, var(--fc, transparent) 12%, transparent); color:var(--fc, var(--ink-soft)); border-radius:999px; padding:.3rem .9rem; font-size:.85rem; font-family:var(--font-lit); min-height:2.3rem; }
       .topic-chips button:hover{ border-color:var(--gold); color:var(--ink); }
       .font-ctrl{ display:flex; gap:.45rem; justify-content:center; align-items:center; margin-top:1.2rem; }
       .font-ctrl button{ width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-lit); font-size:1rem; }
@@ -852,10 +852,11 @@
           return '<a class="mini-item" href="#" data-read="'+t.id+'"><span><span class="mt">'+esc(t.title)+'</span><br /><span class="mx">'+esc(excerpt(t,110))+'</span></span><span class="md">'+fmtDate(t.date)+'</span></a>';
         }).join("");
       }
+      var FEEL_COLORS = {"الحنين":"#D9A05B","الشوق":"#E2725B","المحبة":"#E75480","الفقد":"#9575CD","الفراق":"#5B8DB8","الاغتراب":"#4DB6AC","الصبر":"#81C784","الإيمان":"#C6A15B","اليقين":"#FFD54F","السكينة":"#80CBC4","الأمل":"#AED581","العزلة":"#90A4AE","الذكريات":"#BCAAA4","الحكمة":"#B08968","الدعاء":"#BA68C8"};
       function renderFeelings(){
         $("#feelCloud").innerHTML = TOPICS.map(function(tp,i){
           var sep = i<TOPICS.length-1 ? ' <span class="dot" aria-hidden="true">✦</span> ' : '';
-          return '<button type="button" class="s'+FEEL_SIZES[i]+'" data-topic="'+esc(tp)+'">'+esc(tp)+'</button>'+sep;
+          return '<button type="button" class="s'+FEEL_SIZES[i]+'" style="--fc:'+(FEEL_COLORS[tp]||'#C6A15B')+'" data-topic="'+esc(tp)+'">'+esc(tp)+'</button>'+sep;
         }).join("");
       }
       function renderLatest(){
@@ -931,7 +932,7 @@
         if (state.door!=="all"){ title = DOORS[state.door].name; kicker = "بابٌ من أبواب اغتراب"; }
         if (state.ownOnly){ title = "من قلمي"; kicker = "قسم كتابات صاحب اغتراب"; }
         if (state.topic!=="all"){ title = "موضوع: "+state.topic; kicker = "من أطلس المشاعر"; }
-        $("#libTitle").textContent = title; $("#libKicker").textContent = kicker;
+        $("#libTitle").textContent = title; $("#libKicker").textContent = kicker; $("#libTitle").style.color = (state.topic!=="all" && FEEL_COLORS[state.topic]) ? FEEL_COLORS[state.topic] : "";
         $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
         $("#libGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
           : '<p class="empty-note" style="grid-column:1/-1">لا نصوص بهذه التصفية بعد — وسّع البحث أو أعد تعيين المرشّحات.</p>';
@@ -960,7 +961,7 @@
           + '<div class="reader-body'+(t.door==="shiir"?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(t.body)+'</div>'
           + '<div class="font-ctrl"><button type="button" id="fontMinus" aria-label="تصغير خط القراءة">أ−</button><span style="font-size:.85rem; color:var(--ink-faint)">حجم الخط</span><button type="button" id="fontPlus" aria-label="تكبير خط القراءة">أ+</button></div>'
           + '<div class="actions">'+actionRow(t,true)+'</div>'
-          + '<div class="topic-chips">'+t.topics.map(function(tp){ return '<button type="button" data-topic="'+esc(tp)+'"># '+esc(tp)+'</button>'; }).join("")+'</div>';
+          + '<div class="topic-chips">'+t.topics.map(function(tp){ return '<button type="button" style="--fc:'+(FEEL_COLORS[tp]||'#C6A15B')+'" data-topic="'+esc(tp)+'"># '+esc(tp)+'</button>'; }).join("")+'</div>';
         $("#relatedBox").innerHTML = rel.length
           ? '<h3>من الباب نفسه</h3><div class="lib-grid" style="padding-bottom:0">'+rel.map(function(x){ return cardHTML(x,false); }).join("")+'</div>'
           : "";
