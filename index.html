@@ -492,6 +492,19 @@
       .card-result.on{ display:block; }
       .card-hint{ display:none; text-align:center; color:var(--ink-soft); font-size:.8rem; margin:.5rem 0 0; font-family:var(--font-ui); }
       .card-hint.on{ display:block; }
+      #cardPlaced{ position:absolute; inset:0; pointer-events:none; }
+      .card-placed{ position:absolute; transform:translate(-50%,-50%); pointer-events:auto; cursor:grab; z-index:6; touch-action:none; }
+      .card-placed svg{ width:100%; height:auto; display:block; overflow:visible; pointer-events:none; }
+      .card-placed .pl-glyph{ display:block; text-align:center; line-height:1.15; pointer-events:none; white-space:nowrap; }
+      .card-placed.sel{ outline:1.5px dashed var(--gold); outline-offset:3px; border-radius:8px; }
+      .card-edit{ width:100%; box-sizing:border-box; background:var(--surface2, rgba(255,255,255,.04)); border:1px solid var(--line); border-radius:12px; color:var(--ink); font-family:var(--font-lit); font-size:1rem; line-height:1.9; padding:.6rem .7rem; resize:vertical; min-height:96px; }
+      .font-grid{ display:flex; flex-wrap:wrap; gap:.45rem; }
+      .font-chip{ border:1px solid var(--line); background:var(--surface2, rgba(255,255,255,.04)); color:var(--ink); border-radius:999px; padding:.3rem .75rem; font-size:.95rem; cursor:pointer; line-height:1.5; font-family:var(--font-ui); }
+      .font-chip.on{ background:var(--teal); border-color:var(--teal); color:#fff; font-weight:700; }
+      .tc-dot{ width:34px; height:34px; border-radius:50%; border:2px solid rgba(255,255,255,.28); display:block; }
+      .pl-thumb-art{ display:flex; align-items:center; justify-content:center; width:100%; height:100%; pointer-events:none; }
+      .pl-thumb-art svg{ width:32px; height:32px; display:block; overflow:visible; }
+      .pl-thumb-art.d svg{ width:50px; height:15px; }
     
       /* ===== feeling music ===== */
       #feelMuteBtn{ position:fixed; bottom:86px; inset-inline-end:14px; z-index:80; width:42px; height:42px; border-radius:50%; border:1px solid rgba(208, 161, 72, .8); background:rgba(4, 25, 40, .87); color:#F9BA26; display:none; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.38); padding:0; }
@@ -959,13 +972,22 @@
           <div class="card-text" id="cardText"></div>
           <div class="card-divider" id="cardDivider"></div>
           <div class="card-author" id="cardAuthor"></div>
+          <div id="cardPlaced"></div>
         </div>
-        <p class="card-hint2">بإصبعيك فوق البطاقة: قرّبهما لتصغير الخط، وباعدهما لتكبيره.</p>
-        <div class="card-ctl"><h4>اللون</h4><div class="swatches" id="cardSwatches"></div></div>
-        <div class="card-ctl"><h4>الزخرفة (٦٩ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
+        <p class="card-hint2">اسحب النص بيدك لتحريكه داخل البطاقة، وبإصبعيك كبّر الخط أو صغّره بسلاسة.</p>
+        <div class="card-ctl"><h4>لون البطاقة</h4><div class="swatches" id="cardSwatches"></div></div>
+        <div class="card-ctl"><h4>لون النص</h4><div class="swatches" id="cardTextColors"></div></div>
+        <div class="card-ctl"><h4>الخط</h4><div class="font-grid" id="cardFonts"></div></div>
+        <div class="card-ctl"><h4>نص البطاقة — يمكنك تعديله قبل التنزيل أو المشاركة</h4><textarea class="card-edit" id="cardEditText" rows="5" aria-label="نص البطاقة"></textarea><div class="fit-row"><button type="button" class="orn-chip" id="cfEditReset">استرجاع النص الأصلي</button></div></div>
+        <div class="card-ctl"><h4>حجم الخط</h4><div class="fit-row"><span>حجم الخط</span><input type="range" id="cfSize" min="50" max="160" step="1" value="100" aria-label="حجم الخط" /><span id="cfSizeVal">١٠٠٪</span></div></div>
+        <div class="card-ctl"><h4>الزخرفة الجاهزة (٦٩ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
+        <div class="card-ctl"><h4>الإطار</h4><div class="font-grid" id="cardFrames"></div></div>
+        <div class="card-ctl"><h4>زخارف حرّة — اضغط زخرفة لإضافتها، ثم اسحبها على البطاقة وغيّر حجمها</h4><div class="orn-grid" id="cardPlaceGrid"></div>
+          <div class="fit-row" id="ornCtlRow" hidden><span>حجم الزخرفة المحددة</span><input type="range" id="ornSize" min="40" max="240" step="2" value="100" aria-label="حجم الزخرفة المحددة" /><button type="button" class="orn-chip" id="ornDel">حذف الزخرفة</button></div>
+          <div class="fit-row"><button type="button" class="orn-chip" id="ornNone">بدون زخارف نهائيًا</button></div>
+        </div>
         <div class="card-ctl" id="cardFitCtl" hidden>
           <h4>النص الطويل</h4>
-          <div class="fit-row"><span>قرّب إصبعيك أو باعدهما فوق البطاقة لتصغير الخط أو تكبيره</span></div>
           <div class="fit-row"><span>بداية الاقتباس</span><input type="range" id="cfPos" min="0" max="100" step="1" value="0" aria-label="بداية الاقتباس" /></div>
           <div class="fit-row"><button type="button" class="orn-chip" id="cfReset">النص كاملًا من البداية</button></div>
         </div>
@@ -1776,15 +1798,72 @@
 
       /* ================= events ================= */
             (function(){
-        var ptrs = {}, startDist = 0, startFpct = 100;
+        var ptrs = {}, startDist = 0, startFpct = 100, dragId = null, dragSX = 0, dragSY = 0, dragTX = 0, dragTY = 0, rafPend = false;
         function pdist(){ var ks = Object.keys(ptrs); if (ks.length < 2) return 0; var a = ptrs[ks[0]], b = ptrs[ks[1]]; var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx*dx + dy*dy); }
-        document.addEventListener("pointerdown", function(e){ if (!e.target.closest || !e.target.closest("#cardStage")) return; ptrs[e.pointerId] = { x:e.clientX, y:e.clientY }; if (Object.keys(ptrs).length === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; } });
-        document.addEventListener("pointermove", function(e){ if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = { x:e.clientX, y:e.clientY }; if (Object.keys(ptrs).length === 2 && startDist > 0){ var d = pdist(); if (d > 0){ cardState.fpct = Math.max(60, Math.min(140, Math.round(startFpct * d / startDist))); var ct = $("#cardText"); if (ct) ct.style.fontSize = (1.18 * cardState.fpct / 100).toFixed(3) + "rem"; } } });
-        function endPtr(e){ if (ptrs[e.pointerId]){ delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) renderCardPreview(); } }
+        function applyTextStyle(){
+          var ct = $("#cardText"); if (!ct) return;
+          ct.style.fontSize = (1.18 * (cardState.fpct || 100) / 100).toFixed(3) + "rem";
+          var tr = "translate(" + (cardState.tx || 0) + "px," + (cardState.ty || 0) + "px)";
+          ct.style.transform = tr;
+          var dv = $("#cardDivider"); if (dv) dv.style.transform = tr;
+          var au = $("#cardAuthor"); if (au) au.style.transform = tr;
+          var fs = $("#cfSize"); if (fs) fs.value = Math.round(cardState.fpct || 100);
+          var fv = $("#cfSizeVal"); if (fv) fv.textContent = Math.round(cardState.fpct || 100) + "٪";
+        }
+        function scheduleApply(){ if (rafPend) return; rafPend = true; requestAnimationFrame(function(){ rafPend = false; applyTextStyle(); }); }
+        document.addEventListener("pointerdown", function(e){
+          if (!e.target.closest || !e.target.closest("#cardStage")) return;
+          if (e.target.closest(".card-placed")) return;
+          ptrs[e.pointerId] = { x:e.clientX, y:e.clientY };
+          var n = Object.keys(ptrs).length;
+          if (n === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; dragId = null; }
+          else if (n === 1){ dragId = e.pointerId; dragSX = e.clientX; dragSY = e.clientY; dragTX = cardState.tx || 0; dragTY = cardState.ty || 0; }
+        });
+        document.addEventListener("pointermove", function(e){
+          if (!ptrs[e.pointerId]) return;
+          ptrs[e.pointerId] = { x:e.clientX, y:e.clientY };
+          var n = Object.keys(ptrs).length;
+          if (n === 2 && startDist > 0){ var d = pdist(); if (d > 0){ cardState.fpct = Math.max(50, Math.min(160, startFpct * d / startDist)); scheduleApply(); } }
+          else if (n === 1 && dragId === e.pointerId){ cardState.tx = dragTX + (e.clientX - dragSX); cardState.ty = dragTY + (e.clientY - dragSY); scheduleApply(); }
+        });
+        function endPtr(e){
+          var had = !!ptrs[e.pointerId];
+          if (had) delete ptrs[e.pointerId];
+          if (dragId === e.pointerId) dragId = null;
+          if (had && Object.keys(ptrs).length < 2){ startDist = 0; fitCardPreview(); }
+        }
         document.addEventListener("pointerup", endPtr);
         document.addEventListener("pointercancel", endPtr);
+        document.addEventListener("pointerdown", function(e){
+          var el = (e.target && e.target.closest) ? e.target.closest("#cardPlaced .card-placed") : null;
+          if (!el) return;
+          e.preventDefault();
+          var pi = +el.getAttribute("data-pi");
+          cardState.selOrn = pi;
+          renderCardPreview();
+          el = document.querySelector("#cardPlaced .card-placed[data-pi='" + pi + "']");
+          if (!el) return;
+          var st = $("#cardStage"); if (!st) return;
+          var r = st.getBoundingClientRect();
+          function mv(ev){
+            var p = cardState.placed[pi]; if (!p) return;
+            p.x = Math.max(0.02, Math.min(0.98, (ev.clientX - r.left) / r.width));
+            p.y = Math.max(0.02, Math.min(0.98, (ev.clientY - r.top) / r.height));
+            el.style.left = (p.x * 100) + "%"; el.style.top = (p.y * 100) + "%";
+          }
+          function up(){ document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); }
+          document.addEventListener("pointermove", mv);
+          document.addEventListener("pointerup", up);
+          document.addEventListener("pointercancel", up);
+        });
       })();
-      document.addEventListener("input", function(e){ if (e.target && e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); } });
+      document.addEventListener("input", function(e){
+        if (!e.target) return;
+        if (e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); }
+        else if (e.target.id === "cfSize"){ cardState.fpct = +e.target.value; var cts = $("#cardText"); if (cts) cts.style.fontSize = (1.18 * cardState.fpct / 100).toFixed(3) + "rem"; syncFitUI(); fitCardPreview(); }
+        else if (e.target.id === "cardEditText"){ cardState.text = e.target.value; renderCardPreview(); }
+        else if (e.target.id === "ornSize"){ var p = cardState.placed[cardState.selOrn]; if (p){ p.s = +e.target.value / 100; var el = document.querySelector("#cardPlaced .card-placed[data-pi='" + cardState.selOrn + "']"); if (el){ el.style.width = Math.round((p.kind === "c" ? 88 : 230) * p.s) + "px"; var gl = el.querySelector(".pl-glyph"); if (gl) gl.style.fontSize = Math.round((p.kind === "c" ? 46 : 30) * p.s) + "px"; } } }
+      });
       /* atlas press glow: light a feeling box in its own colour while pressed */
       document.addEventListener("pointerdown", function(e){
         var fb = (e.target && e.target.closest) ? e.target.closest("#feelCloud button") : null;
@@ -2266,7 +2345,59 @@
         {n:"ليلي وردي", g:["#12052B","#3A1B56","#6C3A7D"], ink:"#F3E2FE", sub:"#E5BDFD"},
         {n:"زيتي", g:["#192204","#425314","#6D7E2A"], ink:"#F4FCDB", sub:"#E1F5A6"},
         {n:"نحاسي", g:["#240C02","#722F09","#A35427"], ink:"#FEEADA", sub:"#FCC49C"},
-        {n:"قرمزي", g:["#280212","#730425","#A41739"], ink:"#FEE2E6", sub:"#FDB4BF"}
+        {n:"قرمزي", g:["#280212","#730425","#A41739"], ink:"#FEE2E6", sub:"#FDB4BF"},
+        {n:"فيروزي ملكي", g:["#03222B","#065A60","#0E9594"], ink:"#E2FEFA", sub:"#9DF3EA"},
+        {n:"ياقوت أحمر", g:["#2A0208","#7A0C1E","#B02334"], ink:"#FEE9E4", sub:"#FDB9A6"},
+        {n:"زفير", g:["#020A24","#0A2463","#17479E"], ink:"#E3ECFE", sub:"#AECBFD"},
+        {n:"توباز", g:["#241A02","#6E5310","#A67F1F"], ink:"#FEF6DC", sub:"#FDE9A8"},
+        {n:"جمشت", g:["#160A2E","#3D1663","#6A2FA0"], ink:"#F1E4FE", sub:"#D3B8FD"},
+        {n:"لؤلؤي", g:["#CFC6B2","#E7DFCE","#FAF6EA"], ink:"#3A2E18", sub:"#8A6D1F"},
+        {n:"أوبال", g:["#0B2038","#274B73","#4A7CA8"], ink:"#E6F2FE", sub:"#BCD9FD"},
+        {n:"رمال ذهبية", g:["#3A2408","#8A5A17","#C99B45"], ink:"#FFF3D6", sub:"#FCE3A1"},
+        {n:"واحة", g:["#0E2A12","#1F5C33","#37945A"], ink:"#E4FEE9", sub:"#B2F5C3"},
+        {n:"غسق صحراوي", g:["#2E0E04","#7A3410","#C97B3D"], ink:"#FEEBD9", sub:"#FCC794"},
+        {n:"طيني", g:["#221008","#5C2E1A","#8F5133"], ink:"#FDEEE2", sub:"#FCC9A3"},
+        {n:"كثبان", g:["#DCC79C","#EDDCB6","#FBF3DC"], ink:"#4A3418", sub:"#96702A"},
+        {n:"فجر وردي", g:["#16264A","#5B6FA6","#D9A0B4"], ink:"#FDF0F2", sub:"#FBD3DE"},
+        {n:"شفق", g:["#1E0533","#6E1E6E","#E05B7A"], ink:"#FEE9F2", sub:"#FDB9D2"},
+        {n:"مغيب", g:["#2B0A1E","#7A1E3D","#D9704A"], ink:"#FEEFE2", sub:"#FCC49C"},
+        {n:"سحر", g:["#050914","#101E3C","#274069"], ink:"#E2EBFE", sub:"#AEC6F5"},
+        {n:"ضحى", g:["#B9D2E2","#DCEBF3","#F7FBFD"], ink:"#14405C", sub:"#2E7CA6"},
+        {n:"أعماق", g:["#010B18","#03253E","#065A75"], ink:"#DFF6FE", sub:"#9FE8FD"},
+        {n:"محيط", g:["#02141F","#04405C","#0B7A8C"], ink:"#E0FBFE", sub:"#A5F3FC"},
+        {n:"لاجونا", g:["#02262B","#0A5C66","#14919B"], ink:"#E2FEFB", sub:"#99F6E4"},
+        {n:"مرجاني", g:["#330B14","#7C1D2E","#C7503F"], ink:"#FEEAE2", sub:"#FDBEA5"},
+        {n:"طحلب", g:["#0A2016","#1C4A33","#2F7A52"], ink:"#E6FEEF", sub:"#A9F5C8"},
+        {n:"عنابي", g:["#1F0210","#57052B","#8F1147"], ink:"#FEE4EE", sub:"#FDA4C7"},
+        {n:"بنفسج ملكي", g:["#0D0221","#2E1065","#512B81"], ink:"#EDE9FE", sub:"#C4B5FD"},
+        {n:"إمبراطوري", g:["#20060F","#571C33","#8A3B57"], ink:"#FBE9EF", sub:"#F9A8C4"},
+        {n:"مخمل", g:["#050508","#14141C","#23232F"], ink:"#ECECF1", sub:"#B9B9CC"},
+        {n:"أزرق ملكي", g:["#030B2E","#0F2A7A","#2B4FC4"], ink:"#E4EBFE", sub:"#B3C6FD"},
+        {n:"ورد الطائف", g:["#2E0A1C","#7A2149","#B84A77"], ink:"#FEE9F1", sub:"#FDB9D3"},
+        {n:"زهر الرمان", g:["#3D0E24","#8A2A56","#C95D8F"], ink:"#FDEBF3", sub:"#FBCFE3"},
+        {n:"ورد بودرة", g:["#E5C3CF","#F4DCE4","#FCF1F4"], ink:"#6E2340", sub:"#B03A63"},
+        {n:"كرزي", g:["#26030F","#660A24","#9E1B47"], ink:"#FEE4EA", sub:"#FCA5BC"},
+        {n:"برونزي", g:["#1C0E02","#59331A","#8A5A33"], ink:"#FBEEDD", sub:"#F5C48F"},
+        {n:"حديدي", g:["#0C0F12","#232A31","#3D4852"], ink:"#E8EEF2", sub:"#B6C6D2"},
+        {n:"فضي", g:["#B9BEC8","#D8DCE3","#F2F4F8"], ink:"#26303B", sub:"#5B7186"},
+        {n:"قصديري", g:["#10151B","#2C3644","#4A5A6E"], ink:"#E9F0F7", sub:"#B9CCDF"},
+        {n:"غابة", g:["#0A1F0D","#1E4620","#35703C"], ink:"#E8FEE9", sub:"#B5F2BC"},
+        {n:"نعناعي غامق", g:["#0B2B22","#155E4B","#1F8A70"], ink:"#E2FEF3", sub:"#8CF0D2"},
+        {n:"خريفي", g:["#241203","#6B3410","#A86A2E"], ink:"#FDF0DC", sub:"#FBD9A0"},
+        {n:"عسلي", g:["#2A1A02","#7A5310","#B98A24"], ink:"#FFF6DC", sub:"#FCE49C"},
+        {n:"أردوازي", g:["#0B1220","#1E293B","#3E5871"], ink:"#E6EEF7", sub:"#B9CFE8"},
+        {n:"غرانيت", g:["#111114","#26262B","#40404A"], ink:"#ECECF0", sub:"#C2C2CE"},
+        {n:"ليلكي", g:["#1B1035","#43307A","#6D54B8"], ink:"#EFE9FE", sub:"#CDBCFB"},
+        {n:"محروق", g:["#170A04","#3F2010","#6B3A1F"], ink:"#FDEEE0", sub:"#F5C69B"},
+        {n:"قهوة عربية", g:["#120806","#33200F","#573D22"], ink:"#F7EBDB", sub:"#EBCB9E"},
+        {n:"رذاذ البحر", g:["#AED6DF","#CDEAF0","#EFFAFC"], ink:"#0B4457", sub:"#1B7F9E"},
+        {n:"شامبين", g:["#DECD9F","#EFE3C0","#FBF6E6"], ink:"#54431A", sub:"#96762A"},
+        {n:"جليدي", g:["#0A1E33","#1D4258","#356B85"], ink:"#E4F4FE", sub:"#A9DCF5"},
+        {n:"غسق بنفسجي", g:["#140A2E","#341B5E","#573D99"], ink:"#EFE7FE", sub:"#C9B4FB"},
+        {n:"طوبي", g:["#200806","#571F12","#8F3A22"], ink:"#FDEBE2", sub:"#F5B797"},
+        {n:"يشمي", g:["#0B2E26","#14584A","#1F7A66"], ink:"#E2FEF4", sub:"#93EDCB"},
+        {n:"ليل فضي", g:["#070B16","#141E33","#26354F"], ink:"#E8EEF9", sub:"#B7C9E6"},
+        {n:"ضباب وردي", g:["#DFC9D8","#EDDEE8","#FAF3F8"], ink:"#5E2A47", sub:"#A34E77"}
       ];
       var ORN_FRAMES = ["none","thin","double","dashed","geo","mihrab","mashrabiya"];
       var ORN_CORNERS = ["none","arab","star","dia","leaf","crescent","olive","arabesque","palm"];
@@ -2299,7 +2430,90 @@
         );
         return out;
       })();
-      var cardState = { t:null, color:0, orn:0, off:0, fpct:100 };
+      var cardState = { t:null, color:0, orn:0, off:0, fpct:100, text:null, ink:"", font:0, tx:0, ty:0, frame:null, placed:[], selOrn:-1 };
+      var ORN_NONE = { f:"none", c:"none", d:"none", p:"none" };
+      function effOrn(){ var base = cardState.orn < 0 ? ORN_NONE : ORN_PRESETS[cardState.orn]; if (cardState.frame == null) return base; return { f:cardState.frame, c:base.c, d:base.d, p:base.p }; }
+      var CARD_TEXTCOLORS = [
+        {n:"افتراضي", v:""},
+        {n:"عاجي", v:"#F3EBD9"},
+        {n:"أبيض", v:"#FFFFFF"},
+        {n:"كريمي", v:"#FFF6E3"},
+        {n:"ذهبي", v:"#F9BA26"},
+        {n:"ذهبي فاتح", v:"#FDE4AD"},
+        {n:"رمل", v:"#EAD9AE"},
+        {n:"وردي", v:"#FDB8D4"},
+        {n:"سماوي", v:"#B2E4FD"},
+        {n:"نعناعي", v:"#A7F7CD"},
+        {n:"بنفسجي", v:"#E5BDFD"},
+        {n:"خوخي", v:"#FDCCA5"},
+        {n:"أسود ناعم", v:"#191922"},
+        {n:"بني داكن", v:"#2A1A10"}
+      ];
+      var CARD_FONTS = [
+        {n:"أميري", f:"Amiri", w:700},
+        {n:"شهرزاد نسخ", f:"Scheherazade New", w:700},
+        {n:"نوتو نسخ", f:"Noto Naskh Arabic", w:700},
+        {n:"رقعة عارف", f:"Aref Ruqaa", w:700},
+        {n:"كوفي ريم", f:"Reem Kufi", w:700},
+        {n:"نوتو كوفي", f:"Noto Kufi Arabic", w:700},
+        {n:"ميرزا", f:"Mirza", w:700},
+        {n:"لطيف", f:"Lateef", w:700},
+        {n:"كاتبه", f:"Katibeh", w:400},
+        {n:"مركزي", f:"Markazi Text", w:700},
+        {n:"رقّاص", f:"Rakkas", w:400},
+        {n:"المسيري", f:"El Messiri", w:700},
+        {n:"القاهرة", f:"Cairo", w:700},
+        {n:"المراعي", f:"Almarai", w:700},
+        {n:"بلكس عربي", f:"IBM Plex Sans Arabic", w:700},
+        {n:"هرمتان", f:"Harmattan", w:700},
+        {n:"ليمونادة", f:"Lemonada", w:700},
+        {n:"تشانغا", f:"Changa", w:700},
+        {n:"لاله زار", f:"Lalezar", w:400},
+        {n:"نستعليق", f:"Noto Nastaliq Urdu", w:700},
+        {n:"غولزار", f:"Gulzar", w:400},
+        {n:"مدى", f:"Mada", w:700},
+        {n:"ريدكس برو", f:"Readex Pro", w:700},
+        {n:"الإسكندرية", f:"Alexandria", w:700}
+      ];
+      var CARD_FONT_LOADED = {};
+      function loadCardFont(i){
+        var F = CARD_FONTS[i]; if (!F) return Promise.resolve();
+        if (CARD_FONT_LOADED[F.f]) return CARD_FONT_LOADED[F.f];
+        if (F.f === "Amiri" || F.f === "Aref Ruqaa"){ CARD_FONT_LOADED[F.f] = Promise.resolve(); return CARD_FONT_LOADED[F.f]; }
+        var fam = F.f.replace(/ /g, "+");
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://fonts.googleapis.com/css2?family=" + fam + ":wght@" + (F.w === 700 ? "400;700" : "400") + "&display=swap";
+        document.head.appendChild(link);
+        var jobs = [];
+        if (document.fonts && document.fonts.load){
+          jobs.push(document.fonts.load(F.w + " 40px '" + F.f + "'").catch(function(){}));
+          jobs.push(document.fonts.load("400 40px '" + F.f + "'").catch(function(){}));
+        }
+        CARD_FONT_LOADED[F.f] = Promise.all(jobs);
+        return CARD_FONT_LOADED[F.f];
+      }
+      function cardFontCSS(){ var F = CARD_FONTS[cardState.font] || CARD_FONTS[0]; return "'" + F.f + "', serif"; }
+      var PLACEABLE_ORNS = [
+        {kind:"c", code:"crescent", name:"هلال"},
+        {kind:"c", code:"olive", name:"غصن زيتون"},
+        {kind:"c", code:"arabesque", name:"أرابيسك"},
+        {kind:"c", code:"palm", name:"سعف نخيل"},
+        {kind:"c", code:"arab", name:"زخرفة عربية"},
+        {kind:"c", code:"star", name:"نجمة"},
+        {kind:"c", code:"dia", name:"معيّن"},
+        {kind:"c", code:"leaf", name:"ورقة"},
+        {kind:"d", code:"waves", name:"موج البحر"},
+        {kind:"d", code:"scroll", name:"مخطوط ملفوف"},
+        {kind:"d", code:"sun", name:"شمس الأندلس"},
+        {kind:"d", code:"arches", name:"أقواس متعانقة"},
+        {kind:"d", code:"muqarnas", name:"مقرنص"},
+        {kind:"d", code:"tulip", name:"لالة عثمانية"},
+        {kind:"d", code:"dia", name:"فواصل معيّنة"},
+        {kind:"d", code:"stars", name:"نُجيمات"},
+        {kind:"d", code:"brackets", name:"قوسان مزخرفان"},
+        {kind:"d", code:"rule", name:"خط فاصل"}
+      ];
       function isPoem(t){ return t.door === "shiir" || ((t.type || "").indexOf("شعر") >= 0); }
       function cardBodyText(t){
         var lines = t.body.split("\n").filter(function(l){ return !/^\s*(#[^\s#]+\s*)+$/.test(l); });
@@ -2439,7 +2653,7 @@
         return "border:2px solid transparent;";
       }
       function cardShownText(){
-        var full = cardBodyText(cardState.t);
+        var full = (cardState.text != null ? cardState.text : cardBodyText(cardState.t));
         var off = Math.floor(full.length * (cardState.off || 0) / 100);
         if (off <= 0) return full;
         var s = full.slice(off);
@@ -2447,25 +2661,57 @@
         if (sp > 0 && sp < 40) s = s.slice(sp + 1);
         return s.replace(/^\s+/, "");
       }
-      function syncFitUI(){ var v = $("#cfVal"); if (v) v.textContent = (cardState.fpct || 100) + "٪"; }
+      function syncFitUI(){ var v = $("#cfVal"); if (v) v.textContent = (cardState.fpct || 100) + "٪"; var fs = $("#cfSize"); if (fs) fs.value = Math.round(cardState.fpct || 100); var fv = $("#cfSizeVal"); if (fv) fv.textContent = Math.round(cardState.fpct || 100) + "٪"; }
       function fitCardPreview(){
         var st = $("#cardStage"), ct = $("#cardText"); if (!st || !ct) return;
         var size = 1.18 * (cardState.fpct || 100) / 100, guard = 0;
         ct.style.fontSize = size.toFixed(3) + "rem";
         while (guard < 30 && st.scrollHeight > st.clientHeight + 2 && size > 0.5){ size -= 0.05; ct.style.fontSize = size.toFixed(3) + "rem"; guard++; }
       }
+      function placedHTML(p, i){
+        var C = CARD_COLORS[cardState.color], inner, w;
+        if (p.kind === "c"){
+          var h = ornCornerHTML(p.code, C.sub); w = Math.round(88 * p.s);
+          inner = (h && h.charAt(0) === "<") ? h : '<span class="pl-glyph" style="font-size:' + Math.round(46 * p.s) + 'px;color:' + C.sub + '">' + h + '</span>';
+        } else {
+          var h2 = ornDividerHTML(p.code, C.sub); w = Math.round(230 * p.s);
+          inner = (h2 && h2.charAt(0) === "<") ? h2 : '<span class="pl-glyph" style="font-size:' + Math.round(30 * p.s) + 'px;color:' + C.sub + '">' + h2 + '</span>';
+        }
+        return '<div class="card-placed' + (cardState.selOrn === i ? " sel" : "") + '" data-pi="' + i + '" style="left:' + (p.x * 100).toFixed(1) + '%;top:' + (p.y * 100).toFixed(1) + '%;width:' + w + 'px">' + inner + '</div>';
+      }
+      function placeThumbHTML(p){
+        var C = CARD_COLORS[cardState.color], art;
+        if (p.kind === "c"){ var h = ornCornerHTML(p.code, C.sub); art = (h && h.charAt(0) === "<") ? h : '<span style="font-size:1.35rem;color:' + C.sub + '">' + h + '</span>'; }
+        else { var h2 = ornDividerHTML(p.code, C.sub); art = (h2 && h2.charAt(0) === "<") ? h2 : '<span style="font-size:.8rem;color:' + C.sub + ';white-space:nowrap">' + h2 + '</span>'; }
+        return '<button type="button" class="orn-thumb" data-pk="' + p.kind + '" data-pc="' + p.code + '" title="' + p.name + '" aria-label="' + p.name + '" style="background:linear-gradient(155deg,' + C.g[0] + ',' + C.g[1] + ' 55%,' + C.g[2] + ')"><span class="pl-thumb-art ' + p.kind + '">' + art + '</span></button>';
+      }
+      function renderPlaced(){
+        var layer = $("#cardPlaced"); if (!layer) return;
+        layer.innerHTML = cardState.placed.map(function(p, i){ return placedHTML(p, i); }).join("");
+        var row = $("#ornCtlRow"); if (row) row.hidden = !(cardState.selOrn >= 0 && !!cardState.placed[cardState.selOrn]);
+        var os = $("#ornSize"); if (os && cardState.placed[cardState.selOrn]) os.value = Math.round(cardState.placed[cardState.selOrn].s * 100);
+      }
       function renderCardPreview(){
-        var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
+        var C = CARD_COLORS[cardState.color], O = effOrn();
         var st = $("#cardStage");
         st.style.background = "linear-gradient(155deg," + C.g[0] + "," + C.g[1] + " 55%," + C.g[2] + ")";
         st.style.color = C.ink;
         $("#cardPattern").style.cssText = patternCSS(O.p, C.sub);
         $("#cardFrame").style.cssText = frameCSS(O.f, C.sub);
         $$("#cardStage [data-corner]").forEach(function(el){ ornSetCorner(el, O.c, C.sub); });
-        $("#cardText").textContent = cardShownText();
-        var dv = $("#cardDivider"); ornSetDivider(dv, O.d, C.sub);
-        var au = $("#cardAuthor"); var caTxt = cardAttrib(cardState.t); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub;
+        var ct = $("#cardText");
+        ct.textContent = cardShownText();
+        ct.style.fontFamily = cardFontCSS();
+        ct.style.color = cardState.ink || C.ink;
+        var tr = "translate(" + (cardState.tx || 0) + "px," + (cardState.ty || 0) + "px)";
+        ct.style.transform = tr;
+        var dv = $("#cardDivider"); ornSetDivider(dv, O.d, C.sub); dv.style.transform = tr; dv.style.fontFamily = cardFontCSS();
+        var au = $("#cardAuthor"); var caTxt = cardAttrib(cardState.t); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub; au.style.fontFamily = cardFontCSS(); au.style.transform = tr;
         $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color); });
+        $$("#cardTextColors .swatch").forEach(function(el,i){ el.classList.toggle("on", !!CARD_TEXTCOLORS[i] && CARD_TEXTCOLORS[i].v === (cardState.ink || "")); });
+        $$("#cardFonts .font-chip").forEach(function(el,i){ el.classList.toggle("on", i===cardState.font); });
+        $$("#cardFrames .font-chip").forEach(function(el){ el.classList.toggle("on", el.getAttribute("data-frv") === (cardState.frame == null ? "" : cardState.frame)); });
+        var pg = $("#cardPlaceGrid"); if (pg) pg.innerHTML = PLACEABLE_ORNS.map(function(p){ return placeThumbHTML(p); }).join("");
         $$("#cardOrns .orn-thumb").forEach(function(el,i){
           el.classList.toggle("on", i===cardState.orn);
           var o = ORN_PRESETS[i]; if (!o) return;
@@ -2473,8 +2719,9 @@
           var pat = el.querySelector(".ot-pat"); if (pat) pat.style.cssText = patternCSS(o.p, C.sub);
           var fr = el.querySelector(".ot-frame"); if (fr) fr.style.cssText = frameCSS(o.f, C.sub).replace("outline-offset:5px", "outline-offset:2px");
           el.querySelectorAll(".ot-corner").forEach(function(cn){ ornSetCorner(cn, o.c, C.sub); });
-          var dv = el.querySelector(".ot-div"); if (dv) ornSetDivider(dv, o.d, C.sub);
+          var dv2 = el.querySelector(".ot-div"); if (dv2) ornSetDivider(dv2, o.d, C.sub);
         });
+        renderPlaced();
         fitCardPreview();
       }
       function ornThumbHTML(o, i){
@@ -2488,8 +2735,13 @@
       }
       function openCardStudio(t){
         cardState.t = t; cardState.color = 0; cardState.orn = 0; cardState.off = 0; cardState.fpct = 100;
+        cardState.text = null; cardState.ink = ""; cardState.font = 0; cardState.tx = 0; cardState.ty = 0; cardState.frame = null; cardState.placed = []; cardState.selOrn = -1;
         $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'"><span class="sw-dot" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
+        $("#cardTextColors").innerHTML = CARD_TEXTCOLORS.map(function(c,i){ return '<button type="button" class="swatch" data-tci="'+i+'" title="'+esc(c.n)+'"><span class="tc-dot" style="background:'+(c.v || "linear-gradient(135deg,#F3EBD9 50%,#023549 50%)")+'"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
+        $("#cardFonts").innerHTML = CARD_FONTS.map(function(f,i){ return '<button type="button" class="font-chip" data-fi="'+i+'" style="font-family:\''+f.f+'\',serif">'+esc(f.n)+'</button>'; }).join("");
+        $("#cardFrames").innerHTML = ['<button type="button" class="font-chip" data-frv="">حسب الزخرفة</button>'].concat(ORN_FRAMES.map(function(f){ var lb = {none:"بلا إطار", thin:"رفيع", double:"مزدوج", dashed:"متقطّع", geo:"هندسي", mihrab:"محراب", mashrabiya:"مشربية"}[f] || f; return '<button type="button" class="font-chip" data-frv="'+f+'">'+lb+'</button>'; })).join("");
         $("#cardOrns").innerHTML = ORN_PRESETS.map(function(o,i){ return ornThumbHTML(o, i); }).join("");
+        var etx = $("#cardEditText"); if (etx) etx.value = cardBodyText(t);
         var fctl = $("#cardFitCtl"); if (fctl) fctl.hidden = !(cardBodyText(t).length > 330);
         var rpos = $("#cfPos"); if (rpos) rpos.value = 0; syncFitUI();
         renderCardPreview();
@@ -2587,31 +2839,53 @@
         });
         ctx.restore();
       }
+      function drawPlacedOrns(ctx, W, H0, sub){
+        if (!cardState.placed.length) return;
+        var st = $("#cardStage"); var scale = st && st.clientWidth ? W / st.clientWidth : 2.7;
+        cardState.placed.forEach(function(p){
+          var cx = p.x * W, cy = p.y * H0;
+          ctx.save();
+          if (p.kind === "c"){
+            if (["crescent","olive","arabesque","palm"].indexOf(p.code) >= 0){ var k = p.s * scale * 88 / 150; ctx.translate(cx - 75 * k, cy - 75 * k); ctx.scale(k, k); drawCornerMotif(ctx, p.code, sub); }
+            else { var g = ornCornerGlyph(p.code); if (g){ ctx.fillStyle = sub; ctx.font = Math.round(46 * p.s * scale) + "px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(g, cx, cy); } }
+          } else {
+            if (["waves","scroll","sun","arches","muqarnas","tulip"].indexOf(p.code) >= 0){ var k2 = (230 * p.s * scale) / 660; ctx.translate(cx, cy); ctx.scale(k2, k2); drawDividerArt(ctx, p.code, sub, 0, -52); }
+            else { var g2 = ornDividerGlyph(p.code); if (g2){ ctx.fillStyle = sub; ctx.font = Math.round(30 * p.s * scale) + "px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(g2, cx, cy); } }
+          }
+          ctx.restore();
+        });
+      }
       async function renderCardCanvas(){
-        if (document.fonts && document.fonts.load){ try { await document.fonts.load("700 60px Amiri"); await document.fonts.load("400 44px Amiri"); } catch(e){} }
-        var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
+        var F = CARD_FONTS[cardState.font] || CARD_FONTS[0];
+        await loadCardFont(cardState.font);
+        if (document.fonts && document.fonts.load){ try { await document.fonts.load(F.w + " 60px '" + F.f + "'"); await document.fonts.load("400 44px '" + F.f + "'"); } catch(e){} }
+        var C = CARD_COLORS[cardState.color], O = effOrn();
         var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         var ctx = cv.getContext("2d");
+        var fam = "'" + F.f + "', serif";
         var body = cardShownText(), size = 57, lines = [];
-        while (true){ ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460 || size <= 30) break; size -= 3; }
+        while (true){ ctx.font = F.w + " " + size + "px " + fam; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460 || size <= 30) break; size -= 3; }
         var fp = (cardState.fpct || 100) / 100;
-        if (fp !== 1){ size = Math.max(24, Math.min(76, Math.round(size * fp))); ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); }
+        if (fp !== 1){ size = Math.max(24, Math.min(76, Math.round(size * fp))); ctx.font = F.w + " " + size + "px " + fam; lines = wrapLines(ctx, body, W-230); }
         if (lines.length * size * 1.95 > H-460){ H = Math.ceil(lines.length * size * 1.95) + 460; cv.height = H; }
         var gr = ctx.createLinearGradient(0,0,W*.35,H); gr.addColorStop(0,C.g[0]); gr.addColorStop(.55,C.g[1]); gr.addColorStop(1,C.g[2]);
         ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
         drawPattern(ctx, O.p, C.sub, W, H);
         drawFrame(ctx, O.f, C.sub, W, H);
         drawCorners(ctx, O.c, C.sub, W, H);
-        ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = C.ink;
+        ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = cardState.ink || C.ink;
+        var stg = $("#cardStage"); var csc = stg && stg.clientWidth ? W / stg.clientWidth : 2.7;
+        var ox = (cardState.tx || 0) * csc, oy = (cardState.ty || 0) * csc;
         var lh = size * 1.95, total = lines.length * lh;
         var auth = cardAttrib(cardState.t);
-        var y = (H - total)/2 - 30;
-        lines.forEach(function(l){ ctx.fillText(l, W/2, y); y += lh; });
+        var y = (H - total)/2 - 30 + oy;
+        lines.forEach(function(l){ ctx.fillText(l, W/2 + ox, y); y += lh; });
         var dv = ornDividerGlyph(O.d);
         var isNewDivider = ["waves","scroll","sun","arches","muqarnas","tulip"].indexOf(O.d) >= 0;
-        if (isNewDivider && auth){ drawDividerArt(ctx, O.d, C.sub, W, y + 2); y += 108; }
-        else if (dv && auth){ ctx.font = "34px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2, y + 26); y += 74; }
-        if (auth){ ctx.font = "400 42px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText("— " + auth, W/2, y + 44); }
+        if (isNewDivider && auth){ ctx.save(); ctx.translate(ox, 0); drawDividerArt(ctx, O.d, C.sub, W, y + 2); ctx.restore(); y += 108; }
+        else if (dv && auth){ ctx.font = "34px " + fam; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2 + ox, y + 26); y += 74; }
+        if (auth){ ctx.font = "400 42px " + fam; ctx.fillStyle = C.sub; ctx.fillText("— " + auth, W/2 + ox, y + 44); }
+        drawPlacedOrns(ctx, W, 1350, C.sub);
         return cv;
       }
       function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
@@ -2619,7 +2893,7 @@
       function shareCardLink(){
         var t = cardState.t; if (!t) return;
         var url = textLink(t);
-        var txt = cardBodyText(t); var an = attrib(t); if (an) txt += "\n— " + an;
+        var txt = (cardState.text != null ? cardState.text : cardBodyText(t)); var an = attrib(t); if (an) txt += "\n— " + an;
         if (window.IghtirabNative && IghtirabNative.share){ try { IghtirabNative.share("اغتراب", txt, url); return; } catch(e){} }
         if (navigator.share){ navigator.share({ title: "اغتراب", text: txt, url: url }).catch(function(){}); return; }
         if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ toast("تم نسخ رابط النص"); }, function(){ toast("رابط النص: " + url); }); return; }
@@ -2646,12 +2920,23 @@ document.addEventListener("click", function(e){
         if (sw){ cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
         var oc = e.target.closest("#cardOrns .orn-thumb");
         if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
-        if (e.target.closest("#cfReset")){ cardState.off = 0; cardState.fpct = 100; var rp2 = $("#cfPos"); if (rp2) rp2.value = 0; syncFitUI(); renderCardPreview(); return; }
+        if (e.target.closest("#cfReset")){ cardState.off = 0; cardState.fpct = 100; cardState.tx = 0; cardState.ty = 0; var rp2 = $("#cfPos"); if (rp2) rp2.value = 0; syncFitUI(); renderCardPreview(); return; }
+        var tc = e.target.closest("#cardTextColors .swatch");
+        if (tc){ cardState.ink = CARD_TEXTCOLORS[+tc.getAttribute("data-tci")].v; renderCardPreview(); return; }
+        var fc = e.target.closest("#cardFonts .font-chip");
+        if (fc){ var fi = +fc.getAttribute("data-fi"); cardState.font = fi; renderCardPreview(); loadCardFont(fi).then(function(){ renderCardPreview(); }); return; }
+        var frc = e.target.closest("#cardFrames .font-chip");
+        if (frc){ var frv = frc.getAttribute("data-frv"); cardState.frame = frv === "" ? null : frv; renderCardPreview(); return; }
+        var pk = e.target.closest("#cardPlaceGrid .orn-thumb");
+        if (pk){ var cnt = cardState.placed.length; var np = { kind: pk.getAttribute("data-pk"), code: pk.getAttribute("data-pc"), x: 0.5 + ((cnt % 3) - 1) * 0.13, y: 0.3 + (cnt % 3) * 0.09, s: 1 }; cardState.placed.push(np); cardState.selOrn = cardState.placed.length - 1; renderCardPreview(); return; }
+        if (e.target.closest("#ornDel")){ if (cardState.selOrn >= 0){ cardState.placed.splice(cardState.selOrn, 1); cardState.selOrn = -1; renderCardPreview(); } return; }
+        if (e.target.closest("#ornNone")){ cardState.placed = []; cardState.selOrn = -1; cardState.orn = -1; cardState.frame = null; renderCardPreview(); return; }
+        if (e.target.closest("#cfEditReset")){ cardState.text = null; var et2 = $("#cardEditText"); if (et2 && cardState.t) et2.value = cardBodyText(cardState.t); renderCardPreview(); return; }
         var rfb = e.target.closest("#refreshBtn"); if (rfb){ refreshData(rfb); return; }
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
         if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
         if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
-        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = t.body + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
+        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = (cardState.text != null ? cardState.text : t.body) + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
       });
       })();
 </script>
