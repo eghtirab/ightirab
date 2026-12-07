@@ -219,18 +219,51 @@
       .sres .st{ font-family:var(--font-lit); font-weight:700; font-size:1.1rem; }
       .sres .sx{ color:var(--ink-soft); font-size:.95rem; font-family:var(--font-lit); line-height:1.9; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
       .sres .sm{ font-size:.78rem; color:var(--ink-faint); margin-top:.3rem; }
+
+      /* home search: suggestions, count, highlighted door cards */
+      .search-suggest{ display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:1.1rem; }
+      .sug-label{ color:var(--ink-faint); font-size:.92rem; }
+      .sug-chip{ border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:.34rem 1rem; font-size:.9rem; font-family:var(--font-lit); cursor:pointer; min-height:2.3rem; transition:all .2s ease; }
+      .sug-chip:hover{ border-color:var(--gold); color:var(--gold-w); transform:translateY(-1px); }
+      .search-count{ text-align:center; color:var(--gold-w); font-weight:700; font-family:var(--font-ui); font-size:1rem; margin:0 0 .4rem; }
+      .search-grid{ padding-bottom:.5rem; }
+      .search-results mark{ background:transparent; color:var(--gold-w); font-weight:800; }
+      .search-grid .tcard.th-nathr{ background:linear-gradient(120deg,#EFE2C4,#F7EDD4 55%,#E8D9B4); color:#2A1F12; border-color:#D0A148; }
+      .search-grid .tcard.th-nathr .ex{ color:#43321B; }
+      .search-grid .tcard.th-nathr .meta{ color:#6E5A39; }
+      .search-grid .tcard.th-nathr .door-tag{ color:#7F6120; }
+      .search-grid .tcard.th-nathr .mini-act{ color:#553D16; border-color:#B28C3F; }
+      .search-grid .tcard.th-nathr mark{ color:#8A5A00; }
+      .search-grid .tcard.th-shiir{ background:linear-gradient(120deg,#041928,#032A4B 60%,#023549); border-color:#22ABAB; }
+      .search-grid .tcard.th-mawris{ background:linear-gradient(120deg,#072820,#0E453A 65%,#115345); border-color:#2D8E71; }
       .empty-note{ text-align:center; color:var(--ink-faint); padding:1.4rem 0 .4rem; font-family:var(--font-lit); font-size:1.05rem; }
 
+      /* favourites empty state */
+      .fav-empty{ text-align:center; padding:2rem 1rem 2.4rem; }
+      .fav-arch{ position:relative; width:190px; height:252px; margin:0 auto 1.5rem; border:2px solid var(--gold); border-radius:999px 999px 14px 14px; box-shadow:inset 0 0 0 6px var(--night), inset 0 0 0 8px rgba(208,161,72,.45), 0 18px 44px rgba(0,0,0,.35); background:radial-gradient(72% 55% at 50% 42%, rgba(249,186,38,.13), transparent 72%); display:flex; align-items:center; justify-content:center; }
+      .fav-arch::before, .fav-arch::after{ content:"✦"; position:absolute; color:var(--gold); font-size:.8rem; opacity:.9; }
+      .fav-arch::before{ top:15%; inset-inline-start:15%; }
+      .fav-arch::after{ bottom:10%; inset-inline-end:15%; }
+      .fav-heart{ width:86px; height:86px; color:var(--gold-w); filter:drop-shadow(0 0 16px rgba(249,186,38,.55)) drop-shadow(0 8px 24px rgba(249,186,38,.30)); }
+      .fav-empty-title{ font-family:var(--font-lit); font-size:1.65rem; margin:.2rem 0 .35rem; }
+      .fav-empty-poem{ font-family:var(--font-lit); color:var(--ink-soft); font-size:1.18rem; margin:.1rem 0 .3rem; }
+      .fav-empty-hint{ color:var(--ink-faint); font-size:.93rem; line-height:1.9; max-width:32em; margin:.1rem auto 1.35rem; }
+
       /* feelings cloud */
-      .feel-cloud{ max-width:900px; margin:0 auto; text-align:center; line-height:2.6; }
+      .feel-cloud{ max-width:920px; margin:0 auto; display:flex; flex-wrap:wrap; gap:.65rem; justify-content:center; align-items:center; }
       .feel-cloud button{
-        background:none; border:0; color:var(--fc, var(--ink-soft)); font-family:var(--font-lit); cursor:pointer;
-        padding:.2rem .7rem; border-radius:999px; transition:all .25s ease; line-height:1.6;
+        border:1px solid color-mix(in srgb, var(--fc, var(--gold)) 65%, #fff 20%);
+        background:linear-gradient(155deg, color-mix(in srgb, var(--fc, var(--gold)) 88%, #fff 12%), color-mix(in srgb, var(--fc, var(--gold)) 58%, #04121f));
+        color:#fff; font-family:var(--font-lit); font-weight:700; cursor:pointer;
+        border-radius:999px; line-height:1.5; text-shadow:0 1px 10px rgba(0,0,0,.45);
+        box-shadow:0 8px 26px color-mix(in srgb, var(--fc, var(--gold)) 38%, transparent);
+        transition:transform .25s ease, box-shadow .25s ease, filter .25s ease;
       }
-      .feel-cloud button:hover{ color:var(--fc, var(--gold-w)); background:color-mix(in srgb, var(--fc, var(--gold)) 16%, transparent); }
-      .feel-cloud .s1{ font-size:1.05rem; } .feel-cloud .s2{ font-size:1.35rem; }
-      .feel-cloud .s3{ font-size:1.7rem; font-weight:700; } .feel-cloud .s4{ font-size:2.15rem; font-weight:700; }
-      .feel-cloud .dot{ color:var(--gold); font-size:.7rem; vertical-align:middle; }
+      .feel-cloud button:hover{ transform:translateY(-2px); filter:brightness(1.08); box-shadow:0 12px 32px color-mix(in srgb, var(--fc, var(--gold)) 52%, transparent); }
+      .feel-cloud .s1{ font-size:1rem; padding:.42rem 1.05rem; }
+      .feel-cloud .s2{ font-size:1.22rem; padding:.55rem 1.3rem; }
+      .feel-cloud .s3{ font-size:1.5rem; padding:.68rem 1.6rem; }
+      .feel-cloud .s4{ font-size:1.85rem; padding:.8rem 1.9rem; }
 
       /* latest — editorial */
       .latest-grid{ display:grid; grid-template-columns:1fr; gap:1.1rem; }
@@ -318,8 +351,8 @@
       .reader-body{ font-family:var(--font-lit); line-height:2.35; margin-top:1.6rem; white-space:pre-line; }
       .reader-body.poem{ text-align:center; line-height:2.1; }
       .topic-chips{ display:flex; gap:.45rem; flex-wrap:wrap; justify-content:center; margin-top:1.6rem; }
-      .topic-chips button{ border:1px solid color-mix(in srgb, var(--fc, var(--line)) 55%, transparent); background:color-mix(in srgb, var(--fc, transparent) 12%, transparent); color:var(--fc, var(--ink-soft)); border-radius:999px; padding:.3rem .9rem; font-size:.85rem; font-family:var(--font-lit); min-height:2.3rem; }
-      .topic-chips button:hover{ border-color:var(--gold); color:var(--ink); }
+      .topic-chips button{ border:1px solid color-mix(in srgb, var(--fc, var(--gold)) 65%, #fff 20%); background:linear-gradient(155deg, color-mix(in srgb, var(--fc, var(--gold)) 88%, #fff 12%), color-mix(in srgb, var(--fc, var(--gold)) 58%, #04121f)); color:#fff; font-weight:700; border-radius:999px; padding:.3rem .9rem; font-size:.85rem; font-family:var(--font-lit); min-height:2.3rem; text-shadow:0 1px 6px rgba(0,0,0,.4); box-shadow:0 6px 20px color-mix(in srgb, var(--fc, var(--gold)) 32%, transparent); transition:filter .2s ease, transform .2s ease; }
+      .topic-chips button:hover{ filter:brightness(1.1); transform:translateY(-1px); }
       .font-ctrl{ display:flex; gap:.45rem; justify-content:center; align-items:center; margin-top:1.2rem; }
       .font-ctrl button{ width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-lit); font-size:1rem; }
       .related{ max-width:760px; margin:2.2rem auto 0; }
@@ -457,6 +490,13 @@
       .books-band-ic svg{ width:52px; height:52px; }
       .books-band-title{ font-family:var(--font-lit); font-size:clamp(1.9rem, 6vw, 2.7rem); color:var(--gold); margin:.2rem 0 .5rem; line-height:1.5; }
       .books-band-desc{ color:var(--ink-soft); max-width:34em; margin:0 auto 1.3rem; line-height:1.9; }
+      .band-shelf{ margin:1.4rem auto .2rem; max-width:600px; }
+      .band-covers{ position:relative; display:flex; gap:.9rem; justify-content:center; align-items:flex-start; }
+      .band-covers::after{ content:""; position:absolute; left:1%; right:1%; top:155px; height:3px; border-radius:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); box-shadow:0 10px 18px rgba(0,0,0,.35); }
+      .band-book{ display:flex; flex-direction:column; align-items:center; width:112px; text-decoration:none; }
+      .band-book img{ width:106px; height:150px; object-fit:cover; border:1px solid var(--gold); border-radius:4px; box-shadow:0 12px 26px rgba(0,0,0,.42); background:var(--surface); }
+      .band-book span{ margin-top:.85rem; color:var(--ivory); font-size:.83rem; line-height:1.65; text-align:center; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      @media (max-width:520px){ .band-covers{ gap:.55rem; } .band-book{ width:84px; } .band-book img{ width:80px; height:114px; } .band-covers::after{ top:119px; } .band-book span{ font-size:.76rem; } }
 
       .books-tools{ margin-bottom:1.1rem; }
       .bcat-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:1rem; padding-bottom:1rem; }
@@ -552,6 +592,14 @@
               <button class="btn btn-gold" type="submit" style="padding:.55rem 1.4rem; min-height:2.6rem">ابحث</button>
             </form>
           </div>
+          <div class="search-suggest rise">
+            <span class="sug-label">جرّب:</span>
+            <button type="button" class="sug-chip" data-suggest="الحنين">الحنين</button>
+            <button type="button" class="sug-chip" data-suggest="البحر">البحر</button>
+            <button type="button" class="sug-chip" data-suggest="الصبر">الصبر</button>
+            <button type="button" class="sug-chip" data-suggest="الغربة">الغربة</button>
+            <button type="button" class="sug-chip" data-suggest="غزة">غزة</button>
+          </div>
           <div class="search-results" id="homeSearchResults"></div>
         </div>
       </section>
@@ -564,6 +612,9 @@
             <div class="books-band-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2.2-8-2.2v14.4c3.8 0 6.2.6 8 2.2 1.8-1.6 4.2-2.2 8-2.2V3.8c-3.8 0-6.2.6-8 2.2z"/><path d="M12 6v14.4"/></svg></div>
             <h2 class="books-band-title">كتبٌ من نور</h2>
             <p class="books-band-desc">مكتبةٌ منتقاة من الكتب القيّمة، تُفتح وتُقرأ هنا في اغتراب — كتابٌ يضيء الطريق، ورفيقٌ يليق بساعات القراءة.</p>
+            <div class="band-shelf" id="bandShelf" hidden>
+              <div class="band-covers" id="bandCovers"></div>
+            </div>
             <a class="btn btn-gold" href="#" data-nav="books">ادخل المكتبة</a>
           </div>
         </div>
@@ -1058,8 +1109,7 @@
       var FEEL_COLORS = {"الحنين":"#E69D45","الشوق":"#F06143","المحبة":"#F73B73","الفقد":"#8D64D5","الفراق":"#3D7BAF","الاغتراب":"#37A89D","الصبر":"#72CC76","الإيمان":"#D0A148","اليقين":"#FAD04A","السكينة":"#70D1C8","الأمل":"#AADC70","العزلة":"#87A1AD","الذكريات":"#BAA39B","الحكمة":"#A6754A","الدعاء":"#BF56D1"};
       function renderFeelings(){
         $("#feelCloud").innerHTML = TOPICS.map(function(tp,i){
-          var sep = i<TOPICS.length-1 ? ' <span class="dot" aria-hidden="true">✦</span> ' : '';
-          return '<button type="button" class="s'+FEEL_SIZES[i]+'" style="--fc:'+(FEEL_COLORS[tp]||'#D0A148')+'" data-topic="'+esc(tp)+'">'+esc(tp)+'</button>'+sep;
+          return '<button type="button" class="s'+FEEL_SIZES[i]+'" style="--fc:'+(FEEL_COLORS[tp]||'#D0A148')+'" data-topic="'+esc(tp)+'">'+esc(tp)+'</button>';
         }).join("");
       }
       function renderLatest(){
@@ -1081,19 +1131,50 @@
           .sort(function(a,b){ return b.score-a.score || b.t.date.localeCompare(a.t.date); })
           .map(function(r){ return r.t; });
       }
-      function resultHTML(t){
-        return '<button type="button" class="sres" data-read="'+t.id+'">'
-          + '<span class="st">'+esc(t.title)+'</span> '+(t.own?'<span class="own-badge">بقلمي</span>':'')+' '+demoChip(t)
-          + '<span class="sx" style="display:block">'+esc(excerpt(t,150))+'</span>'
-          + '<span class="sm" style="display:block">'+esc(dispAuthor(t))+' · '+esc(DOORS[t.door].short)+' · '+esc(t.topics.join("، "))+'</span></button>';
+      function hlText(s, q){
+        var terms = String(q || "").trim().split(/\s+/).filter(Boolean);
+        var segs = [{ t: String(s), m: false }];
+        terms.forEach(function(term){
+          var pat;
+          try { pat = new RegExp("(" + term.split("").map(function(ch){ return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("[\\u064B-\\u0652\\u0670]*") + "[\\u064B-\\u0652\\u0670]*" + ")", "g"); } catch(e){ return; }
+          var next = [];
+          segs.forEach(function(sg){
+            if (sg.m){ next.push(sg); return; }
+            var last = 0, m, found = false;
+            while ((m = pat.exec(sg.t)) !== null){
+              found = true;
+              if (m.index > last) next.push({ t: sg.t.slice(last, m.index), m: false });
+              if (m[0]) next.push({ t: m[0], m: true });
+              last = m.index + m[0].length;
+              if (!m[0].length) pat.lastIndex++;
+            }
+            if (!found){ next.push(sg); return; }
+            if (last < sg.t.length) next.push({ t: sg.t.slice(last), m: false });
+          });
+          segs = next;
+        });
+        return segs.map(function(sg){ return sg.m ? "<mark>" + esc(sg.t) + "</mark>" : esc(sg.t); }).join("");
+      }
+      function resultHTML(t, q){
+        return '<article class="tcard th-'+t.door+'">'
+          + '<div><span class="door-tag">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
+          + (t.own ? '<span class="own-badge">بقلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
+          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
+          + '<h3>'+hlText(t.title, q)+'</h3>'
+          + '<p class="ex">'+hlText(excerpt(t, 170), q)+'</p>'
+          + '<div class="meta">'+(dispAuthor(t)?'<span>'+esc(dispAuthor(t))+'</span><span>·</span>':'')+'<span>'+fmtDate(t.date)+'</span></div>'
+          + '<div class="row">'+actionRow(t,false)+'</div>'
+          + '</article>';
       }
       function runHomeSearch(q){
         var box = $("#homeSearchResults");
         if (!q.trim()){ box.innerHTML = ""; return; }
         var res = searchTexts(q);
-        box.innerHTML = res.length
-          ? res.slice(0,6).map(resultHTML).join("")
-          : '<p class="empty-note">لا نصوص تطابق «'+esc(q)+'» بعد — جرّب كلمة أخرى، أو تصفّح <a href="#" data-nav="library">المكتبة</a>.</p>';
+        var head = '<p class="search-count">عدد النتائج: '+res.length+' نصًّا</p>';
+        box.innerHTML = head + (res.length
+          ? '<div class="lib-grid search-grid">'+res.slice(0,6).map(function(t){ return resultHTML(t, q); }).join("")+'</div>'
+          : '<p class="empty-note">لا نصوص تطابق «'+esc(q)+'» بعد — جرّب كلمة أخرى، أو تصفّح <a href="#" data-nav="library">المكتبة</a>.</p>');
+        syncFavUI();
         box.scrollIntoView({ behavior:"smooth", block:"nearest" });
       }
 
@@ -1165,7 +1246,13 @@
         var list = TEXTS.filter(function(t){ return favs.has(t.id); });
         $("#favLibCount").textContent = list.length ? ("لديك "+list.length+" من النصوص المحفوظة") : "";
         $("#favGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
-          : '<p class="empty-note" style="grid-column:1/-1">مفضلتك فارغة الآن — اضغط «حفظ» على أيّ نصّ يعجبك وسيظهر هنا.</p>';
+          : '<div class="fav-empty" style="grid-column:1/-1">'
+          + '<div class="fav-arch"><svg class="fav-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
+          + '<h3 class="fav-empty-title">لا نصوص هنا بعد…</h3>'
+          + '<p class="fav-empty-poem">بعض الكلمات تسكن القلب فلا تُنسى</p>'
+          + '<p class="fav-empty-hint">اضغط زرّ «حفظ» في أيّ نصٍّ يعجبك، فيستقرّ هنا في مفضلتك.</p>'
+          + '<a class="btn btn-gold" href="#" data-nav="library">اكتشف المكتبة</a>'
+          + '</div>';
         syncFavUI();
       }
 
@@ -1275,7 +1362,7 @@
       }
       function bookCountWord(n){ return n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : n <= 10 ? n + " كتب" : n + " كتابًا"; }
       function loadBooks(){
-        if (BOOKS){ renderBooks(); renderAdminBooks(); return; }
+        if (BOOKS){ renderBooks(); renderAdminBooks(); renderBandCovers(); return; }
         if (booksLoading) return;
         booksLoading = true;
         fetch("books.json", { cache: "no-cache" })
@@ -1294,7 +1381,7 @@
                 b.category = m ? m.id : "misc";
               }
             });
-            booksLoading = false; renderBooks(); renderAdminBooks();
+            booksLoading = false; renderBooks(); renderAdminBooks(); renderBandCovers();
           });
       }
       function bookCardHTML(b){
@@ -1304,6 +1391,27 @@
           + (b.desc ? '<p class="book-desc">' + esc(b.desc) + '</p>' : '')
           + '<button type="button" class="btn btn-gold" data-book="' + esc(b.id) + '" style="min-height:2.5rem">قراءة الكتاب</button></div></article>';
       }
+      var bandDone = false;
+      function renderBandCovers(){
+        var wrap = $("#bandCovers"); if (!wrap || bandDone) return;
+        if (!BOOKS) return;
+        var withCovers = BOOKS.filter(function(b){ return b.cover; }).slice(0, 4);
+        if (!withCovers.length) return;
+        bandDone = true;
+        wrap.innerHTML = withCovers.map(function(b){
+          return '<a class="band-book" href="#" data-nav="books" aria-label="'+esc(b.title)+'"><img src="'+esc(b.cover)+'" alt="" loading="lazy" /><span>'+esc(b.title)+'</span></a>';
+        }).join("");
+        var shelf = $("#bandShelf"); if (shelf) shelf.hidden = false;
+      }
+      (function(){
+        var band = document.querySelector(".books-band");
+        if (!band) return;
+        function trigger(){ loadBooks(); }
+        if ("IntersectionObserver" in window){
+          var bo = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ bo.disconnect(); trigger(); } }); }, { rootMargin: "320px 0px" });
+          bo.observe(band);
+        } else { setTimeout(trigger, 1500); }
+      })();
       function renderBooks(){
         var box = $("#booksBox"); if (!box) return;
         if (!BOOKS){ box.innerHTML = '<p class="empty-note">جارٍ تحميل الكتب…</p>'; return; }
@@ -1641,6 +1749,7 @@
       });
       $("#readerBack").addEventListener("click", function(e){ e.preventDefault(); if (navStack.length){ goBack(); } else { showViewCore(state.readerFrom==="reader" ? "library" : state.readerFrom); updateBackBtn(); } });
       $("#homeSearchForm").addEventListener("submit", function(e){ e.preventDefault(); runHomeSearch($("#homeSearchInput").value); });
+      $$("[data-suggest]").forEach(function(ch){ ch.addEventListener("click", function(){ var inp = $("#homeSearchInput"); inp.value = ch.getAttribute("data-suggest"); runHomeSearch(inp.value); }); });
       var homeSearchDeb;
       $("#homeSearchInput").addEventListener("input", function(e){ clearTimeout(homeSearchDeb); homeSearchDeb = setTimeout(function(){ runHomeSearch(e.target.value); }, 350); });
       $("#libSearch").addEventListener("input", function(e){ state.query = e.target.value; renderLibrarySoft(); });
