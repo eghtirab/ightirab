@@ -366,6 +366,31 @@
         html{ scroll-behavior:auto; }
         .rise{ opacity:1; transform:none; }
       }
+    
+      /* ===== Share card studio ===== */
+      .card-overlay{ position:fixed; inset:0; background:rgba(2,10,16,.78); z-index:200; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:1rem .8rem 2rem; }
+      .card-overlay.on{ display:flex; }
+      .card-sheet{ background:var(--surface); border:1px solid var(--line); border-radius:20px; max-width:440px; width:100%; padding:1.1rem; }
+      .card-sheet h3{ margin:.1rem 0 .8rem; text-align:center; color:var(--gold-w); font-family:var(--font-lit); }
+      .card-stage{ position:relative; aspect-ratio:4/5; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 1.6rem; box-sizing:border-box; }
+      .card-pattern{ position:absolute; inset:0; pointer-events:none; }
+      .card-frame{ position:absolute; inset:12px; border-radius:8px; pointer-events:none; }
+      .card-corner{ position:absolute; font-size:1.5rem; line-height:1; pointer-events:none; }
+      .card-corner.tr{ top:14px; right:16px; } .card-corner.tl{ top:14px; left:16px; transform:scaleX(-1); }
+      .card-corner.br{ bottom:14px; right:16px; transform:scaleY(-1); } .card-corner.bl{ bottom:14px; left:16px; transform:scale(-1); }
+      .card-text{ position:relative; font-family:var(--font-lit); font-size:1.18rem; line-height:2.05; white-space:pre-wrap; }
+      .card-divider{ position:relative; margin:.9rem 0 .5rem; font-size:.95rem; }
+      .card-author{ position:relative; font-family:var(--font-lit); font-size:1rem; }
+      .card-ctl{ margin-top:.9rem; }
+      .card-ctl h4{ margin:.4rem 0 .45rem; font-size:.85rem; color:var(--ink-soft); font-family:var(--font-ui); }
+      .swatches{ display:flex; flex-wrap:wrap; gap:.45rem; }
+      .swatch{ width:34px; height:34px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
+      .swatch.on{ border-color:var(--gold); transform:scale(1.12); }
+      .orn-grid{ display:flex; flex-wrap:wrap; gap:.4rem; max-height:132px; overflow-y:auto; }
+      .orn-chip{ border:1px solid var(--line); background:var(--surface2, rgba(255,255,255,.04)); color:var(--ink-soft); border-radius:999px; padding:.28rem .7rem; font-size:.78rem; cursor:pointer; font-family:var(--font-ui); }
+      .orn-chip.on{ background:var(--teal); border-color:var(--teal); color:#fff; font-weight:700; }
+      .card-btns{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; }
+      .card-btns button{ flex:1; min-width:100px; }
     </style>
   </head>
   <body>
@@ -694,6 +719,29 @@
       </nav>
     </div>
 
+    
+    <div class="card-overlay" id="cardOverlay" role="dialog" aria-label="بطاقة مشاركة">
+      <div class="card-sheet">
+        <h3>بطاقة مشاركة</h3>
+        <div class="card-stage" id="cardStage">
+          <div class="card-pattern" id="cardPattern"></div>
+          <div class="card-frame" id="cardFrame"></div>
+          <span class="card-corner tr" data-corner></span><span class="card-corner tl" data-corner></span>
+          <span class="card-corner br" data-corner></span><span class="card-corner bl" data-corner></span>
+          <div class="card-text" id="cardText"></div>
+          <div class="card-divider" id="cardDivider"></div>
+          <div class="card-author" id="cardAuthor"></div>
+        </div>
+        <div class="card-ctl"><h4>اللون</h4><div class="swatches" id="cardSwatches"></div></div>
+        <div class="card-ctl"><h4>الزخرفة (٥٤ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
+        <div class="card-btns">
+          <button type="button" class="btn gold" id="cardShareBtn">مشاركة الصورة</button>
+          <button type="button" class="btn" id="cardDlBtn">تنزيل الصورة</button>
+          <button type="button" class="btn" id="cardTextBtn">مشاركة النص</button>
+          <button type="button" class="btn" id="cardCloseBtn">إغلاق</button>
+        </div>
+      </div>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="privacy-overlay" id="privacyOverlay" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
@@ -1016,7 +1064,7 @@
           var a = act.getAttribute("data-act");
           if (a==="read") openReader(t.id);
           else if (a==="copy") copyText(t.body + "\n\n— " + attrib(t));
-          else if (a==="share") shareText(t);
+          else if (a==="share") openCardStudio(t);
           else if (a==="fav"){ toggleFav(t.id); if (state.view==="favorites") renderFavorites(); }
           return;
         }
@@ -1376,6 +1424,176 @@
         } catch(e){}
       }
     })();
+      /* ===== Share card studio ===== */
+      var CARD_COLORS = [
+        {n:"ليلي", g:["#081C2B","#073B50","#0A4A5E"], ink:"#F5F0E6", sub:"#E9B63F"},
+        {n:"غروب", g:["#F59E0B","#E75480","#7B2D8B"], ink:"#FFF7EA", sub:"#FFE9B8"},
+        {n:"بنفسجي", g:["#2A1052","#5B2A86","#9B4D96"], ink:"#F7EDFF", sub:"#E4C6FF"},
+        {n:"زمردي", g:["#06231A","#0E5C40","#1E8A62"], ink:"#EDFFF5", sub:"#B9F2D4"},
+        {n:"ياقوتي", g:["#081C44","#0F4C9C","#2E7CD6"], ink:"#EDF5FF", sub:"#BCD9FF"},
+        {n:"عنّابي", g:["#2E0810","#6E1423","#A62B3A"], ink:"#FFF1EC", sub:"#FFC9B8"},
+        {n:"ذهبي", g:["#241806","#6B4E16","#A87F2D"], ink:"#FFF9EC", sub:"#FFE9B8"},
+        {n:"بحري", g:["#04262B","#087F8C","#36B8B8"], ink:"#EFFEFB", sub:"#BDF3EC"},
+        {n:"وردي", g:["#3D0A24","#8E2A5C","#C7548E"], ink:"#FFF0F7", sub:"#FFC4DC"},
+        {n:"برتقالي", g:["#331803","#8A4B12","#D9822B"], ink:"#FFF6EA", sub:"#FFD9A8"},
+        {n:"رمادي فحمي", g:["#0C0C10","#23232E","#3D3D4D"], ink:"#F2F2F5", sub:"#C9C9D6"},
+        {n:"عاجي", g:["#EFE6D2","#F5F0E6","#FBF8F0"], ink:"#073B50", sub:"#8A6420"},
+        {n:"سماوي", g:["#0A2A3D","#14607E","#3E9CC4"], ink:"#EDFAFF", sub:"#BDE9FF"},
+        {n:"خوخي", g:["#3D1408","#96431C","#D98E5F"], ink:"#FFF3EA", sub:"#FFD3B0"},
+        {n:"ليلي وردي", g:["#160A2E","#43265E","#7A4A8A"], ink:"#F9F0FF", sub:"#EBC9FF"},
+        {n:"زيتي", g:["#1C2408","#4A5A1E","#7A8A3A"], ink:"#F7FBEA", sub:"#E2F0B8"},
+        {n:"نحاسي", g:["#260F06","#7A3A16","#B0653A"], ink:"#FFF2E8", sub:"#FFCBA6"},
+        {n:"قرمزي", g:["#2B0616","#7A1030","#B02A4A"], ink:"#FFF0F2", sub:"#FFBFC9"}
+      ];
+      var ORN_FRAMES = ["none","thin","double","dashed","geo"];
+      var ORN_CORNERS = ["none","arab","star","dia","leaf"];
+      var ORN_DIVIDERS = ["dia","rule","stars","brackets","none"];
+      var ORN_PATTERNS = ["none","stars","dots","diag","glow"];
+      var ORN_PRESETS = (function(){
+        var out = [];
+        for (var k=0; k<625 && out.length<54; k++){
+          var n = (k*137) % 625;
+          var p = { f: ORN_FRAMES[n % 5], c: ORN_CORNERS[Math.floor(n/5) % 5], d: ORN_DIVIDERS[Math.floor(n/25) % 5], p: ORN_PATTERNS[Math.floor(n/125) % 5] };
+          if (p.f==="none" && p.c==="none" && p.d==="none" && p.p==="none") continue;
+          out.push(p);
+        }
+        return out;
+      })();
+      var cardState = { t:null, color:0, orn:0 };
+      function cardBodyText(t){
+        var lines = t.body.split("\n").filter(function(l){ return !/^\s*(#[^\s#]+\s*)+$/.test(l); });
+        var b = lines.join("\n").replace(/^\s+|\s+$/g,"");
+        if (b.length > 330){ var cut = b.slice(0,330); var sp = cut.lastIndexOf(" "); b = cut.slice(0, sp>200?sp:330) + "…"; }
+        return b;
+      }
+      function cardAttrib(t){ return t.own ? "اغتراب" : t.author; }
+      function ornDividerGlyph(d){ return d==="dia" ? "❖ ✦ ❖" : d==="stars" ? "✦ ✦ ✦" : d==="brackets" ? "﴾ ✦ ﴿" : d==="rule" ? "──────" : ""; }
+      function ornCornerGlyph(c){ return c==="arab" ? "❧" : c==="star" ? "✦" : c==="dia" ? "❖" : c==="leaf" ? "❦" : ""; }
+      function patternCSS(p, sub){
+        if (p==="dots") return "background-image:radial-gradient(" + sub + "2E 1.6px, transparent 1.7px); background-size:26px 26px;";
+        if (p==="stars") return "background-image:radial-gradient(" + sub + "40 1.2px, transparent 1.3px), radial-gradient(" + sub + "26 1.6px, transparent 1.7px); background-size:34px 34px, 58px 58px; background-position:0 0, 14px 22px;";
+        if (p==="diag") return "background-image:repeating-linear-gradient(45deg, " + sub + "1F 0 2px, transparent 2px 16px);";
+        if (p==="glow") return "background-image:radial-gradient(circle at 50% 118%, " + sub + "59, transparent 62%);";
+        return "";
+      }
+      function frameCSS(f, sub){
+        if (f==="thin") return "border:2px solid " + sub + ";";
+        if (f==="double") return "border:3px double " + sub + ";";
+        if (f==="dashed") return "border:2px dashed " + sub + ";";
+        if (f==="geo") return "border:2px solid " + sub + "; outline:1px solid " + sub + "99; outline-offset:5px;";
+        return "border:2px solid transparent;";
+      }
+      function renderCardPreview(){
+        var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
+        var st = $("#cardStage");
+        st.style.background = "linear-gradient(155deg," + C.g[0] + "," + C.g[1] + " 55%," + C.g[2] + ")";
+        st.style.color = C.ink;
+        $("#cardPattern").style.cssText = patternCSS(O.p, C.sub);
+        $("#cardFrame").style.cssText = frameCSS(O.f, C.sub);
+        var cg = ornCornerGlyph(O.c);
+        $$("#cardStage [data-corner]").forEach(function(el){ el.textContent = cg; el.style.color = C.sub; });
+        $("#cardText").textContent = cardBodyText(cardState.t);
+        var dv = $("#cardDivider"); dv.textContent = ornDividerGlyph(O.d); dv.style.color = C.sub;
+        var au = $("#cardAuthor"); au.textContent = "— " + cardAttrib(cardState.t); au.style.color = C.sub;
+        $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color); });
+        $$("#cardOrns .orn-chip").forEach(function(el,i){ el.classList.toggle("on", i===cardState.orn); });
+      }
+      function openCardStudio(t){
+        cardState.t = t; cardState.color = 0; cardState.orn = 0;
+        $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></button>'; }).join("");
+        $("#cardOrns").innerHTML = ORN_PRESETS.map(function(o,i){ return '<button type="button" class="orn-chip" data-oi="'+i+'">زخرفة '+(i+1)+'</button>'; }).join("");
+        renderCardPreview();
+        $("#cardOverlay").classList.add("on");
+      }
+      function closeCardStudio(){ $("#cardOverlay").classList.remove("on"); }
+      function wrapLines(ctx, text, maxW){
+        var out = [];
+        text.split("\n").forEach(function(para){
+          var words = para.split(/\s+/).filter(Boolean), line = "";
+          words.forEach(function(w){
+            var test = line ? line + " " + w : w;
+            if (ctx.measureText(test).width > maxW && line){ out.push(line); line = w; } else line = test;
+          });
+          if (line) out.push(line);
+        });
+        return out;
+      }
+      function drawPattern(ctx, p, sub, W, H){
+        ctx.save(); ctx.fillStyle = sub; ctx.strokeStyle = sub;
+        if (p==="dots"){ ctx.globalAlpha = .18; for (var y=30; y<H; y+=64) for (var x=30; x<W; x+=64){ ctx.beginPath(); ctx.arc(x,y,3.4,0,7); ctx.fill(); } }
+        else if (p==="stars"){ ctx.globalAlpha = .22; ctx.font = "20px serif"; ctx.textAlign = "center"; for (var y2=44; y2<H; y2+=92) for (var x2=44; x2<W; x2+=92) ctx.fillText("✦", x2, y2); }
+        else if (p==="diag"){ ctx.globalAlpha = .12; ctx.lineWidth = 3; for (var d=-H; d<W; d+=38){ ctx.beginPath(); ctx.moveTo(d,0); ctx.lineTo(d+H,H); ctx.stroke(); } }
+        else if (p==="glow"){ ctx.globalAlpha = .35; var gr = ctx.createRadialGradient(W/2, H*1.12, 60, W/2, H*1.12, W*.85); gr.addColorStop(0, sub); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(0,0,W,H); }
+        ctx.restore();
+      }
+      function drawFrame(ctx, f, sub, W, H){
+        if (f==="none") return;
+        ctx.save(); ctx.strokeStyle = sub; var inset = 34;
+        if (f==="thin"){ ctx.lineWidth = 3; ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); }
+        else if (f==="double"){ ctx.lineWidth = 2.5; ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); ctx.strokeRect(inset+11,inset+11,W-2*inset-22,H-2*inset-22); }
+        else if (f==="dashed"){ ctx.lineWidth = 3; ctx.setLineDash([16,11]); ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); }
+        else if (f==="geo"){ ctx.lineWidth = 3.5; ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); ctx.lineWidth = 1.6; ctx.globalAlpha=.65; ctx.strokeRect(inset+13,inset+13,W-2*inset-26,H-2*inset-26); }
+        ctx.restore();
+      }
+      function drawCorners(ctx, c, sub, W, H){
+        var g = ornCornerGlyph(c); if (!g) return;
+        ctx.save(); ctx.fillStyle = sub; ctx.font = "52px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        var m = 66;
+        [[m,m,0],[W-m,m,Math.PI/2],[W-m,H-m,Math.PI],[m,H-m,-Math.PI/2]].forEach(function(pt){
+          ctx.save(); ctx.translate(pt[0],pt[1]); ctx.rotate(pt[2]); ctx.fillText(g,0,0); ctx.restore();
+        });
+        ctx.restore();
+      }
+      async function renderCardCanvas(){
+        await document.fonts.load("700 60px Amiri"); await document.fonts.load("400 44px Amiri");
+        var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
+        var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        var gr = ctx.createLinearGradient(0,0,W*.35,H); gr.addColorStop(0,C.g[0]); gr.addColorStop(.55,C.g[1]); gr.addColorStop(1,C.g[2]);
+        ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
+        drawPattern(ctx, O.p, C.sub, W, H);
+        drawFrame(ctx, O.f, C.sub, W, H);
+        drawCorners(ctx, O.c, C.sub, W, H);
+        ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = C.ink;
+        var body = cardBodyText(cardState.t), size = 57, lines = [];
+        while (size > 30){ ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460) break; size -= 3; }
+        var lh = size * 1.95, total = lines.length * lh;
+        var auth = "— " + cardAttrib(cardState.t);
+        var y = (H - total)/2 - 30;
+        lines.forEach(function(l){ ctx.fillText(l, W/2, y); y += lh; });
+        var dv = ornDividerGlyph(O.d);
+        if (dv){ ctx.font = "34px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2, y + 26); y += 74; }
+        ctx.font = "400 42px Amiri, serif"; ctx.fillStyle = C.sub;
+        ctx.fillText(auth, W/2, y + 44);
+        return cv;
+      }
+      function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
+      async function shareCardImage(){
+        var cv = await renderCardCanvas();
+        cv.toBlob(async function(blob){
+          var file = new File([blob], cardFileName(), { type:"image/png" });
+          if (navigator.canShare && navigator.canShare({ files:[file] })){
+            try { await navigator.share({ files:[file] }); return; } catch(e){ if (e && e.name==="AbortError") return; }
+          }
+          downloadCard(blob);
+        }, "image/png");
+      }
+      function downloadCard(blob){
+        if (blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = cardFileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
+        renderCardCanvas().then(function(cv){ cv.toBlob(function(b){ downloadCard(b); }, "image/png"); });
+      }
     </script>
+  <script>
+      document.addEventListener("click", function(e){
+        var sw = e.target.closest("#cardSwatches .swatch");
+        if (sw){ cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
+        var oc = e.target.closest("#cardOrns .orn-chip");
+        if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
+        if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
+        if (e.target.closest("#cardDlBtn")){ downloadCard(null); return; }
+        if (e.target.closest("#cardShareBtn")){ shareCardImage(); return; }
+        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var p = t.body + "\n\n— " + t.author + " | اغتراب"; if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
+      });
+</script>
   </body>
 </html>
