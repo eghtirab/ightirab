@@ -1,0 +1,2430 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
+    <meta name="theme-color" content="#041928" />
+    <link rel="icon" href="logo.jpg" />
+    <link rel="apple-touch-icon" href="logo.jpg" />
+    <title>اغتراب | EGHTIRAB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --night:#041928; --sea:#023549; --teal:#03707C; --teal-l:#22ABAB;
+        --gold:#D0A148; --gold-w:#F9BA26; --ivory:#F3EBD9; --pearl:#F7F3E7;
+        --emerald:#0E453A; --inkbrown:#413124;
+        --font-art:'Aref Ruqaa', serif;
+        --font-lit:'Amiri', serif;
+        --font-ui:'Tajawal', system-ui, sans-serif;
+      }
+      :root{
+        --bg:#041928; --bg2:#042035; --surface:#06253C; --surface2:#082D47;
+        --ink:#F3EBD9; --ink-soft:#BFD1D9; --ink-faint:#86A3B0;
+        --line:rgba(208, 161, 72, .28); --line-soft:rgba(243, 235, 217, .10);
+        --card:#05223C; --shadow:0 18px 50px rgba(0,0,0,.45);
+        --paper:#09282F;
+        color-scheme:dark;
+      }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:var(--font-ui); font-weight:400; line-height:1.7;
+        -webkit-font-smoothing:antialiased; overflow-x:hidden;
+        transition:background .5s ease, color .5s ease;
+      }
+      ::selection{ background:var(--teal); color:#fff; }
+      a{ color:inherit; }
+      button{ font-family:var(--font-ui); cursor:pointer; }
+      img{ max-width:100%; }
+      .wrap{ width:min(1180px, 100% - 2.5rem); margin-inline:auto; }
+
+      /* ---------- ornament helpers ---------- */
+      .star-pattern{
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23C6A15B' stroke-opacity='.5'%3E%3Cpath d='M36 6 L44 28 L66 36 L44 44 L36 66 L28 44 L6 36 L28 28 Z'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3C/g%3E%3C/svg%3E");
+        background-size:72px 72px;
+      }
+      .divider{ display:flex; align-items:center; gap:.9rem; justify-content:center; margin:1.2rem auto; }
+      .divider::before,.divider::after{ content:""; height:1px; width:min(120px,26vw); background:linear-gradient(90deg, transparent, var(--gold)); }
+      .divider::after{ background:linear-gradient(90deg, var(--gold), transparent); }
+      .divider span{ color:var(--gold); font-size:1rem; line-height:1; }
+      .kicker{ font-family:var(--font-ui); font-weight:500; font-size:.82rem; letter-spacing:.02em; color:var(--teal-l); }
+
+      /* ---------- top nav ---------- */
+      header.topbar{
+        position:fixed; inset-inline:0; top:0; z-index:60;
+        transition:background .4s ease, box-shadow .4s ease, backdrop-filter .4s ease;
+      }
+      header.topbar.scrolled{ background:color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter:blur(14px); box-shadow:0 1px 0 var(--line-soft), 0 10px 30px rgba(0,0,0,.18); }
+      .topbar-in{ display:flex; align-items:center; gap:.9rem; padding:.55rem 0; }
+      .brand{ display:flex; align-items:center; gap:.65rem; text-decoration:none; flex-shrink:0; }
+      .brand img{ width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); box-shadow:0 0 0 3px rgba(208, 161, 72, .18); }
+      .brand .bname{ font-family:var(--font-art); font-size:1.55rem; line-height:1; color:var(--ink); padding-top:.35rem; }
+      .brand .blat{ display:block; font-family:var(--font-ui); font-size:.58rem; letter-spacing:.34em; color:var(--gold); margin-top:.1rem; }
+      nav.mainnav{ display:flex; gap:.2rem; margin-inline-start:auto; align-items:center; }
+      nav.mainnav a, nav.mainnav button.linklike{
+        text-decoration:none; font-size:.95rem; font-weight:500; color:var(--ink-soft);
+        padding:.45rem .8rem; border-radius:999px; border:0; background:none; min-height:2.25rem;
+        display:inline-flex; align-items:center;
+      }
+      nav.mainnav a:hover, nav.mainnav button.linklike:hover{ color:var(--ink); background:var(--line-soft); }
+      nav.mainnav a.active{ color:var(--gold-w); }
+      .iconbtn{
+        width:42px; height:42px; border-radius:50%; border:1px solid var(--line-soft);
+        background:color-mix(in srgb, var(--surface) 55%, transparent); color:var(--ink);
+        display:inline-flex; align-items:center; justify-content:center; font-size:1.05rem; flex-shrink:0;
+        transition:transform .2s ease, border-color .2s ease;
+      }
+      .iconbtn:hover{ border-color:var(--gold); transform:translateY(-1px); }
+      .fav-count[hidden]{ display:none !important; }
+      .fav-count{ position:absolute; top:-4px; inset-inline-start:-4px; background:var(--gold-w); color:#211701; font-size:.62rem; font-weight:800; min-width:18px; height:18px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+      .iconwrap{ position:relative; display:inline-flex; }
+      @media (max-width:820px){ nav.mainnav a.navlink{ display:none; } }
+
+      /* ---------- views ---------- */
+      .view{ display:none; }
+      .view.on{ display:block; animation:viewIn .5s ease both; }
+      @keyframes viewIn{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+
+      /* ---------- hero ---------- */
+      .hero{
+        position:relative; min-height:100svh; display:flex; flex-direction:column; justify-content:flex-end;
+        overflow:hidden; isolation:isolate; color:#F3EBD9;
+      }
+      .hero .bgimg{ position:absolute; inset:0; z-index:-3; }
+      .hero .bgimg img{ width:100%; height:100%; object-fit:cover; object-position:center 30%; transform:scale(1.06); animation:heroDrift 26s ease-in-out infinite alternate; }
+      .bgimg video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 30%; transform:scale(1.06); opacity:0; transition:opacity 1.4s ease; }
+      .bgimg video.on{ opacity:1; }
+      @keyframes heroDrift{ from{ transform:scale(1.06) translateY(0);} to{ transform:scale(1.12) translateY(-14px);} }
+      .hero .veil{ position:absolute; inset:0; z-index:-2;
+        background:
+          radial-gradient(90% 55% at 50% 108%, rgba(249, 186, 38, .20), transparent 60%),
+          linear-gradient(180deg, rgba(4, 25, 40, .52) 0%, rgba(4, 25, 40, .18) 34%, rgba(2, 53, 73, .30) 62%, rgba(4, 25, 40, .94) 100%);
+      }
+      .hero .stars{ position:absolute; inset:0; z-index:-1; opacity:.16; }
+      .hero-in{ text-align:center; padding:4.5rem 1.25rem 3.2rem; }
+      .hero-top{ position:absolute; top:0; left:0; right:0; z-index:2; text-align:center; padding:.9rem 1.25rem 0; pointer-events:none; }
+      .hero-title-img{ width:min(195px, 52vw); height:auto; display:block; margin:0 auto; filter:drop-shadow(0 8px 26px rgba(0,0,0,.45)); }
+      .hero .seal{ width:92px; height:92px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); box-shadow:0 0 0 6px rgba(208, 161, 72, .16), 0 14px 34px rgba(0,0,0,.4); margin:0 auto; display:block; }
+      .hero h1{
+        font-family:var(--font-art); font-weight:700; margin:.4rem 0 0;
+        font-size:clamp(4.6rem, 17vw, 10.5rem); line-height:1.25; color:#FCF2DA;
+        text-shadow:0 6px 44px rgba(0,0,0,.5), 0 0 90px rgba(249, 186, 38, .25);
+      }
+      .hero .tagline{ font-family:var(--font-lit); font-weight:700; font-size:clamp(1.02rem, 4.2vw, 1.35rem); line-height:1.85; color:#090B0E; max-width:34em; margin:.5rem auto 0; text-shadow:0 1px 12px rgba(255,255,255,.28); }
+      .hero .tagline b{ color:#7A5803; font-weight:700; }
+      .hero-cta{ display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap; margin-top:2.6rem; }
+      .btn{
+        display:inline-flex; align-items:center; gap:.5rem; text-decoration:none; border-radius:999px;
+        padding:.72rem 1.7rem; font-size:1rem; font-weight:700; border:1px solid transparent;
+        transition:transform .2s ease, box-shadow .2s ease, background .2s ease; min-height:2.9rem;
+      }
+      .btn:active{ transform:scale(.97); }
+      .btn-gold{ background:linear-gradient(135deg, var(--gold-w), var(--gold)); color:#221701; box-shadow:0 12px 30px rgba(249, 186, 38, .28); }
+      .btn-gold:hover{ transform:translateY(-2px); box-shadow:0 16px 36px rgba(249, 186, 38, .36); }
+      .btn-ghost{ background:rgba(4, 25, 40, .35); color:#F3EBD9; border-color:rgba(243, 235, 217, .45); backdrop-filter:blur(6px); }
+      .btn-ghost:hover{ border-color:var(--gold); transform:translateY(-2px); }
+      .btn-teal{ background:linear-gradient(135deg, var(--teal-l), var(--teal)); color:#011F27; }
+      .btn-line{ background:transparent; color:var(--ink); border-color:var(--line); }
+      .btn-line:hover{ border-color:var(--gold); }
+      .btn-luxe{ background:linear-gradient(160deg, #082A44, var(--surface)); color:#F2D98C; border-color:rgba(208, 161, 72, .55); box-shadow:inset 0 1px 0 rgba(249, 186, 38, .14), 0 6px 18px rgba(0,0,0,.28); }
+      .btn-luxe:hover{ transform:translateY(-2px); border-color:var(--gold); box-shadow:inset 0 1px 0 rgba(249, 186, 38, .22), 0 10px 24px rgba(249, 186, 38, .16); }
+      .scroll-cue{ margin:2.6rem auto 0; width:26px; height:44px; border:1.5px solid rgba(243, 235, 217, .5); border-radius:999px; display:flex; justify-content:center; padding-top:8px; }
+      .scroll-cue i{ width:5px; height:9px; border-radius:99px; background:var(--gold-w); animation:cue 2.2s ease-in-out infinite; display:block; }
+      @keyframes cue{ 0%,100%{ transform:translateY(0); opacity:1;} 55%{ transform:translateY(12px); opacity:.25;} }
+      .rise{ opacity:0; transform:translateY(26px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+      .rise.in{ opacity:1; transform:none; }
+      .d1{ transition-delay:.08s } .d2{ transition-delay:.18s } .d3{ transition-delay:.3s } .d4{ transition-delay:.42s }
+
+      /* ---------- sections ---------- */
+      section.blk{ padding:4.6rem 0; position:relative; }
+      .sec-head{ text-align:center; max-width:640px; margin:0 auto 2.4rem; }
+      .sec-head h2{ font-family:var(--font-art); font-weight:700; font-size:clamp(2rem, 7vw, 3rem); margin:.3rem 0 .4rem; line-height:1.5; }
+      .sec-head p{ color:var(--ink-soft); margin:0; font-size:1.02rem; }
+
+      /* daily pick — manuscript page */
+      .daily-sec{ background:
+        radial-gradient(70% 90% at 85% 0%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg2)); }
+      .manuscript{
+        position:relative; max-width:820px; margin:0 auto; background:var(--paper);
+        border:1px solid var(--line); padding:clamp(1.6rem,5vw,3.4rem);
+        box-shadow:var(--shadow);
+      }
+      .manuscript::before{ content:""; position:absolute; inset:10px; border:1px solid var(--line); pointer-events:none; }
+      .manuscript::after{ content:""; position:absolute; inset:16px; border:1px dashed color-mix(in srgb, var(--gold) 35%, transparent); pointer-events:none; }
+      .corner{ position:absolute; width:34px; height:34px; color:var(--gold); z-index:2; }
+      .corner.tl{ top:6px; inset-inline-start:6px; } .corner.tr{ top:6px; inset-inline-end:6px; transform:scaleX(-1); }
+      .corner.bl{ bottom:6px; inset-inline-start:6px; transform:scaleY(-1); } .corner.br{ bottom:6px; inset-inline-end:6px; transform:scale(-1); }
+      .daily-body{ font-family:var(--font-lit); font-size:clamp(1.3rem, 4.4vw, 1.75rem); line-height:2.3; text-align:center; white-space:pre-line; }
+      .daily-first{ color:var(--gold-w); }
+      .daily-wm{ position:absolute; top:50%; left:50%; transform:translate(-50%,-55%); width:min(290px,68%); opacity:.1; z-index:1; pointer-events:none; }
+      .daily-meta{ text-align:center; margin-top:1.4rem; color:var(--ink-soft); font-size:.95rem; }
+      .daily-meta .who{ font-family:var(--font-art); font-size:1.5rem; color:var(--gold-w); }
+      .actions{ display:flex; gap:.55rem; justify-content:center; flex-wrap:wrap; margin-top:1.5rem; position:relative; z-index:2; }
+      .act{
+        display:inline-flex; align-items:center; gap:.45rem; border:1px solid var(--line); background:transparent;
+        color:var(--ink); border-radius:999px; padding:.5rem 1.1rem; font-size:.92rem; font-weight:500; min-height:2.6rem;
+        transition:all .2s ease;
+      }
+      .act:hover{ border-color:var(--gold); background:color-mix(in srgb, var(--gold) 10%, transparent); }
+      .act.saved{ background:var(--gold); border-color:var(--gold); color:#221701; font-weight:700; }
+      .chip-demo{ display:inline-block; font-size:.68rem; font-weight:700; background:color-mix(in srgb, var(--gold-w) 20%, transparent); color:var(--gold-w); border:1px solid color-mix(in srgb, var(--gold-w) 45%, transparent); border-radius:999px; padding:.08rem .6rem; vertical-align:middle; }
+
+      /* doors — panoramic bands */
+      .door-band{
+        position:relative; display:block; text-decoration:none; overflow:hidden; color:#F3EBD9;
+        padding:clamp(2rem,6vw,3.4rem) clamp(1.3rem,5vw,3rem); margin-bottom:1.1rem;
+        transition:transform .35s ease;
+      }
+      .door-band:hover{ transform:translateY(-3px); }
+      .door-band .db-in{ position:relative; z-index:2; max-width:640px; }
+      .door-band h3{ font-family:var(--font-art); font-size:clamp(1.9rem,6.5vw,3rem); margin:0 0 .3rem; line-height:1.5; font-weight:700; }
+      .door-band p{ margin:0 0 1rem; font-family:var(--font-lit); font-size:1.08rem; line-height:2; opacity:.92; }
+      .door-band .go{ font-weight:700; font-size:.95rem; display:inline-flex; gap:.4rem; align-items:center; border-bottom:1px solid currentColor; padding-bottom:.15rem; }
+      .door-band .count{ position:absolute; z-index:2; top:1.1rem; inset-inline-end:1.3rem; font-size:.8rem; opacity:.85; border:1px solid rgba(243, 235, 217, .35); border-radius:999px; padding:.15rem .7rem; }
+      .door-band .big-orn{ position:absolute; z-index:1; inset-inline-end:-30px; bottom:-46px; font-family:var(--font-art); font-size:11rem; line-height:1; opacity:.13; pointer-events:none; }
+      .door-nathr{ background:linear-gradient(120deg, #EFE2C4, #F7EDD4 55%, #E8D9B4); color:#2A1F12; border-radius:6px 90px 6px 6px; }
+      .door-nathr .count{ border-color:rgba(65, 49, 36, .35); }
+      .door-nathr .stamp{ border-color:rgba(65, 49, 36, .5); }
+      .door-shiir{ background:linear-gradient(120deg, #041928, #032A4B 60%, #023549); border-radius:90px 6px 6px 6px; margin-inline-start:clamp(0px, 6vw, 90px); }
+      .door-mawris{ background:linear-gradient(120deg, #072820, #0E453A 65%, #115345); border-radius:6px 6px 90px 6px; margin-inline-end:clamp(0px, 6vw, 90px); }
+      .door-band .stamp{ position:absolute; z-index:2; bottom:1.2rem; inset-inline-end:1.4rem; width:54px; height:54px; border:1.5px dashed rgba(243, 235, 217, .55); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--font-art); font-size:.8rem; transform:rotate(-10deg); opacity:.9; }
+      /* min qalami */
+      .qalami-sec{ background:linear-gradient(180deg, var(--bg2), var(--bg)); overflow:hidden; }
+      .qalami-grid{ display:grid; grid-template-columns:1fr; gap:2rem; align-items:center; }
+      @media (min-width:900px){ .qalami-grid{ grid-template-columns:.9fr 1.1fr; } }
+      .qalami-photo{ position:relative; }
+      .qalami-photo img{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:180px 180px 14px 14px; border:1px solid var(--line); box-shadow:var(--shadow); display:block; }
+      .qalami-photo::after{ content:"بقلمي"; position:absolute; bottom:16px; inset-inline-start:16px; background:var(--gold-w); color:#221701; font-family:var(--font-art); padding:.2rem 1rem .45rem; border-radius:999px; font-size:1rem; box-shadow:0 8px 20px rgba(0,0,0,.3); }
+      .mini-list{ display:flex; flex-direction:column; }
+      .mini-item{ display:flex; gap:1rem; align-items:baseline; padding:1rem .2rem; border-bottom:1px solid var(--line-soft); text-decoration:none; transition:background .2s; border-radius:8px; }
+      .mini-item:hover{ background:color-mix(in srgb, var(--gold) 7%, transparent); }
+      .mini-item .mt{ font-family:var(--font-lit); font-size:1.2rem; font-weight:700; }
+      .mini-item .mx{ color:var(--ink-soft); font-size:.92rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .mini-item .md{ margin-inline-start:auto; color:var(--ink-faint); font-size:.8rem; white-space:nowrap; }
+
+      /* search */
+      .search-sec{ background:
+        radial-gradient(60% 100% at 50% 0%, color-mix(in srgb, var(--teal) 20%, transparent), transparent 65%), var(--bg); }
+      .search-box{ max-width:720px; margin:0 auto; }
+      .search-field{ display:flex; align-items:center; gap:.6rem; background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:.4rem .5rem .4rem 1.3rem; box-shadow:var(--shadow); }
+      html[dir="rtl"] .search-field{ padding:.4rem 1.3rem .4rem .5rem; }
+      .search-field input{ flex:1; border:0; background:none; color:var(--ink); font-family:var(--font-lit); font-size:1.15rem; outline:none; min-width:0; }
+      .search-field input::placeholder{ color:var(--ink-faint); }
+      .search-results{ max-width:820px; margin:1.6rem auto 0; display:flex; flex-direction:column; gap:.7rem; }
+      .sres{ text-align:start; background:var(--card); border:1px solid var(--line-soft); border-radius:14px; padding:1rem 1.2rem; cursor:pointer; transition:border-color .2s, transform .2s; width:100%; color:var(--ink); }
+      .sres:hover{ border-color:var(--gold); transform:translateY(-2px); }
+      .sres .st{ font-family:var(--font-lit); font-weight:700; font-size:1.1rem; }
+      .sres .sx{ color:var(--ink-soft); font-size:.95rem; font-family:var(--font-lit); line-height:1.9; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .sres .sm{ font-size:.78rem; color:var(--ink-faint); margin-top:.3rem; }
+
+      /* home search: suggestions, count, highlighted door cards */
+      .search-suggest{ display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:1.1rem; }
+      .sug-label{ color:var(--ink-faint); font-size:.92rem; }
+      .sug-chip{ border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:.34rem 1rem; font-size:.9rem; font-family:var(--font-lit); cursor:pointer; min-height:2.3rem; transition:all .2s ease; }
+      .sug-chip:hover{ border-color:var(--gold); color:var(--gold-w); transform:translateY(-1px); }
+      .search-count{ text-align:center; color:var(--gold-w); font-weight:700; font-family:var(--font-ui); font-size:1rem; margin:0 0 .4rem; }
+      .search-grid{ padding-bottom:.5rem; }
+      .search-results mark{ background:transparent; color:var(--gold-w); font-weight:800; }
+      .search-grid .tcard.th-nathr{ background:linear-gradient(120deg,#EFE2C4,#F7EDD4 55%,#E8D9B4); color:#2A1F12; border-color:#D0A148; }
+      .search-grid .tcard.th-nathr .ex{ color:#43321B; }
+      .search-grid .tcard.th-nathr .meta{ color:#6E5A39; }
+      .search-grid .tcard.th-nathr .door-tag{ color:#7F6120; }
+      .search-grid .tcard.th-nathr .mini-act{ color:#553D16; border-color:#B28C3F; }
+      .search-grid .tcard.th-nathr mark{ color:#8A5A00; }
+      .search-grid .tcard.th-shiir{ background:linear-gradient(120deg,#041928,#032A4B 60%,#023549); border-color:#22ABAB; }
+      .search-grid .tcard.th-mawris{ background:linear-gradient(120deg,#072820,#0E453A 65%,#115345); border-color:#2D8E71; }
+      .empty-note{ text-align:center; color:var(--ink-faint); padding:1.4rem 0 .4rem; font-family:var(--font-lit); font-size:1.05rem; }
+
+      /* favourites empty state */
+      .fav-empty{ text-align:center; padding:2rem 1rem 2.4rem; }
+      .fav-arch{ position:relative; width:190px; height:252px; margin:0 auto 1.5rem; border:2px solid var(--gold); border-radius:999px 999px 14px 14px; box-shadow:inset 0 0 0 6px var(--night), inset 0 0 0 8px rgba(208,161,72,.45), 0 18px 44px rgba(0,0,0,.35); background:radial-gradient(72% 55% at 50% 42%, rgba(249,186,38,.13), transparent 72%); display:flex; align-items:center; justify-content:center; }
+      .fav-arch::before, .fav-arch::after{ content:"✦"; position:absolute; color:var(--gold); font-size:.8rem; opacity:.9; }
+      .fav-arch::before{ top:15%; inset-inline-start:15%; }
+      .fav-arch::after{ bottom:10%; inset-inline-end:15%; }
+      .fav-heart{ width:86px; height:86px; color:var(--gold-w); filter:drop-shadow(0 0 16px rgba(249,186,38,.55)) drop-shadow(0 8px 24px rgba(249,186,38,.30)); }
+      .fav-empty-title{ font-family:var(--font-lit); font-size:1.65rem; margin:.2rem 0 .35rem; }
+      .fav-empty-poem{ font-family:var(--font-lit); color:var(--ink-soft); font-size:1.18rem; margin:.1rem 0 .3rem; }
+      .fav-empty-hint{ color:var(--ink-faint); font-size:.93rem; line-height:1.9; max-width:32em; margin:.1rem auto 1.35rem; }
+
+      /* feelings cloud */
+      .feel-cloud{ max-width:920px; margin:0 auto; display:grid; grid-template-columns:repeat(3, 1fr); gap:.7rem; }
+      .feel-cloud button{
+        position:relative; overflow:hidden; isolation:isolate;
+        border:1px solid color-mix(in srgb, var(--fc, var(--gold)) 60%, #fff 18%);
+        background:
+          radial-gradient(130% 95% at 50% 0%, rgba(255,255,255,.17), rgba(255,255,255,0) 55%),
+          linear-gradient(165deg, color-mix(in srgb, var(--fc, var(--gold)) 88%, #fff 10%), color-mix(in srgb, var(--fc, var(--gold)) 52%, #050f18));
+        color:#fff; font-family:var(--font-lit); font-weight:700; font-size:1.12rem; cursor:pointer;
+        border-radius:999px; line-height:1.5; min-height:3.7rem; padding:.8rem .5rem;
+        display:flex; align-items:center; justify-content:center; text-align:center;
+        text-shadow:0 1px 10px rgba(0,0,0,.5);
+        box-shadow:0 10px 26px color-mix(in srgb, var(--fc, var(--gold)) 35%, transparent);
+        transition:transform .25s ease, box-shadow .25s ease, filter .25s ease;
+      }
+      .feel-cloud button::after{ content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:.06;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      .feel-cloud button:hover{ transform:translateY(-2px); filter:brightness(1.08); box-shadow:0 14px 32px color-mix(in srgb, var(--fc, var(--gold)) 48%, transparent); }
+      @media (max-width:600px){ .feel-cloud{ grid-template-columns:repeat(2, 1fr); } }
+
+      /* latest — editorial */
+      .latest-grid{ display:grid; grid-template-columns:1fr; gap:1.1rem; }
+      @media (min-width:860px){ .latest-grid{ grid-template-columns:1.25fr 1fr; } .feat-card{ grid-row:span 2; } }
+      .tcard{content-visibility:auto;contain-intrinsic-size:auto 340px}
+      .tcard{ background:var(--card); border:1px solid var(--line-soft); border-radius:16px; padding:1.4rem 1.5rem; box-shadow:0 8px 26px rgba(0,0,0,.12); display:flex; flex-direction:column; gap:.55rem; }
+      /* door & feeling card themes (library grid only) */
+      #libGrid.door-nathr .tcard{ background:linear-gradient(120deg,#EFE2C4,#F7EDD4 55%,#E8D9B4); color:#2A1F12; border-color:#D0A148; }
+      #libGrid.door-nathr .tcard .ex{ color:#43321B; }
+      #libGrid.door-nathr .tcard .meta{ color:#6E5A39; }
+      #libGrid.door-nathr .tcard .door-tag{ color:#7F6120; }
+      #libGrid.door-nathr .tcard .mini-act{ color:#553D16; border-color:#B28C3F; }
+      #libGrid.door-shiir .tcard{ background:linear-gradient(120deg,#041928,#032A4B 60%,#023549); border-color:#22ABAB; }
+      #libGrid.door-mawris .tcard{ background:linear-gradient(120deg,#072820,#0E453A 65%,#115345); border-color:#2D8E71; }
+      #libGrid.feel-mode .tcard{ background:#351D15; background:linear-gradient(120deg, color-mix(in srgb, var(--feel) 36%, black), color-mix(in srgb, var(--feel) 55%, black) 55%, color-mix(in srgb, var(--feel) 33%, black)); border-color:var(--feel); }
+      #libGrid.feel-mode .tcard .door-tag{ color:var(--feel); }
+      .back-btn{ position:fixed; top:76px; inset-inline-start:12px; z-index:70; align-items:center; gap:.35rem; background:rgba(4, 25, 40, .94); color:var(--gold-w); border:1px solid var(--gold); border-radius:999px; padding:.5rem 1.15rem; font-family:var(--font-lit); font-size:.98rem; font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+      .back-btn:active{ transform:scale(.97); }
+      #view-library.bg-nathr{ background:linear-gradient(160deg,#261C0E,#171004); }
+      #view-library.bg-shiir{ background:linear-gradient(160deg,#030D16,#01080E); }
+      #view-library.bg-mawris{ background:linear-gradient(160deg,#05110C,#030A07); }
+      #view-library.bg-feel{ background:#140906; background:linear-gradient(160deg, color-mix(in srgb, var(--feel) 24%, black), color-mix(in srgb, var(--feel) 11%, black)); }
+      .tcard .door-tag{ font-size:.75rem; font-weight:700; color:var(--teal-l); }
+      .tcard h3{ font-family:var(--font-lit); font-size:1.35rem; margin:0; line-height:1.7; }
+      .feat-card h3{ font-size:1.8rem; }
+      .tcard .ex{ font-family:var(--font-lit); color:var(--ink-soft); line-height:2.05; margin:0; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-line; }
+      .feat-card .ex{ -webkit-line-clamp:7; font-size:1.08rem; }
+      .tcard .meta{ display:flex; gap:.7rem; align-items:center; color:var(--ink-faint); font-size:.82rem; flex-wrap:wrap; }
+      .tcard .row{ display:flex; gap:.45rem; margin-top:auto; padding-top:.5rem; flex-wrap:wrap; }
+      .own-badge{ font-size:.7rem; font-weight:800; background:var(--gold-w); color:#221701; border-radius:999px; padding:.1rem .6rem; }
+      .mini-act{ border:1px solid var(--line-soft); background:none; color:var(--ink-soft); border-radius:999px; padding:.32rem .85rem; font-size:.83rem; display:inline-flex; gap:.35rem; align-items:center; min-height:2.2rem; }
+      .mini-act:hover{ border-color:var(--gold); color:var(--ink); }
+      .mini-act.saved{ background:var(--gold); color:#221701; border-color:var(--gold); font-weight:700; }
+      .read-link{ margin-inline-start:auto; color:var(--gold-w); font-weight:700; font-size:.9rem; text-decoration:none; display:inline-flex; align-items:center; min-height:2.2rem; }
+
+      /* footer */
+      footer.closing{ position:relative; text-align:center; padding:5rem 1.25rem 7.5rem; overflow:hidden; color:#F3EBD9;
+        background:linear-gradient(180deg, var(--bg) 0%, #012338 55%, #041928 100%); }
+      footer.closing .stars{ position:absolute; inset:0; opacity:.13; }
+      footer.closing img.seal{ width:110px; height:110px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); box-shadow:0 0 0 6px rgba(208, 161, 72, .15), 0 16px 40px rgba(0,0,0,.45); position:relative; }
+      footer.closing .fname{ font-family:var(--font-art); font-size:3rem; margin:.6rem 0 0; line-height:1.4; position:relative; }
+      footer.closing .ftag{ font-family:var(--font-lit); font-size:1.15rem; color:#ECDCB3; position:relative; }
+      .flinks{ display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; margin-top:1.8rem; position:relative; }
+      .flinks a, .flinks button{ color:#E8DEC1; text-decoration:none; border:1px solid rgba(243, 235, 217, .3); border-radius:999px; padding:.5rem 1.2rem; font-size:.92rem; background:rgba(255,255,255,.04); display:inline-flex; align-items:center; min-height:2.6rem; }
+      .flinks a:hover, .flinks button:hover{ border-color:var(--gold); }
+      .fsmall{ color:rgba(243, 235, 217, .55); font-size:.8rem; margin-top:1.6rem; position:relative; }
+
+      /* bottom nav (mobile) */
+      .bottomnav{ position:fixed; bottom:0; inset-inline:0; z-index:60; display:none;
+        background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(16px); border-top:1px solid var(--line-soft);
+        padding:.35rem .5rem calc(.35rem + env(safe-area-inset-bottom)); }
+      .bottomnav nav{ display:flex; justify-content:space-around; }
+      .bottomnav button{ background:none; border:0; color:var(--ink-soft); display:flex; flex-direction:column; align-items:center; gap:.1rem; font-size:.68rem; padding:.35rem .8rem; border-radius:12px; min-height:3rem; min-width:3.6rem; }
+      .bottomnav button .ic{ font-size:1.2rem; line-height:1; }
+      .bottomnav button.active{ color:var(--gold-w); }
+      .bottomnav #refreshBtn{ color:#21A897; }
+      .bottomnav #refreshBtn.spin .ic{ display:inline-block; animation:spinOnce .7s ease; }
+      @keyframes spinOnce{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
+      @media (max-width:820px){ .bottomnav{ display:block; } body{ padding-bottom:0; } }
+
+      /* library */
+      .page-head{ padding:7.2rem 0 1.6rem; text-align:center; }
+      .page-head h2{ font-family:var(--font-art); font-size:clamp(2.2rem,8vw,3.4rem); margin:.2rem 0; line-height:1.5; }
+      .page-head p{ color:var(--ink-soft); margin:0; }
+      .filters{ display:flex; flex-direction:column; gap:.9rem; margin-bottom:1.6rem; }
+      .fchips{ display:flex; gap:.45rem; flex-wrap:wrap; justify-content:center; }
+      .fchip{ border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:.42rem 1.05rem; font-size:.9rem; font-weight:500; min-height:2.5rem; }
+      .fchip.on{ background:var(--teal); border-color:var(--teal); color:#fff; font-weight:700; }
+      .frow{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; align-items:center; }
+      .frow select, .frow .lib-search{ background:var(--surface); color:var(--ink); border:1px solid var(--line-soft); border-radius:12px; padding:.5rem .9rem; font-family:var(--font-ui); font-size:.92rem; }
+      .frow .lib-search{ font-family:var(--font-lit); min-width:min(320px, 78vw); }
+      .toggle-btn{ border:1px solid var(--line); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:.42rem 1.05rem; font-size:.9rem; min-height:2.5rem; display:inline-flex; gap:.45rem; align-items:center; }
+      .toggle-btn.on{ background:var(--gold-w); border-color:var(--gold-w); color:#221701; font-weight:800; }
+      .lib-grid{ display:grid; grid-template-columns:1fr; gap:1rem; padding-bottom:5rem; }
+      @media (min-width:700px){ .lib-grid{ grid-template-columns:1fr 1fr; } }
+      @media (min-width:1020px){ .lib-grid{ grid-template-columns:1fr 1fr 1fr; } }
+      .lib-count{ text-align:center; color:var(--ink-faint); font-size:.88rem; margin-bottom:1rem; }
+
+      /* reader */
+      .reader-wrap{ max-width:760px; margin:0 auto; padding:6.6rem 1.25rem 6rem; }
+      .reader-card{ background:var(--paper); border:1px solid var(--line); padding:clamp(1.5rem,5vw,3rem); box-shadow:var(--shadow); position:relative; }
+      .reader-card::before{ content:""; position:absolute; inset:9px; border:1px solid var(--line); pointer-events:none; }
+      .reader-card h2{ font-family:var(--font-art); font-size:clamp(1.8rem,6vw,2.6rem); text-align:center; margin:.4rem 0 .2rem; line-height:1.6; }
+      .reader-meta{ text-align:center; color:var(--ink-soft); font-size:.92rem; }
+      .reader-body{ font-family:var(--font-lit); line-height:2.35; margin-top:1.6rem; white-space:pre-line; }
+      .reader-body.poem{ text-align:center; line-height:2.1; }
+      .topic-chips{ display:flex; gap:.45rem; flex-wrap:wrap; justify-content:center; margin-top:1.6rem; }
+      .topic-chips button{ border:1px solid color-mix(in srgb, var(--fc, var(--gold)) 65%, #fff 20%); background:linear-gradient(155deg, color-mix(in srgb, var(--fc, var(--gold)) 88%, #fff 12%), color-mix(in srgb, var(--fc, var(--gold)) 58%, #04121f)); color:#fff; font-weight:700; border-radius:999px; padding:.3rem .9rem; font-size:.85rem; font-family:var(--font-lit); min-height:2.3rem; text-shadow:0 1px 6px rgba(0,0,0,.4); box-shadow:0 6px 20px color-mix(in srgb, var(--fc, var(--gold)) 32%, transparent); transition:filter .2s ease, transform .2s ease; }
+      .topic-chips button:hover{ filter:brightness(1.1); transform:translateY(-1px); }
+      .font-ctrl{ display:flex; gap:.45rem; justify-content:center; align-items:center; margin-top:1.2rem; }
+      .font-ctrl button{ width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-lit); font-size:1rem; }
+      .related{ max-width:760px; margin:2.2rem auto 0; }
+      .related h3{ font-family:var(--font-art); font-size:1.5rem; text-align:center; }
+      .back-link{ display:inline-flex; align-items:center; gap:.4rem; color:var(--ink-soft); text-decoration:none; font-size:.92rem; min-height:2.5rem; }
+      .back-link:hover{ color:var(--ink); }
+
+
+      /* text images */
+      .tcard-img{ width:100%; height:190px; object-fit:cover; border-radius:10px; display:block; }
+      .feat-card .tcard-img{ height:260px; }
+      .daily-img{ width:100%; max-height:360px; object-fit:cover; border-radius:8px; display:block; margin:0 auto 1.2rem; position:relative; z-index:2; }
+      .reader-img{ width:100%; max-height:420px; object-fit:cover; border-radius:8px; display:block; margin:1rem auto 0; position:relative; z-index:2; }
+
+      /* ---------- admin ---------- */
+      .admin-wrap{ padding-bottom:6rem; }
+      .admin-card{ background:var(--card); border:1px solid var(--line-soft); border-radius:16px; padding:1.4rem 1.5rem; margin-bottom:1.2rem; box-shadow:0 8px 26px rgba(0,0,0,.10); }
+      .admin-card h3{ font-family:var(--font-art); font-size:1.45rem; margin:0 0 .4rem; line-height:1.6; }
+      .admin-card p.hint{ color:var(--ink-soft); font-size:.92rem; margin:.2rem 0 .9rem; line-height:1.9; }
+      .admin-label{ display:block; font-size:.85rem; font-weight:700; color:var(--ink-soft); margin:.8rem 0 .3rem; }
+      .admin-input, .admin-select, .admin-textarea{
+        width:100%; background:var(--surface); border:1px solid var(--line-soft); border-radius:10px;
+        padding:.55rem .9rem; color:var(--ink); font-family:var(--font-ui); font-size:.98rem; min-height:2.7rem;
+      }
+      .admin-textarea{ font-family:var(--font-lit); line-height:2; min-height:9rem; resize:vertical; }
+      .admin-grid2{ display:grid; grid-template-columns:1fr; gap:0 1rem; }
+      @media (min-width:760px){ .admin-grid2{ grid-template-columns:1fr 1fr; } }
+      .admin-row{ display:flex; gap:.55rem; flex-wrap:wrap; align-items:center; margin-top:1rem; }
+      .admin-item{ display:flex; gap:.7rem; align-items:center; padding:.75rem .2rem; border-bottom:1px solid var(--line-soft); flex-wrap:wrap; }
+      .admin-item:last-child{ border-bottom:0; }
+      .adm-tools{ margin-top:1rem; }
+      .adm-chips{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.7rem 0 .2rem; }
+      .adm-chip{ border:1px solid var(--line-soft); background:transparent; color:var(--ink); border-radius:999px; padding:.42rem .95rem; font:inherit; font-size:.88rem; cursor:pointer; min-height:2.4rem; }
+      .adm-chip.on{ background:var(--teal); color:#fff; border-color:var(--teal); }
+      .admin-item .ai-t{ font-family:var(--font-lit); font-weight:700; font-size:1.05rem; }
+      .admin-item .ai-m{ color:var(--ink-faint); font-size:.8rem; }
+      .admin-item .ai-btns{ margin-inline-start:auto; display:flex; gap:.4rem; flex-wrap:wrap; }
+      .admin-status{ border-radius:12px; padding:.8rem 1.1rem; font-size:.95rem; margin-top:1rem; display:none; line-height:1.9; }
+      .admin-status.show{ display:block; }
+      .admin-status.ok{ background:color-mix(in srgb, var(--teal) 16%, transparent); border:1px solid var(--teal); }
+      .admin-status.err{ background:rgba(188, 35, 35, .12); border:1px solid rgba(188, 35, 35, .55); }
+      .admin-status.busy{ background:color-mix(in srgb, var(--gold) 14%, transparent); border:1px solid var(--line); }
+      .token-state{ font-size:.9rem; font-weight:700; }
+      .token-state.on{ color:var(--teal-l); }
+      .admin-publish{ position:sticky; bottom:4.6rem; z-index:40; background:color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter:blur(10px); border:1px solid var(--gold); border-radius:16px; padding:1rem 1.2rem; box-shadow:var(--shadow); }
+      @media (min-width:821px){ .admin-publish{ bottom:1rem; } }
+      .img-preview{ max-width:100%; max-height:220px; object-fit:cover; border-radius:10px; display:block; margin-top:.6rem; }
+
+      /* toast */
+      .toast{
+        position:fixed; bottom:5.6rem; inset-inline-start:50%; transform:translate(50%, 20px); z-index:90;
+        background:var(--surface2); color:var(--ink); border:1px solid var(--gold); border-radius:999px;
+        padding:.6rem 1.4rem; font-size:.92rem; font-weight:500; box-shadow:var(--shadow);
+        opacity:0; pointer-events:none; transition:all .35s ease;
+      }
+      html[dir="rtl"] .toast{ transform:translate(50%, 20px); }
+      .toast.show{ opacity:1; transform:translate(50%, 0); }
+      @media (min-width:821px){ .toast{ bottom:2rem; } }
+
+      .privacy-overlay{ position:fixed; inset:0; z-index:95; background:rgba(1, 14, 24, .62); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:1rem; }
+      .privacy-overlay.open{ display:flex; }
+      .privacy-box{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:18px; max-width:520px; width:100%; padding:1.8rem; box-shadow:var(--shadow); max-height:86svh; overflow:auto; }
+      .privacy-box h3{ font-family:var(--font-art); margin-top:0; font-size:1.5rem; }
+      .privacy-box p{ color:var(--ink-soft); font-size:.95rem; line-height:1.9; }
+
+      @media (prefers-reduced-motion: reduce){
+        *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+        html{ scroll-behavior:auto; }
+        .rise{ opacity:1; transform:none; }
+      }
+    
+      /* ===== Share card studio ===== */
+      .card-overlay{ position:fixed; inset:0; background:rgba(0, 9, 15, .78); z-index:200; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:1rem .8rem 2rem; }
+      .card-overlay.on{ display:flex; }
+      .card-sheet{ background:var(--surface); border:1px solid var(--line); border-radius:20px; max-width:440px; width:100%; padding:1.1rem; }
+      .card-sheet h3{ margin:.1rem 0 .8rem; text-align:center; color:var(--gold-w); font-family:var(--font-lit); }
+      .card-stage{ touch-action:none; position:relative; aspect-ratio:4/5; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 1.6rem; box-sizing:border-box; }
+      .card-pattern{ position:absolute; inset:0; pointer-events:none; }
+      .card-frame{ position:absolute; inset:12px; border-radius:8px; pointer-events:none; }
+      .card-corner{ position:absolute; font-size:1.5rem; line-height:1; pointer-events:none; }
+      .card-corner.tr{ top:14px; right:16px; } .card-corner.tl{ top:14px; left:16px; transform:scaleX(-1); }
+      .card-corner.br{ bottom:14px; right:16px; transform:scaleY(-1); } .card-corner.bl{ bottom:14px; left:16px; transform:scale(-1); }
+      .card-text{ position:relative; font-family:var(--font-lit); font-size:1.18rem; line-height:2.05; white-space:pre-wrap; }
+      .card-divider{ position:relative; margin:.9rem 0 .5rem; font-size:.95rem; }
+      .card-author{ position:relative; font-family:var(--font-lit); font-size:1rem; }
+      .card-ctl{ margin-top:.9rem; }
+      .card-hint2{ text-align:center; color:var(--ink-soft); font-size:.88rem; margin:.6rem 0 0; }
+      .fit-row{ display:flex; align-items:center; gap:.6rem; margin:.5rem 0; } .fit-row input[type="range"]{ flex:1; accent-color:var(--gold); }
+      .card-ctl h4{ margin:.4rem 0 .45rem; font-size:.85rem; color:var(--ink-soft); font-family:var(--font-ui); }
+      .swatches{ display:flex; flex-wrap:wrap; gap:.5rem .35rem; }
+      .swatch{ display:flex; flex-direction:column; align-items:center; gap:.32rem; width:58px; background:none; border:0; cursor:pointer; padding:0; font-family:var(--font-ui); }
+      .swatch .sw-dot{ width:34px; height:34px; border-radius:50%; border:2px solid transparent; display:block; transition:transform .2s ease, border-color .2s ease; }
+      .swatch.on .sw-dot{ border-color:var(--gold); transform:scale(1.12); }
+      .swatch .sw-nm{ font-size:.68rem; color:var(--ink-soft); line-height:1.25; text-align:center; }
+      .swatch.on .sw-nm{ color:var(--gold-w); font-weight:700; }
+      .orn-grid{ display:grid; grid-template-columns:repeat(auto-fill, 58px); gap:.5rem; max-height:224px; overflow-y:auto; justify-content:space-between; padding:.15rem; }
+      .orn-thumb{ position:relative; width:58px; aspect-ratio:4/5; border-radius:9px; overflow:hidden; border:2px solid transparent; cursor:pointer; padding:0; font-family:var(--font-ui); }
+      .orn-thumb.on{ border-color:var(--gold); box-shadow:0 0 0 2px rgba(249,186,38,.35); }
+      .orn-thumb .ot-pat{ position:absolute; inset:0; pointer-events:none; }
+      .orn-thumb .ot-frame{ position:absolute; inset:5px; border-radius:5px; pointer-events:none; }
+      .orn-thumb .ot-corner{ position:absolute; font-size:.55rem; line-height:1; pointer-events:none; }
+      .orn-thumb .ot-corner.tr{ top:4px; right:5px; } .orn-thumb .ot-corner.tl{ top:4px; left:5px; transform:scaleX(-1); }
+      .orn-thumb .ot-corner.br{ bottom:4px; right:5px; transform:scaleY(-1); } .orn-thumb .ot-corner.bl{ bottom:4px; left:5px; transform:scale(-1); }
+      .orn-thumb .ot-div{ position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; font-size:.48rem; pointer-events:none; white-space:nowrap; }
+      .orn-chip{ border:1px solid var(--line); background:var(--surface2, rgba(255,255,255,.04)); color:var(--ink-soft); border-radius:999px; padding:.28rem .7rem; font-size:.78rem; cursor:pointer; font-family:var(--font-ui); }
+      .orn-chip.on{ background:var(--teal); border-color:var(--teal); color:#fff; font-weight:700; }
+      .card-btns{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; }
+      .card-btns button{ flex:1; min-width:100px; }
+      .card-result{ width:100%; border-radius:12px; margin-top:.9rem; display:none; }
+      .card-result.on{ display:block; }
+      .card-hint{ display:none; text-align:center; color:var(--ink-soft); font-size:.8rem; margin:.5rem 0 0; font-family:var(--font-ui); }
+      .card-hint.on{ display:block; }
+    
+      /* ===== feeling music ===== */
+      #feelMuteBtn{ position:fixed; bottom:86px; inset-inline-end:14px; z-index:80; width:42px; height:42px; border-radius:50%; border:1px solid rgba(208, 161, 72, .8); background:rgba(4, 25, 40, .87); color:#F9BA26; display:none; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.38); padding:0; }
+      #feelMuteBtn.on{ display:flex; }
+      #feelMuteBtn svg{ width:21px; height:21px; display:block; }
+      #feelMuteBtn .ic-off{ display:none; }
+      #feelMuteBtn.muted{ color:#A6B4BB; border-color:rgba(166, 180, 187, .6); }
+      #feelMuteBtn.muted .ic-on{ display:none; }
+      #feelMuteBtn.muted .ic-off{ display:block; }
+      @media (min-width:861px){ #feelMuteBtn{ bottom:26px; } }
+
+      /* ===== books (كتبٌ من نور) ===== */
+      .books-grid{ display:grid; grid-template-columns:1fr; gap:.8rem; padding-bottom:1rem; }
+      @media (min-width:760px){ .books-grid{ grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); } }
+      .book-card{ border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:row; background:color-mix(in srgb, var(--teal) 5%, transparent); }
+      .book-cover{ width:92px; flex:0 0 92px; aspect-ratio:3/4; background:linear-gradient(150deg, #032A4B, #041928); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+      .book-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .book-cover .bk-fallback{ font-family:var(--font-lit); color:var(--gold); font-size:1.5rem; }
+      .book-info{ padding:.8rem .9rem 1rem; display:flex; flex-direction:column; gap:.35rem; flex:1; }
+      .book-info h3{ margin:0; font-size:1.02rem; line-height:1.6; }
+      .book-author{ color:var(--gold); font-size:.85rem; }
+      .book-desc{ color:var(--ink-soft); font-size:.85rem; line-height:1.75; flex:1; margin:0; }
+      .book-frame{ width:100%; height:60vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+      .reader-cover{ display:block; margin:0 auto 1.1rem; height:200px; width:auto; max-width:72%; object-fit:cover; border-radius:10px; border:1px solid var(--gold); box-shadow:0 10px 30px rgba(0,0,0,.35); }
+      .reader-cover[hidden]{ display:none; }
+      #view-bookreader .wrap{ padding-bottom:7.5rem; }
+      .books-empty{ text-align:center; padding:3rem 1rem 3.4rem; color:var(--ink-soft); }
+      .books-empty .orn{ font-size:1.7rem; color:var(--gold); margin-bottom:.7rem; }
+
+      .books-band{ max-width:1060px; margin:0 auto; padding:0 1.25rem; }
+      .books-band-in{ position:relative; text-align:center; padding:2.6rem 1.5rem 2.3rem; border:1px solid rgba(208, 161, 72, .55); border-radius:150px 150px 16px 16px; background:linear-gradient(165deg, #032A4B 0%, #041928 55%, #0E453A 130%); overflow:hidden; }
+      .books-band-in::before{ content:""; position:absolute; inset:10px; border:1px solid rgba(208, 161, 72, .25); border-radius:140px 140px 10px 10px; pointer-events:none; }
+      .books-band-ic{ color:var(--gold); margin-bottom:.4rem; }
+      .books-band-ic svg{ width:52px; height:52px; }
+      .books-band-title{ font-family:var(--font-lit); font-size:clamp(1.9rem, 6vw, 2.7rem); color:var(--gold); margin:.2rem 0 .5rem; line-height:1.5; }
+      .books-band-desc{ color:var(--ink-soft); max-width:34em; margin:0 auto 1.3rem; line-height:1.9; }
+      .band-shelf{ margin:1.4rem auto .2rem; max-width:600px; }
+      .band-covers{ position:relative; display:flex; gap:.9rem; justify-content:center; align-items:flex-start; }
+      .band-covers::after{ content:""; position:absolute; left:1%; right:1%; top:155px; height:3px; border-radius:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); box-shadow:0 10px 18px rgba(0,0,0,.35); }
+      .band-book{ display:flex; flex-direction:column; align-items:center; width:112px; text-decoration:none; }
+      .band-book img{ width:106px; height:150px; object-fit:cover; border:1px solid var(--gold); border-radius:4px; box-shadow:0 12px 26px rgba(0,0,0,.42); background:var(--surface); }
+      .band-book span{ margin-top:.85rem; color:var(--ivory); font-size:.83rem; line-height:1.65; text-align:center; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      @media (max-width:520px){ .band-covers{ gap:.55rem; } .band-book{ width:84px; } .band-book img{ width:80px; height:114px; } .band-covers::after{ top:119px; } .band-book span{ font-size:.76rem; } }
+
+      .books-tools{ margin-bottom:1.1rem; }
+      .bcat-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:1rem; padding-bottom:1rem; }
+      @media (min-width:760px){ .bcat-grid{ grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); } }
+      .bcat-card{ border:1px solid color-mix(in srgb, var(--bc, #D0A148) 55%, transparent); background:linear-gradient(150deg, color-mix(in srgb, var(--bc, #D0A148) 20%, #041928), #041928 72%); border-radius:12px; padding:1.25rem 1rem 1.1rem; text-align:center; cursor:pointer; color:var(--ink); font-family:inherit; width:100%; }
+      .bcat-card h3{ font-family:var(--font-lit); margin:.25rem 0 .3rem; font-size:1.18rem; line-height:1.6; color:#F3EBD9; }
+      .bcat-card .cnt{ color:var(--bc, #D0A148); font-size:.86rem; }
+      .bcat-card .orn{ color:var(--bc, #D0A148); font-size:1.25rem; }
+      .books-crumb{ display:flex; align-items:center; gap:.8rem; margin-bottom:1rem; flex-wrap:wrap; }
+      .books-crumb h3{ margin:0; font-family:var(--font-lit); font-size:1.3rem; }
+      .books-crumb .cnt{ color:var(--ink-soft); font-size:.9rem; }
+</style>
+  </head>
+  <body>
+
+    <!-- ======= top bar ======= -->
+    <header class="topbar" id="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="#" data-nav="home" aria-label="اغتراب — الرئيسية">
+          <img src="logo.jpg" alt="شعار اغتراب — رجل بمعطف أصفر يجلس على الصخور قبالة البحر" />
+          <span><span class="bname">اغتراب</span><span class="blat">EGHTIRAB</span></span>
+        </a>
+        <nav class="mainnav" aria-label="التنقل الرئيسي">
+          <a href="#" class="navlink active" data-nav="home">الرئيسية</a>
+          <a href="#" class="navlink" data-nav="library">المكتبة</a>
+          <a href="#" class="navlink" data-nav="books">كتبٌ من نور</a>
+          <a href="#" class="navlink" data-nav="qalami">بقلمي</a>
+          <a href="#" class="navlink" data-nav="search">البحث</a>
+          <button type="button" class="linklike" data-nav="favorites">المفضلة</button>
+          <span class="iconwrap">
+            <button type="button" class="iconbtn" data-nav="favorites" aria-label="المفضلة">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>
+            </button>
+            <span class="fav-count" id="favCount" hidden>0</span>
+          </span>
+        </nav>
+      </div>
+    </header>
+    <button type="button" id="backBtn" class="back-btn" style="display:none">↩ رجوع</button>
+
+    <!-- ======= HOME ======= -->
+    <main class="view on" id="view-home">
+      <!-- hero -->
+      <section class="hero" aria-label="المشهد الافتتاحي">
+        <div class="bgimg"><img src="logo.jpg" alt="" /><video muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="hero.mp4?v=1080a" type="video/mp4" /></video></div>
+        <div class="veil"></div>
+        <div class="stars star-pattern"></div>
+        <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">اغتراب</h1>
+        <div class="hero-in">
+          <div class="hero-cta rise in d3">
+            <a class="btn btn-gold" href="#" data-nav="library">استكشف المكتبة</a>
+            <a class="btn btn-ghost" href="#" data-nav="search">ابحث عن نص</a>
+          </div>
+          <div class="scroll-cue rise in d4" aria-hidden="true"><i></i></div>
+        </div>
+      </section>
+
+      <!-- daily pick -->
+      <section class="blk daily-sec" id="daily">
+        <div class="wrap">
+          <div class="sec-head rise">
+            <h2>مختارة اليوم</h2>
+            <div class="divider" aria-hidden="true"><span>✦</span></div>
+          </div>
+          <article class="manuscript rise in" id="dailyCard"></article>
+        </div>
+      </section>
+
+      <!-- doors -->
+      <section class="blk" id="doors" style="padding-top:1rem">
+        <div class="wrap">
+          <div class="sec-head rise">
+            <span class="kicker">ثلاثة عوالم في مكتبة واحدة</span>
+            <h2>الأبواب الأدبية</h2>
+            <p>لكلّ بابٍ روحُه ولونُه؛ ادخل من أيّها شئت، فالطرق كلّها تؤدّي إلى الكلمة.</p>
+            <div class="divider" aria-hidden="true"><span>✦</span></div>
+          </div>
+          <div id="doorBands"></div>
+        </div>
+      </section>
+
+      <!-- search -->
+      <section class="blk search-sec" id="searchSec">
+        <div class="wrap">
+          <div class="sec-head rise">
+            <span class="kicker">لعلَّ في الكلمات ما يُعبِّر عمّا يعجز القلب عن قوله</span>
+            <h2>ابحث عمّا تشعر به</h2>
+            <p>اكتب كلمة أو عبارة أو اسم كاتب أو موضوعًا — بالتشكيل أو بدونه — وستجد النصوص التي تشبهك.</p>
+          </div>
+          <div class="search-box rise">
+            <form class="search-field" id="homeSearchForm" role="search">
+              <input type="search" id="homeSearchInput" placeholder="ابحث عن نصّ… جرّب: الحنين، البحر، الصبر" aria-label="بحث في النصوص" />
+              <button class="btn btn-gold" type="submit" style="padding:.55rem 1.4rem; min-height:2.6rem">ابحث</button>
+            </form>
+          </div>
+          <div class="search-suggest rise">
+            <span class="sug-label">جرّب:</span>
+            <button type="button" class="sug-chip" data-suggest="الحنين">الحنين</button>
+            <button type="button" class="sug-chip" data-suggest="البحر">البحر</button>
+            <button type="button" class="sug-chip" data-suggest="الصبر">الصبر</button>
+            <button type="button" class="sug-chip" data-suggest="الغربة">الغربة</button>
+            <button type="button" class="sug-chip" data-suggest="غزة">غزة</button>
+          </div>
+          <div class="search-results" id="homeSearchResults"></div>
+        </div>
+      </section>
+
+      <!-- feelings -->
+      <!-- books band -->
+      <section class="blk" style="padding-top:1rem" aria-label="كتبٌ من نور">
+        <div class="books-band">
+          <div class="books-band-in">
+            <div class="books-band-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2.2-8-2.2v14.4c3.8 0 6.2.6 8 2.2 1.8-1.6 4.2-2.2 8-2.2V3.8c-3.8 0-6.2.6-8 2.2z"/><path d="M12 6v14.4"/></svg></div>
+            <h2 class="books-band-title">كتبٌ من نور</h2>
+            <p class="books-band-desc">مكتبةٌ منتقاة من الكتب القيّمة، تُفتح وتُقرأ هنا في اغتراب — كتابٌ يضيء الطريق، ورفيقٌ يليق بساعات القراءة.</p>
+            <div class="band-shelf" id="bandShelf" hidden>
+              <div class="band-covers" id="bandCovers"></div>
+            </div>
+            <a class="btn btn-gold" href="#" data-nav="books">ادخل المكتبة</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="blk" id="feelings" style="padding-top:1rem">
+        <div class="wrap">
+          <div class="sec-head rise">
+            <span class="kicker">موضوعات تفتح أبوابًا</span>
+            <h2>أطلس المشاعر</h2>
+            <div class="divider" aria-hidden="true"><span>✦</span></div>
+          </div>
+          <div class="feel-cloud rise" id="feelCloud"></div>
+        </div>
+      </section>
+
+      <!-- latest -->
+      <section class="blk" id="latest" style="padding-top:1rem">
+        <div class="wrap">
+          <div class="sec-head rise">
+            <span class="kicker">من المجلة الأدبية</span>
+            <h2>أحدث ما نُشر</h2>
+            <div class="divider" aria-hidden="true"><span>✦</span></div>
+          </div>
+          <div class="latest-grid" id="latestGrid"></div>
+          <div style="text-align:center; margin-top:1.8rem">
+            <a class="btn btn-line" href="#" data-nav="library">عرض المكتبة كاملة</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- closing -->
+      <footer class="closing">
+        <div class="stars star-pattern"></div>
+        <img class="seal" src="logo.jpg" alt="شعار اغتراب الأصلي" />
+        <div class="fname">اغتراب</div>
+        <p class="ftag">كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة</p>
+        <div class="flinks">
+          <a href="https://www.instagram.com/eghtirab.1" target="_blank" rel="noopener">إنستغرام اغتراب ‏@eghtirab.1</a>
+          <a href="https://t.me/eghtirab1" target="_blank" rel="noopener">تيليجرام اغتراب ‏@eghtirab1</a>
+          <a href="#" data-nav="library">المكتبة</a>
+          <a href="#" data-nav="books">كتبٌ من نور</a>
+          <a href="#" data-nav="favorites">المفضلة</a>
+          <button type="button" id="privacyBtn">الخصوصية</button>
+          <button type="button" id="adminBtn" style="display:none">دخول المدير</button>
+        </div>
+        <p class="fsmall">اغتراب © ٢٠٢٦ — تُحفظ النصوص لأصحابها، وتُنسب الكلمات إلى قائليها.</p>
+      </footer>
+    </main>
+
+    <!-- ======= LIBRARY ======= -->
+    <main class="view" id="view-library">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker" id="libKicker">كلّ النصوص في مكان واحد</span>
+          <h2 id="libTitle">المكتبة الأدبية</h2>
+          
+        </div>
+        <div class="filters">
+          <div class="fchips" id="doorChips" role="group" aria-label="التصفية حسب الباب"></div>
+          <div class="frow">
+            <input class="lib-search" type="search" id="libSearch" placeholder="ابحث داخل المكتبة…" aria-label="بحث داخل المكتبة" />
+            <select id="libAuthor" aria-label="التصفية حسب الكاتب"></select>
+            <select id="libTopic" aria-label="التصفية حسب الموضوع"></select>
+            <button type="button" class="toggle-btn" id="ownToggle" aria-pressed="false">✎ بقلمي فقط</button>
+            <button type="button" class="toggle-btn" id="resetFilters">إعادة تعيين</button>
+          </div>
+        </div>
+        <p class="lib-count" id="libCount"></p>
+        <div class="lib-grid" id="libGrid"></div>
+        <div id="libSentinel" aria-hidden="true" style="height:1px"></div>
+      </div>
+    </main>
+
+    <!-- ======= READER ======= -->
+    <main class="view" id="view-reader">
+      <div class="reader-wrap">
+        <a class="back-link" href="#" id="readerBack">→ العودة</a>
+        <article class="reader-card" id="readerCard"></article>
+        <div class="related" id="relatedBox"></div>
+      </div>
+    </main>
+
+    <!-- ======= FAVORITES ======= -->
+    <main class="view" id="view-favorites">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker">نصوص سكنت قلبك</span>
+          <h2>المفضلة</h2>
+          <p>ما تحفظه هنا يبقى معك طوال زيارتك لهذه الصفحة على هذا الجهاز.</p>
+        </div>
+        <p class="lib-count" id="favLibCount"></p>
+        <div class="lib-grid" id="favGrid" style="padding-bottom:6rem"></div>
+      </div>
+    </main>
+
+
+    <!-- ======= ADMIN ======= -->
+    <main class="view" id="view-books">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker">مكتبة اغتراب</span>
+          <h2>كتبٌ من نور</h2>
+          <p>كتبٌ مختارة بعناية لقرّاء اغتراب — تُفتح وتُقرأ هنا داخل الموقع، ولا يُنزَّل أيّ كتابٍ إلا حين تختاره.</p>
+        </div>
+        <div class="books-tools"><input class="admin-input" type="search" id="booksSearch" placeholder="ابحث بعنوان الكتاب أو اسم المؤلف…" aria-label="بحث في الكتب" /></div>
+        <div id="booksBox"><p class="empty-note">جارٍ تحميل الكتب…</p></div>
+      </div>
+    </main>
+
+    <main class="view" id="view-bookreader">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker">تقرأ الآن</span>
+          <h2 id="bookReaderTitle">كتاب</h2>
+          <p id="bookReaderAuthor"></p>
+        </div>
+        <img class="reader-cover" id="bookReaderCover" alt="غلاف الكتاب" hidden />
+        <div class="admin-row" style="justify-content:center; margin:0 0 1rem">
+          <a class="btn btn-gold" id="bookOpenFull" href="#" target="_blank" rel="noopener">فتح الكتاب بملء الشاشة</a>
+          <a class="btn btn-line" id="bookDownload" href="#" download>تنزيل الكتاب</a>
+        </div>
+        <iframe class="book-frame" id="bookFrame" title="عارض الكتاب" loading="lazy"></iframe>
+        <p class="hint" style="text-align:center">إن لم يظهر الكتاب داخل العارض في متصفحك، استخدم «فتح الكتاب بملء الشاشة».</p>
+      </div>
+    </main>
+
+    <main class="view" id="view-admin">
+      <div class="wrap admin-wrap">
+        <div class="page-head">
+          <span class="kicker">للمالك وحده — بمفتاح GitHub الخاص</span>
+          <h2>لوحة إدارة اغتراب</h2>
+          <p>عدّل النصوص والأبواب ومختارة اليوم، ثم اضغط «حفظ ونشر» فيُكتب التحديث إلى مستودع GitHub نفسه ويظهر على الموقع العام خلال دقيقة تقريبًا.</p>
+        </div>
+
+        <section class="admin-card" aria-labelledby="admTokenH">
+          <h3 id="admTokenH">مفتاح GitHub</h3>
+          <p class="hint">أنشئ مفتاح وصول دقيقًا (Fine-grained personal access token) من إعدادات GitHub، واختر مستودع <bdi>eghtirab/ightirab</bdi> وحده، وامنحه صلاحية <bdi>Contents: Read and write</bdi>، ثم الصقه هنا مرة واحدة. يُحفظ في متصفح جهازك فقط، ولا يراه الزوّار، وبدونه يرفض GitHub أي حفظ.</p>
+          <p class="token-state" id="tokenState"></p>
+          <label class="admin-label" for="tokenInput">مفتاح الوصول (Personal access token)</label>
+          <input class="admin-input" type="password" id="tokenInput" placeholder="github_pat_…" autocomplete="off" dir="ltr" style="text-align:left" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-gold" id="tokenSaveBtn" style="min-height:2.6rem">حفظ المفتاح والتحقق منه</button>
+            <button type="button" class="btn btn-line" id="tokenRemoveBtn" style="min-height:2.6rem">إزالة المفتاح من هذا الجهاز</button>
+            <a class="btn btn-line" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="min-height:2.6rem">إنشاء مفتاح جديد في GitHub</a>
+          </div>
+          <div class="admin-status" id="tokenStatus" role="status"></div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admDailyH">
+          <h3 id="admDailyH">مختارة اليوم</h3>
+          <p class="hint">اختر النص الذي يتصدّر الصفحة الرئيسية، ثم انشر من الأسفل.</p>
+          <label class="admin-label" for="adminDailySelect">نص مختارة اليوم</label>
+          <select class="admin-select" id="adminDailySelect"></select>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admDoorsH">
+          <h3 id="admDoorsH">إدارة الأبواب الأدبية</h3>
+          <p class="hint">عدّل عنوان أي باب أو وصفه، أو أضف بابًا جديدًا. لا يمكن حذف بابٍ فيه نصوص — انقل نصوصه أولًا أو احذفها.</p>
+          <div id="adminDoorList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="newDoorName">اسم باب جديد</label>
+          <input class="admin-input" type="text" id="newDoorName" placeholder="مثال: خواطر مسائية" />
+          <label class="admin-label" for="newDoorShort">الاسم المختصر</label>
+          <input class="admin-input" type="text" id="newDoorShort" placeholder="مثال: الخواطر" />
+          <label class="admin-label" for="newDoorDesc">وصف الباب</label>
+          <textarea class="admin-textarea" id="newDoorDesc" style="min-height:5rem" placeholder="سطر أو سطران يصفان روح هذا الباب…"></textarea>
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="addDoorBtn" style="min-height:2.6rem">＋ إضافة الباب</button>
+          </div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admTextsH">
+          <h3 id="admTextsH">النصوص</h3>
+          <p class="hint">أضف نصًا جديدًا أو عدّل أي نص أو احذفه. التعديلات تظهر هنا فورًا، ولا تصل إلى الموقع العام إلا بعد «حفظ ونشر».</p>
+          <div class="admin-row" style="margin-top:0">
+            <button type="button" class="btn btn-gold" id="newTextBtn" style="min-height:2.6rem">＋ نص جديد</button>
+          </div>
+          <div class="adm-tools">
+            <input class="admin-input" type="search" id="admSearch" placeholder="ابحث بعنوان النص أو اسم الكاتب أو كلمة من النص…" aria-label="بحث في النصوص" />
+            <div class="adm-chips" id="admChips"></div>
+            <p class="hint" id="admCount" style="margin:.3rem 0 0"></p>
+          </div>
+          <div id="adminTextList"></div>
+          <div class="admin-row"><button type="button" class="btn btn-teal" id="admMore" hidden style="min-height:2.6rem">عرض المزيد</button></div>
+        </section>
+
+        <section class="admin-card" id="adminFormCard" hidden aria-labelledby="admFormH">
+          <h3 id="admFormH">تحرير نص</h3>
+          <input type="hidden" id="fId" />
+          <label class="admin-label" for="fTitle">العنوان</label>
+          <input class="admin-input" type="text" id="fTitle" />
+          <div class="admin-grid2">
+            <div>
+              <label class="admin-label" for="fDoor">الباب / القسم</label>
+              <select class="admin-select" id="fDoor"></select>
+            </div>
+            <div>
+              <label class="admin-label" for="fType">النوع</label>
+              <input class="admin-input" type="text" id="fType" placeholder="تأمل، شعر، رسالة، موعظة…" />
+            </div>
+            <div>
+              <label class="admin-label" for="fAuthor">الكاتب</label>
+              <input class="admin-input" type="text" id="fAuthor" />
+            </div>
+            <div>
+              <label class="admin-label" for="fSource">المصدر</label>
+              <input class="admin-input" type="text" id="fSource" />
+            </div>
+            <div>
+              <label class="admin-label" for="fDate">تاريخ النشر</label>
+              <input class="admin-input" type="date" id="fDate" dir="ltr" style="text-align:right" />
+            </div>
+            <div>
+              <label class="admin-label" for="fTopics">الموضوعات (افصل بينها بفاصلة عربية «،»)</label>
+              <input class="admin-input" type="text" id="fTopics" />
+            </div>
+          </div>
+          <label class="admin-label">نص بقلمي؟</label>
+          <button type="button" class="toggle-btn" id="fOwn" aria-pressed="false">✎ بقلمي</button>
+          <label class="admin-label" for="fImage">صورة اختيارية — رابط مباشر</label>
+          <input class="admin-input" type="url" id="fImage" placeholder="https://… أو images/اسم-الصورة.jpg بعد الرفع" dir="ltr" style="text-align:left" />
+          <label class="admin-label" for="fImageFile">أو ارفع صورة من جهازك (تُرفع إلى مجلد images في المستودع عند النشر)</label>
+          <input class="admin-input" type="file" id="fImageFile" accept="image/*" />
+          <img class="img-preview" id="fImagePreview" alt="" hidden />
+          <label class="admin-label" for="fBody">نص النص (حافظ على التشكيل والفقرات والأسطر كما هي)</label>
+          <textarea class="admin-textarea" id="fBody" style="min-height:14rem"></textarea>
+          <div class="admin-row">
+            <button type="button" class="btn btn-gold" id="formSaveBtn" style="min-height:2.6rem">حفظ النص في القائمة</button>
+            <button type="button" class="btn btn-line" id="formCancelBtn" style="min-height:2.6rem">إلغاء</button>
+          </div>
+          <p class="hint">«حفظ النص في القائمة» يثبّت التعديل داخل اللوحة فقط؛ النشر الفعلي على الموقع يكون بزر «حفظ ونشر إلى GitHub» في الأسفل.</p>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admBooksH">
+          <h3 id="admBooksH">كتبٌ من نور</h3>
+          <p class="hint">ارفع كتابًا بنفسك من هنا: اختر ملف الـPDF من جهازك (وغلافًا إن أردت)، واكتب عنوانه ومؤلفه، ثم اضغط «نشر الكتاب» — يُرفع الملف إلى المستودع وتُحدَّث قائمة الكتب تلقائيًا بنفس مفتاحك.</p>
+          <div id="adminBookList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="bkTitle">عنوان الكتاب</label>
+          <input class="admin-input" type="text" id="bkTitle" />
+          <label class="admin-label" for="bkAuthor">المؤلف</label>
+          <input class="admin-input" type="text" id="bkAuthor" />
+          <label class="admin-label" for="bkDesc">وصف قصير (اختياري)</label>
+          <textarea class="admin-textarea" id="bkDesc" style="min-height:4rem"></textarea>
+          <label class="admin-label" for="bkCat">قسم الكتاب</label>
+          <select class="admin-select" id="bkCat"></select>
+          <input class="admin-input" type="text" id="bkCatNew" placeholder="اسم القسم الجديد" hidden />
+          <label class="admin-label" for="bkPdfFile">ملف الكتاب (PDF)</label>
+          <input class="admin-input" type="file" id="bkPdfFile" accept="application/pdf,.pdf" />
+          <p class="hint" id="bkPdfInfo" style="margin:.3rem 0 0"></p>
+          <label class="admin-label" for="bkCoverFile">صورة الغلاف (اختيارية)</label>
+          <input class="admin-input" type="file" id="bkCoverFile" accept="image/*" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="bkAddBtn" style="min-height:2.6rem">نشر الكتاب</button>
+          </div>
+          <div class="admin-status" id="booksStatus" role="status"></div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admCatsH">
+          <h3 id="admCatsH">أقسام الكتب</h3>
+          <p class="hint">غيّر اسم أي قسم وسيظهر الاسم الجديد في كل مكان فورًا — الكتب مرتبطة بالقسم نفسه لا باسمه. عند حذف قسم تنتقل كتبه إلى «غير مصنّف» ولا تُحذف أبدًا. كل تعديل هنا يُنشر مباشرة إلى books.json بنفس مفتاحك.</p>
+          <div id="adminCatList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="bkNewCatName">اسم قسم جديد</label>
+          <input class="admin-input" type="text" id="bkNewCatName" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="bkCatAddBtn" style="min-height:2.6rem">＋ إضافة القسم</button>
+          </div>
+          <div class="admin-status" id="catStatus" role="status"></div>
+        </section>
+
+        <div class="admin-publish">
+          <div class="admin-row" style="margin-top:0">
+            <button type="button" class="btn btn-gold" id="publishBtn">حفظ ونشر إلى GitHub</button>
+            <button type="button" class="btn btn-line" id="adminBackBtn">معاينة الموقع</button>
+          </div>
+          <div class="admin-status" id="publishStatus" role="status"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- bottom nav -->
+    <div class="bottomnav" role="navigation" aria-label="تنقل سفلي">
+      <nav>
+        <button type="button" data-nav="home" class="active"><span class="ic">⌂</span>الرئيسية</button>
+        <button type="button" data-nav="library"><span class="ic">▦</span>المكتبة</button>
+        <button type="button" data-nav="search"><span class="ic">⌕</span>البحث</button>
+        <button type="button" data-nav="favorites"><span class="ic">♡</span>المفضلة</button>
+        <button type="button" data-nav="books"><span class="ic">📖</span>الكتب</button>
+        <button type="button" id="refreshBtn"><span class="ic">↻</span>تحديث</button>
+      </nav>
+    </div>
+
+    
+    <div class="card-overlay" id="cardOverlay" role="dialog" aria-label="بطاقة مشاركة">
+      <div class="card-sheet">
+        <h3>بطاقة مشاركة</h3>
+        <div class="card-stage" id="cardStage">
+          <div class="card-pattern" id="cardPattern"></div>
+          <div class="card-frame" id="cardFrame"></div>
+          <span class="card-corner tr" data-corner></span><span class="card-corner tl" data-corner></span>
+          <span class="card-corner br" data-corner></span><span class="card-corner bl" data-corner></span>
+          <div class="card-text" id="cardText"></div>
+          <div class="card-divider" id="cardDivider"></div>
+          <div class="card-author" id="cardAuthor"></div>
+        </div>
+        <p class="card-hint2">بإصبعيك فوق البطاقة: قرّبهما لتصغير الخط، وباعدهما لتكبيره.</p>
+        <div class="card-ctl"><h4>اللون</h4><div class="swatches" id="cardSwatches"></div></div>
+        <div class="card-ctl"><h4>الزخرفة (٥٤ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
+        <div class="card-ctl" id="cardFitCtl" hidden>
+          <h4>النص الطويل</h4>
+          <div class="fit-row"><span>قرّب إصبعيك أو باعدهما فوق البطاقة لتصغير الخط أو تكبيره</span></div>
+          <div class="fit-row"><span>بداية الاقتباس</span><input type="range" id="cfPos" min="0" max="100" step="1" value="0" aria-label="بداية الاقتباس" /></div>
+          <div class="fit-row"><button type="button" class="orn-chip" id="cfReset">النص كاملًا من البداية</button></div>
+        </div>
+        <div class="card-btns">
+          <button type="button" class="btn btn-luxe" id="cardShareBtn">مشاركة الرابط</button>
+          <button type="button" class="btn btn-gold" id="cardDlBtn">تنزيل الصورة</button>
+          <button type="button" class="btn btn-luxe" id="cardTextBtn">مشاركة النص</button>
+          <button type="button" class="btn" id="cardCloseBtn">إغلاق</button>
+        </div>
+        <img class="card-result" id="cardResult" alt="صورة البطاقة الجاهزة" />
+        <p class="card-hint" id="cardHint">إن لم يبدأ التنزيل أو المشاركة، اضغط مطوّلًا على الصورة لحفظها أو مشاركتها.</p>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="privacy-overlay" id="privacyOverlay" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+      <div class="privacy-box">
+        <h3 id="privacyTitle">الخصوصية في اغتراب</h3>
+        <p>هذه النسخة الأولى من اغتراب صفحة عامة للقراءة: لا حسابات ولا تتبّع ولا جمع لبيانات الزوّار. النصوص التي تحفظها في «المفضلة» تبقى محفوظة في متصفح جهازك حتى بعد إغلاق الصفحة، ولا تغادر جهازك أبدًا.</p>
+        <p>النصوص المنشورة هنا هي محتوى المنصّة الأصلي، وتُنسب كلّ كلمة إلى صاحبها عند توفر المصدر.</p>
+        <div style="text-align:center; margin-top:1rem">
+          <button class="btn btn-gold" type="button" id="privacyClose">حسنًا</button>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- feeling music: shawq -->
+    <audio id="feelAudio" src="feel-shawq.mp3" loop preload="none"></audio>
+    <audio id="feelAudio2" src="feel-hanin.mp3" loop preload="none"></audio>
+    <audio id="feelAudio3" src="feel-firaq.mp3" loop preload="none"></audio>
+    <audio id="feelAudio4" src="feel-ightirab.mp3" loop preload="none"></audio>
+    <button type="button" id="feelMuteBtn" aria-label="كتم الموسيقى" title="كتم الموسيقى">
+      <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+      <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    </button>
+<script type="application/json" id="ightirab-data">{"doors": {"nathr": {"name": "كلامٌ مَنثورٌ", "short": "النثر", "desc": "النثر والخواطر والنصوص الأدبية والتأملات الإنسانية، على ورقٍ عاجيّ وحبرٍ لا يجفّ.", "cls": "door-nathr", "glyph": "ن"}, "shiir": {"name": "شِعرٌ مَرصوفٌ", "short": "الشعر", "desc": "الشعر والأبيات والقصائد، حيث تصطفّ الكلمات كما تصطفّ النجوم في ليلٍ بحريّ صافٍ.", "cls": "door-shiir", "glyph": "ش"}, "mawris": {"name": "مَوعِظةٌ بالِغةٌ ورسالةٌ بَليغةٌ", "short": "الموعظة والرسالة", "desc": "المواعظ والحِكم والرسائل الوجدانية في بابٍ واحد: تأملاتٌ إيمانية بسكينةٍ خضراء، ورسائل مكتوبة بحبرٍ دافئ ومختومةً بشوقٍ لا يبهت.", "cls": "door-mawris", "glyph": "م"}}, "doorOrder": ["nathr", "shiir", "mawris"], "texts": [{"id": 175, "title": "فإني مُنقَطِعٌ إلا مِن رَحمَتِكَ اِنقطاعَ الرضيعِ إلا مِن أمه.", "door": "mawris", "type": "دعاء", "author": "الرافعي", "source": "", "date": "2026-12-06", "topics": [], "own": false, "image": "", "body": "#الرافعي", "daily": true}], "topics": ["الحنين", "الشوق", "المحبة", "الفقد", "الفراق", "الاغتراب", "الصبر", "الإيمان", "اليقين", "السكينة", "الأمل", "العزلة", "الذكريات", "الحكمة", "الدعاء"], "feelSizes": [3, 4, 2, 1, 2, 4, 2, 3, 4, 2, 3, 1, 2, 1, 3], "dailyId": 175, "owner": "صاحب اغتراب", "guest": "كاتبٌ تجريبي"}</script>
+    <script>
+    (function(){
+      "use strict";
+
+      /* ================= data (loaded from #ightirab-data, overridden by data.json when present) ================= */
+      var GH = { owner: "eghtirab", repo: "ightirab", branch: "main", dataFile: "data.json" };
+      var EMBEDDED_DATA = JSON.parse(document.getElementById("ightirab-data").textContent);
+      var DOORS = {}, DOOR_ORDER = [], TEXTS = [], TOPICS = [], FEEL_SIZES = [];
+      var OWNER = "صاحب اغتراب", GUEST = "كاتبٌ تجريبي", DAILY_ID = null;
+      function applyData(d){
+        if (!d || !d.texts || !d.doors) return;
+        DOORS = d.doors;
+        DOOR_ORDER = (d.doorOrder && d.doorOrder.length) ? d.doorOrder.slice() : Object.keys(d.doors);
+        DOOR_ORDER = DOOR_ORDER.filter(function(k){ return !!DOORS[k]; });
+        Object.keys(DOORS).forEach(function(k){ if (DOOR_ORDER.indexOf(k) < 0) DOOR_ORDER.push(k); });
+        TEXTS = d.texts.map(function(t){ var c = {}; Object.keys(t).forEach(function(k){ c[k] = t[k]; }); if (!c.image) c.image = ""; if (!c.topics) c.topics = []; return c; });
+        TOPICS = (d.topics || []).slice();
+        TEXTS.forEach(function(t){ t.topics.forEach(function(tp){ if (TOPICS.indexOf(tp) < 0) TOPICS.push(tp); }); });
+        FEEL_SIZES = (d.feelSizes || []).slice();
+        while (FEEL_SIZES.length < TOPICS.length) FEEL_SIZES.push(2);
+        if (d.owner) OWNER = d.owner;
+        if (d.guest) GUEST = d.guest;
+        DAILY_ID = d.dailyId || (TEXTS.filter(function(x){ return x.daily; })[0] || TEXTS[0] || {}).id;
+        TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
+      }
+      applyData(EMBEDDED_DATA);
+      function renderAllPublic(){ renderDaily(); renderDoors(); renderFeelings(); renderLatest(); syncFavUI(); observeRise(); }
+
+      /* ================= state ================= */
+      var favs = new Set();
+      try { (JSON.parse(localStorage.getItem("ightirab_favs") || "[]")).forEach(function(i){ favs.add(i); }); } catch(e){}
+      var state = { view:"home", door:"all", topic:"all", author:"all", ownOnly:false, query:"", readerFrom:"home" };
+      var readerFont = 1.22;
+
+      /* ================= helpers ================= */
+      function $(s, r){ return (r||document).querySelector(s); }
+      function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+      function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+      function norm(s){
+        return String(s||"")
+          .replace(/[ً-ٰٟ]/g,"")
+          .replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+          .toLowerCase().trim();
+      }
+      function byId(id){ for (var i=0;i<TEXTS.length;i++) if (TEXTS[i].id===id) return TEXTS[i]; return null; }
+      function demoChip(t){ return ''; }
+      function attrib(t){ if (t.own) return "اغتراب"; if (!t.author) return ""; return t.author + " | اغتراب"; }
+      function dispAuthor(t){ return t.own ? "اغتراب" : (t.author || ""); }
+      function excerpt(t, n){ var b = t.body.replace(/\n+/g," "); return b.length>n ? b.slice(0,n)+"…" : b; }
+      function fmtDate(d){ try { return new Date(d+"T00:00:00").toLocaleDateString("ar-EG",{ year:"numeric", month:"long", day:"numeric" }); } catch(e){ return d; } }
+      var toastTimer = null;
+      function toast(msg){
+        var el = $("#toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+      }
+      function copyText(txt, msg){
+        function done(){ toast(msg || "تم نسخ النص"); }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(done, function(){ fallback(); });
+        } else fallback();
+        function fallback(){
+          var ta = document.createElement("textarea"); ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch(e){ toast("تعذّر النسخ تلقائيًا — حدّد النص يدويًا"); }
+          document.body.removeChild(ta);
+        }
+      }
+      function shareText(t){
+        var payload = t.body + (attrib(t) ? "\n\n— " + attrib(t) : "");
+        if (navigator.share){
+          navigator.share({ title: t.title + " | اغتراب", text: payload }).catch(function(){});
+        } else {
+          copyText(payload, "نُسخ النص — الصقه أين تشاء لمشاركته");
+        }
+      }
+      function toggleFav(id){
+        if (favs.has(id)){ favs.delete(id); toast("أُزيل من المفضلة"); }
+        else { favs.add(id); toast("حُفظ في مفضلتك ♡"); }
+        try { localStorage.setItem("ightirab_favs", JSON.stringify(Array.from(favs))); } catch(e){}
+        syncFavUI();
+      }
+      function syncFavUI(){
+        var c = $("#favCount");
+        c.hidden = favs.size===0; c.textContent = favs.size;
+        $$("[data-fav]").forEach(function(b){
+          var on = favs.has(+b.getAttribute("data-fav"));
+          b.classList.toggle("saved", on);
+          var lbl = b.querySelector(".fav-lbl"); if (lbl) lbl.textContent = on ? "محفوظ" : "حفظ";
+          var ic = b.querySelector(".fav-ic"); if (ic) ic.textContent = on ? "♥" : "♡";
+        });
+      }
+
+      /* ================= card builders ================= */
+      function actionRow(t, big){
+        var cls = big ? "act" : "mini-act";
+        return '<button type="button" class="'+cls+'" data-act="read" data-id="'+t.id+'">قراءة</button>'
+          + '<button type="button" class="'+cls+'" data-act="copy" data-id="'+t.id+'">نسخ</button>'
+          + '<button type="button" class="'+cls+'" data-fav="'+t.id+'" data-act="fav" data-id="'+t.id+'"><span class="fav-ic">♡</span> <span class="fav-lbl">حفظ</span></button>'
+          + '<button type="button" class="'+cls+'" data-act="share" data-id="'+t.id+'">مشاركة</button>';
+      }
+      function cardHTML(t, feat){
+        return '<article class="tcard'+(feat?' feat-card':'')+'">'
+          + '<div><span class="door-tag">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
+          + (t.own ? '<span class="own-badge">بقلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
+          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
+          + '<h3>'+esc(t.title)+'</h3>'
+          + '<p class="ex">'+esc(excerpt(t, feat?340:170))+'</p>'
+          + '<div class="meta">'+(dispAuthor(t)?'<span>'+esc(dispAuthor(t))+'</span><span>·</span>':'')+'<span>'+fmtDate(t.date)+'</span></div>'
+          + '<div class="row">'+actionRow(t,false)+'</div>'
+          + '</article>';
+      }
+
+      /* ================= home renders ================= */
+      function dailyBodyHTML(body){
+        var m = String(body || "").match(/^\s*(\S+)([\s\S]*)$/);
+        if (!m) return esc(body || "");
+        return '<span class="daily-first">' + esc(m[1]) + '</span>' + esc(m[2]);
+      }
+      function renderDaily(){
+        var t = TEXTS.filter(function(x){ return x.daily; })[0] || TEXTS[0];
+        $("#dailyCard").innerHTML =
+          '<svg class="daily-wm" viewBox="0 0 240 170" fill="#F9BA26" aria-hidden="true" focusable="false"><path d="M52 14c-15 0-26 11-26 26 0 14 10 24 23 24 4 0 8-1 11-3-2 13-9 24-21 35l9 8c20-16 31-37 31-61 0-18-12-29-27-29z"/><path d="M52 14c-15 0-26 11-26 26 0 14 10 24 23 24 4 0 8-1 11-3-2 13-9 24-21 35l9 8c20-16 31-37 31-61 0-18-12-29-27-29z" transform="translate(108 0)"/></svg>'
+          + '<svg class="corner tl" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 32 V10 Q2 2 10 2 H32"/><path d="M8 32 V14 Q8 8 14 8 H32" opacity=".5"/></svg>'
+          + '<svg class="corner tr" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 32 V10 Q2 2 10 2 H32"/><path d="M8 32 V14 Q8 8 14 8 H32" opacity=".5"/></svg>'
+          + '<svg class="corner bl" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 32 V10 Q2 2 10 2 H32"/><path d="M8 32 V14 Q8 8 14 8 H32" opacity=".5"/></svg>'
+          + '<svg class="corner br" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 32 V10 Q2 2 10 2 H32"/><path d="M8 32 V14 Q8 8 14 8 H32" opacity=".5"/></svg>'
+          + '<div style="text-align:center; position:relative; z-index:2">' + demoChip(t) + '</div>'
+          + '<h3 style="font-family:var(--font-art); text-align:center; font-size:clamp(1.5rem,5vw,2.1rem); margin:.5rem 0 1rem; position:relative; z-index:2">'+esc(t.title)+'</h3>'
+          + (t.image ? '<img class="daily-img" src="'+esc(t.image)+'" alt="" loading="lazy" style="position:relative; z-index:2" />' : '')
+          + '<div class="daily-body" style="position:relative; z-index:2">'+dailyBodyHTML(t.body)+'</div>'
+          + '<div class="divider" style="margin:1.2rem auto 0; position:relative; z-index:2" aria-hidden="true"><span>✦</span></div>'
+          + '<div class="daily-meta" style="margin-top:.45rem; position:relative; z-index:2"><span class="who">'+esc(dispAuthor(t))+'</span>'
+          + (t.source ? '<br />'+esc(t.source) : '') + ' · '+esc(DOORS[t.door].short)+' · '+fmtDate(t.date)+'</div>'
+          + '<div class="actions">'+actionRow(t,true)+'</div>';
+      }
+      function renderDoors(){
+        $("#doorBands").innerHTML = Object.keys(DOORS).map(function(k){
+          var d = DOORS[k];
+          var n = TEXTS.filter(function(x){ return x.door===k; }).length;
+          return '<a class="door-band '+d.cls+' rise" href="#" data-door="'+k+'">'
+            + '<span class="count">'+n+' نصوص</span>'
+            + '<span class="big-orn" aria-hidden="true">'+d.glyph+'</span>'
+            + '<span class="stamp" aria-hidden="true">اغتراب</span>'
+            + '<span class="db-in"><h3>'+d.name+'</h3><p>'+d.desc+'</p>'
+            + '<span class="go">ادخل هذا الباب ←</span></span></a>';
+        }).join("");
+        observeRise();
+      }
+      var FEEL_COLORS = {"الحنين":"#E69D45","الشوق":"#F06143","المحبة":"#F73B73","الفقد":"#8D64D5","الفراق":"#3D7BAF","الاغتراب":"#37A89D","الصبر":"#72CC76","الإيمان":"#D0A148","اليقين":"#FAD04A","السكينة":"#70D1C8","الأمل":"#AADC70","العزلة":"#87A1AD","الذكريات":"#BAA39B","الحكمة":"#A6754A","الدعاء":"#BF56D1"};
+      function renderFeelings(){
+        $("#feelCloud").innerHTML = TOPICS.map(function(tp,i){
+          return '<button type="button" style="--fc:'+(FEEL_COLORS[tp]||'#D0A148')+'" data-topic="'+esc(tp)+'">'+esc(tp)+'</button>';
+        }).join("");
+      }
+      function renderLatest(){
+        var sorted = TEXTS.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).slice(0,5);
+        $("#latestGrid").innerHTML = sorted.map(function(t,i){ return cardHTML(t, i===0); }).join("");
+      }
+
+      /* ================= search ================= */
+      function searchTexts(q){
+        var nq = norm(q); if (!nq) return [];
+        var terms = nq.split(/\s+/).filter(Boolean);
+        return TEXTS.map(function(t){
+          var hay = norm(t.title+" "+t.author+" "+t.body+" "+t.topics.join(" ")+" "+DOORS[t.door].name+" "+t.type);
+          var score = 0;
+          terms.forEach(function(term){ if (hay.indexOf(term)>-1) score++; });
+          if (norm(t.title).indexOf(nq)>-1) score += 2;
+          return { t:t, score:score };
+        }).filter(function(r){ return r.score>0; })
+          .sort(function(a,b){ return b.score-a.score || b.t.date.localeCompare(a.t.date); })
+          .map(function(r){ return r.t; });
+      }
+      function hlText(s, q){
+        var terms = String(q || "").trim().split(/\s+/).filter(Boolean);
+        var segs = [{ t: String(s), m: false }];
+        terms.forEach(function(term){
+          var pat;
+          try { pat = new RegExp("(" + term.split("").map(function(ch){ return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("[\\u064B-\\u0652\\u0670]*") + "[\\u064B-\\u0652\\u0670]*" + ")", "g"); } catch(e){ return; }
+          var next = [];
+          segs.forEach(function(sg){
+            if (sg.m){ next.push(sg); return; }
+            var last = 0, m, found = false;
+            while ((m = pat.exec(sg.t)) !== null){
+              found = true;
+              if (m.index > last) next.push({ t: sg.t.slice(last, m.index), m: false });
+              if (m[0]) next.push({ t: m[0], m: true });
+              last = m.index + m[0].length;
+              if (!m[0].length) pat.lastIndex++;
+            }
+            if (!found){ next.push(sg); return; }
+            if (last < sg.t.length) next.push({ t: sg.t.slice(last), m: false });
+          });
+          segs = next;
+        });
+        return segs.map(function(sg){ return sg.m ? "<mark>" + esc(sg.t) + "</mark>" : esc(sg.t); }).join("");
+      }
+      function resultHTML(t, q){
+        return '<article class="tcard th-'+t.door+'">'
+          + '<div><span class="door-tag">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
+          + (t.own ? '<span class="own-badge">بقلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
+          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
+          + '<h3>'+hlText(t.title, q)+'</h3>'
+          + '<p class="ex">'+hlText(excerpt(t, 170), q)+'</p>'
+          + '<div class="meta">'+(dispAuthor(t)?'<span>'+esc(dispAuthor(t))+'</span><span>·</span>':'')+'<span>'+fmtDate(t.date)+'</span></div>'
+          + '<div class="row">'+actionRow(t,false)+'</div>'
+          + '</article>';
+      }
+      function runHomeSearch(q){
+        var box = $("#homeSearchResults");
+        if (!q.trim()){ box.innerHTML = ""; return; }
+        var res = searchTexts(q);
+        var head = '<p class="search-count">عدد النتائج: '+res.length+' نصًّا</p>';
+        box.innerHTML = head + (res.length
+          ? '<div class="lib-grid search-grid">'+res.slice(0,6).map(function(t){ return resultHTML(t, q); }).join("")+'</div>'
+          : '<p class="empty-note">لا نصوص تطابق «'+esc(q)+'» بعد — جرّب كلمة أخرى، أو تصفّح <a href="#" data-nav="library">المكتبة</a>.</p>');
+        syncFavUI();
+        box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+      }
+
+      /* ================= library ================= */
+      function fillFilters(){
+        $("#doorChips").innerHTML =
+          '<button type="button" class="fchip'+(state.door==="all"?" on":"")+'" data-doorfilter="all">كلّ الأبواب</button>'
+          + Object.keys(DOORS).map(function(k){
+              return '<button type="button" class="fchip'+(state.door===k?" on":"")+'" data-doorfilter="'+k+'">'+DOORS[k].name+'</button>';
+            }).join("");
+        var authors = []; TEXTS.forEach(function(t){ if (authors.indexOf(t.author)<0) authors.push(t.author); });
+        $("#libAuthor").innerHTML = '<option value="all">كلّ الكتّاب</option>' + authors.map(function(a){
+          return '<option value="'+esc(a)+'"'+(state.author===a?" selected":"")+'>'+esc(a===OWNER ? "اغتراب" : a)+'</option>'; }).join("");
+        $("#libTopic").innerHTML = '<option value="all">كلّ الموضوعات</option>' + TOPICS.map(function(tp){
+          return '<option value="'+esc(tp)+'"'+(state.topic===tp?" selected":"")+'>'+esc(tp)+'</option>'; }).join("");
+        $("#ownToggle").classList.toggle("on", state.ownOnly);
+        $("#ownToggle").setAttribute("aria-pressed", state.ownOnly ? "true" : "false");
+        $("#libSearch").value = state.query;
+      }
+      function filteredTexts(){
+        var nq = norm(state.query);
+        return TEXTS.filter(function(t){
+          if (state.door!=="all" && t.door!==state.door) return false;
+          if (state.author!=="all" && t.author!==state.author) return false;
+          if (state.topic!=="all" && t.topics.indexOf(state.topic)<0) return false;
+          if (state.ownOnly && !t.own) return false;
+          if (nq){
+            var hay = norm(t.title+" "+t.author+" "+t.body+" "+t.topics.join(" "));
+            var ok = nq.split(/\s+/).every(function(term){ return hay.indexOf(term)>-1; });
+            if (!ok) return false;
+          }
+          return true;
+        }).sort(function(a,b){ return b.date.localeCompare(a.date); });
+      }
+      var libList = [], libShown = 0;
+      function libAppendMore(){
+        if (libShown >= libList.length) return;
+        var next = libList.slice(libShown, libShown + 60);
+        libShown += next.length;
+        $("#libGrid").insertAdjacentHTML("beforeend", next.map(function(t){ return cardHTML(t,false); }).join(""));
+        syncFavUI();
+      }
+      var libObs = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){ if (es[0] && es[0].isIntersecting) libAppendMore(); }, { rootMargin: "700px" }) : null;
+      function renderLibrary(){
+        fillFilters();
+        var list = filteredTexts();
+        var title = "المكتبة الأدبية", kicker = "كلّ النصوص في مكان واحد";
+        if (state.door!=="all"){ title = DOORS[state.door].name; kicker = "بابٌ من أبواب اغتراب"; }
+        if (state.ownOnly){ title = "بقلمي"; kicker = "قسم كتابات صاحب اغتراب"; }
+        if (state.topic!=="all"){ title = "موضوع: "+state.topic; kicker = "من أطلس المشاعر"; }
+        $("#libTitle").textContent = title; $("#libKicker").textContent = kicker; $("#libTitle").style.color = (state.topic!=="all" && FEEL_COLORS[state.topic]) ? FEEL_COLORS[state.topic] : "";
+        var grid = $("#libGrid");
+        grid.classList.remove("door-nathr","door-shiir","door-mawris","feel-mode");
+        grid.style.removeProperty("--feel");
+        var view = $("#view-library");
+        view.classList.remove("bg-nathr","bg-shiir","bg-mawris","bg-feel");
+        view.style.removeProperty("--feel");
+        if (state.topic!=="all" && FEEL_COLORS[state.topic]){ grid.classList.add("feel-mode"); grid.style.setProperty("--feel", FEEL_COLORS[state.topic]); view.classList.add("bg-feel"); view.style.setProperty("--feel", FEEL_COLORS[state.topic]); }
+        else if (state.door!=="all" && DOORS[state.door]){ grid.classList.add(DOORS[state.door].cls); view.classList.add("bg-"+state.door); }
+        $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
+        libList = list; libShown = Math.min(60, list.length);
+        $("#libGrid").innerHTML = list.length ? libList.slice(0, libShown).map(function(t){ return cardHTML(t,false); }).join("")
+          : '<p class="empty-note" style="grid-column:1/-1">لا نصوص بهذه التصفية بعد — وسّع البحث أو أعد تعيين المرشّحات.</p>';
+        syncFavUI();
+        if (libObs){ libObs.disconnect(); var snt = $("#libSentinel"); if (snt) libObs.observe(snt); }
+        syncFeelMusic();
+      }
+      function renderFavorites(){
+        var list = TEXTS.filter(function(t){ return favs.has(t.id); });
+        $("#favLibCount").textContent = list.length ? ("لديك "+list.length+" من النصوص المحفوظة") : "";
+        $("#favGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
+          : '<div class="fav-empty" style="grid-column:1/-1">'
+          + '<div class="fav-arch"><svg class="fav-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
+          + '<h3 class="fav-empty-title">لا نصوص هنا بعد…</h3>'
+          + '<p class="fav-empty-poem">بعض الكلمات تسكن القلب فلا تُنسى</p>'
+          + '<p class="fav-empty-hint">اضغط زرّ «حفظ» في أيّ نصٍّ يعجبك، فيستقرّ هنا في مفضلتك.</p>'
+          + '<a class="btn btn-gold" href="#" data-nav="library">اكتشف المكتبة</a>'
+          + '</div>';
+        syncFavUI();
+      }
+
+      /* ================= reader ================= */
+      function openReader(id){
+        var t = byId(id); if (!t) return;
+        state.readerFrom = state.view;
+        var rel = TEXTS.filter(function(x){ return x.door===t.door && x.id!==t.id; }).slice(0,3);
+        $("#readerCard").innerHTML =
+          '<div style="text-align:center; position:relative; z-index:2"><span class="door-tag" style="font-size:.8rem; font-weight:700; color:var(--teal)">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
+          + (t.own?'<span class="own-badge">بقلمي</span> ':'') + demoChip(t) + '</div>'
+          + '<h2>'+esc(t.title)+'</h2>'
+          + '<p class="reader-meta">'+esc(dispAuthor(t))+(t.source?' · '+esc(t.source):'')+'<br />نُشر في '+fmtDate(t.date)+'</p>'
+          + '<div class="divider" aria-hidden="true"><span>✦</span></div>'
+          + (t.image ? '<img class="reader-img" src="'+esc(t.image)+'" alt="" />' : '')
+          + '<div class="reader-body'+(isPoem(t)?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(isPoem(t) ? t.body.replace(/\n\s*\n/g,"\n") : t.body)+'</div>'
+          + '<div class="font-ctrl"><button type="button" id="fontMinus" aria-label="تصغير خط القراءة">أ−</button><span style="font-size:.85rem; color:var(--ink-faint)">حجم الخط</span><button type="button" id="fontPlus" aria-label="تكبير خط القراءة">أ+</button></div>'
+          + '<div class="actions">'+actionRow(t,true)+'</div>'
+          + '<div class="topic-chips">'+t.topics.map(function(tp){ return '<button type="button" style="--fc:'+(FEEL_COLORS[tp]||'#D0A148')+'" data-topic="'+esc(tp)+'"># '+esc(tp)+'</button>'; }).join("")+'</div>';
+        $("#relatedBox").innerHTML = rel.length
+          ? '<h3>من الباب نفسه</h3><div class="lib-grid" style="padding-bottom:0">'+rel.map(function(x){ return cardHTML(x,false); }).join("")+'</div>'
+          : "";
+        showView("reader");
+        var rb = $("#readerBody");
+        $("#fontPlus").addEventListener("click", function(){ readerFont = Math.min(1.7, +(readerFont+0.08).toFixed(2)); rb.style.fontSize = readerFont+"rem"; });
+        $("#fontMinus").addEventListener("click", function(){ readerFont = Math.max(0.95, +(readerFont-0.08).toFixed(2)); rb.style.fontSize = readerFont+"rem"; });
+        syncFavUI();
+      }
+
+
+      /* ================= feeling music (shawq + hanin + firaq + ightirab) ================= */
+      var FEEL_MUSIC = { "\u0627\u0644\u0634\u0648\u0642": "feelAudio", "\u0627\u0644\u062d\u0646\u064a\u0646": "feelAudio2", "\u0627\u0644\u0641\u0631\u0627\u0642": "feelAudio3", "\u0627\u0644\u0627\u063a\u062a\u0631\u0627\u0628": "feelAudio4" };
+      var feelMuted = false;
+      function feelBtn(){ return document.getElementById("feelMuteBtn"); }
+      function feelActiveId(){
+        if ((state.view === "library" || state.view === "reader") && FEEL_MUSIC[state.topic]) return FEEL_MUSIC[state.topic];
+        return null;
+      }
+      function feelFade(a, target, ms, done){
+        if (!a){ if (done) done(); return; }
+        if (a._ft) clearInterval(a._ft);
+        var steps = Math.max(1, Math.round(ms / 60)), i = 0, from = a.volume;
+        a._ft = setInterval(function(){
+          i++;
+          a.volume = Math.max(0, Math.min(1, from + (target - from) * (i / steps)));
+          if (i >= steps){ clearInterval(a._ft); a._ft = null; if (done) done(); }
+        }, 60);
+      }
+      function feelBtnSync(){
+        var b = feelBtn(); if (!b) return;
+        b.classList.toggle("on", !!feelActiveId());
+        b.classList.toggle("muted", feelMuted);
+        var lbl = feelMuted ? "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649" : "\u0643\u062a\u0645 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649";
+        b.setAttribute("aria-label", lbl); b.title = lbl;
+      }
+      function syncFeelMusic(){
+        var activeId = feelActiveId();
+        ["feelAudio", "feelAudio2", "feelAudio3", "feelAudio4"].forEach(function(id){
+          var a = document.getElementById(id); if (!a) return;
+          if (id === activeId){
+            if (!feelMuted){
+              if (a.paused){ a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function(){}); feelFade(a, 0.55, 3000); }
+              else if (a.volume < 0.5){ feelFade(a, 0.55, 1200); }
+            }
+          } else if (!a.paused){
+            feelFade(a, 0, 700, function(){ if (feelActiveId() !== id) a.pause(); });
+          }
+        });
+        if (!activeId) feelMuted = false;
+        feelBtnSync();
+      }
+      (function(){
+        var b = feelBtn(); if (!b) return;
+        b.addEventListener("click", function(){
+          feelMuted = !feelMuted;
+          var id = feelActiveId(), a = id ? document.getElementById(id) : null;
+          if (a){
+            if (feelMuted){ if (!a.paused) feelFade(a, 0, 700, function(){ if (feelMuted) a.pause(); }); }
+            else if (a.paused){ a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function(){}); feelFade(a, 0.55, 3000); }
+          }
+          feelBtnSync();
+        });
+      })();
+
+      /* ================= books (كتبٌ من نور) ================= */
+      var BOOKS = null, booksLoading = false;
+      var DEFAULT_BOOK_CATS = [
+        { id: "adab", name: "الأدب والنثر" }, { id: "shiir", name: "الشعر والدواوين" },
+        { id: "shawq", name: "الشوق والحنين" }, { id: "hubb", name: "الحب والغزل" },
+        { id: "firaq", name: "الفراق والفقد" }, { id: "sabr", name: "الصبر والسلوان" },
+        { id: "yaqin", name: "اليقين والإيمان" }, { id: "dua", name: "الدعاء والروحانيات" },
+        { id: "waaz", name: "الوعظ والإرشاد" }, { id: "hikam", name: "الحكم والأمثال" },
+        { id: "rasail", name: "الرسائل الأدبية" }, { id: "riwaya", name: "الروايات والقصص" },
+        { id: "khawatir", name: "الخواطر" }, { id: "watan", name: "الوطن والاغتراب" },
+        { id: "sira", name: "السيرة والتاريخ" }, { id: "turath", name: "التراث والكلاسيكيات" },
+        { id: "balagha", name: "البلاغة والنقد" }, { id: "lugha", name: "اللغة وعلومها" },
+        { id: "fikr", name: "الفكر والفلسفة" }, { id: "tasawwuf", name: "التصوف" },
+        { id: "rihlat", name: "أدب الرحلات" }, { id: "mudhakkirat", name: "المذكرات واليوميات" },
+        { id: "misc", name: "غير مصنّف" }
+      ];
+      var BOOK_CATS = DEFAULT_BOOK_CATS.slice();
+      var BOOK_CAT_COLORS = ["#D0A148", "#22ABAB", "#EE6A3E", "#77B55B", "#B574CC", "#4887D3", "#E2A238", "#3C9496", "#C45628", "#798B49", "#935053", "#5699C3"];
+      var booksCat = "home", booksQuery = "";
+      function catName(id){
+        var c = BOOK_CATS.filter(function(x){ return x.id === id; })[0];
+        return c ? c.name : "غير مصنّف";
+      }
+      function bookCountWord(n){ return n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : n <= 10 ? n + " كتب" : n + " كتابًا"; }
+      function loadBooks(){
+        if (BOOKS){ renderBooks(); renderAdminBooks(); renderBandCovers(); return; }
+        if (booksLoading) return;
+        booksLoading = true;
+        fetch("books.json", { cache: "no-cache" })
+          .then(function(r){ return r.ok ? r.json() : { books: [] }; })
+          .catch(function(){ return { books: [] }; })
+          .then(function(j){
+            BOOKS = (j && j.books) || [];
+            if (j && j.categories && j.categories.length){
+              BOOK_CATS = j.categories.map(function(c, i){ return typeof c === "string" ? { id: "c" + (i + 1), name: c } : c; });
+            }
+            if (!BOOK_CATS.some(function(c){ return c.id === "misc"; })) BOOK_CATS.push({ id: "misc", name: "غير مصنّف" });
+            BOOKS.forEach(function(b){
+              if (!b.category){ b.category = "misc"; return; }
+              if (!BOOK_CATS.some(function(c){ return c.id === b.category; })){
+                var m = BOOK_CATS.filter(function(c){ return c.name === b.category; })[0];
+                b.category = m ? m.id : "misc";
+              }
+            });
+            booksLoading = false; renderBooks(); renderAdminBooks(); renderBandCovers();
+          });
+      }
+      function bookCardHTML(b){
+        var cover = b.cover ? '<img src="' + esc(b.cover) + '" alt="" loading="lazy" />' : '<span class="bk-fallback">✦</span>';
+        return '<article class="book-card"><div class="book-cover">' + cover + '</div><div class="book-info"><h3>' + esc(b.title) + '</h3>'
+          + (b.author ? '<div class="book-author">' + esc(b.author) + '</div>' : '')
+          + (b.desc ? '<p class="book-desc">' + esc(b.desc) + '</p>' : '')
+          + '<button type="button" class="btn btn-gold" data-book="' + esc(b.id) + '" style="min-height:2.5rem">قراءة الكتاب</button></div></article>';
+      }
+      var bandDone = false;
+      function renderBandCovers(){
+        var wrap = $("#bandCovers"); if (!wrap || bandDone) return;
+        if (!BOOKS) return;
+        var withCovers = BOOKS.filter(function(b){ return b.cover; }).slice(0, 4);
+        if (!withCovers.length) return;
+        bandDone = true;
+        wrap.innerHTML = withCovers.map(function(b){
+          return '<a class="band-book" href="#" data-nav="books" aria-label="'+esc(b.title)+'"><img src="'+esc(b.cover)+'" alt="" loading="lazy" /><span>'+esc(b.title)+'</span></a>';
+        }).join("");
+        var shelf = $("#bandShelf"); if (shelf) shelf.hidden = false;
+      }
+      (function(){
+        var band = document.querySelector(".books-band");
+        if (!band) return;
+        function trigger(){ loadBooks(); }
+        if ("IntersectionObserver" in window){
+          var bo = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ bo.disconnect(); trigger(); } }); }, { rootMargin: "320px 0px" });
+          bo.observe(band);
+        } else { setTimeout(trigger, 1500); }
+      })();
+      function renderBooks(){
+        var box = $("#booksBox"); if (!box) return;
+        if (!BOOKS){ box.innerHTML = '<p class="empty-note">جارٍ تحميل الكتب…</p>'; return; }
+        var q = norm(booksQuery || "");
+        if (q){
+          var res = BOOKS.filter(function(b){ return norm(b.title + " " + (b.author || "")).indexOf(q) > -1; });
+          box.innerHTML = '<div class="books-crumb"><button type="button" class="btn btn-line" data-bhome="1">✦ كل الأقسام</button><span class="cnt">نتائج البحث: ' + res.length + '</span></div>'
+            + (res.length ? '<div class="books-grid">' + res.map(bookCardHTML).join("") + '</div>' : '<p class="empty-note">لا كتب تطابق بحثك — جرّب كلمة أخرى.</p>');
+          return;
+        }
+        if (!BOOKS.length){
+          box.innerHTML = '<div class="books-empty"><div class="orn">✦</div><p>قريبًا تُرفع أول الكتب هنا — كتبٌ مختارة تستحق القراءة، تُفتح وتُقرأ من داخل اغتراب.</p></div>';
+          return;
+        }
+        if (booksCat === "home"){
+          var counts = {};
+          BOOKS.forEach(function(b){ var c = b.category || "misc"; counts[c] = (counts[c] || 0) + 1; });
+          var order = BOOK_CATS.filter(function(c){ return counts[c.id]; });
+          Object.keys(counts).forEach(function(id){ if (!order.some(function(c){ return c.id === id; })) order.push({ id: id, name: catName(id) }); });
+          var all = '<button type="button" class="bcat-card" style="--bc:#F9BA26" data-bcat="__all"><div class="orn">✦</div><h3>كل الكتب</h3><div class="cnt">' + bookCountWord(BOOKS.length) + '</div></button>';
+          var cards = order.map(function(c, i){
+            return '<button type="button" class="bcat-card" style="--bc:' + BOOK_CAT_COLORS[i % BOOK_CAT_COLORS.length] + '" data-bcat="' + esc(c.id) + '"><div class="orn">✦</div><h3>' + esc(c.name) + '</h3><div class="cnt">' + bookCountWord(counts[c.id]) + '</div></button>';
+          }).join("");
+          box.innerHTML = '<div class="bcat-grid">' + all + cards + '</div>';
+          return;
+        }
+        var list = booksCat === "__all" ? BOOKS : BOOKS.filter(function(b){ return (b.category || "misc") === booksCat; });
+        var title = booksCat === "__all" ? "كل الكتب" : catName(booksCat);
+        box.innerHTML = '<div class="books-crumb"><button type="button" class="btn btn-line" data-bhome="1">✦ عودة إلى الأقسام</button><h3>' + esc(title) + '</h3><span class="cnt">' + bookCountWord(list.length) + '</span></div>'
+          + (list.length ? '<div class="books-grid">' + list.map(bookCardHTML).join("") + '</div>' : '<p class="empty-note">لا كتب في هذا القسم بعد.</p>');
+      }
+      function openBook(id){
+        var b = null;
+        (BOOKS || []).forEach(function(x){ if (String(x.id) === String(id)) b = x; });
+        if (!b) return;
+        $("#bookReaderTitle").textContent = b.title;
+        $("#bookReaderAuthor").textContent = b.author || "";
+        var rc = $("#bookReaderCover");
+        if (rc){ if (b.cover){ rc.src = b.cover; rc.hidden = false; } else { rc.hidden = true; rc.removeAttribute("src"); } }
+        $("#bookFrame").src = b.file;
+        $("#bookOpenFull").href = b.file;
+        $("#bookDownload").href = b.file;
+        showView("bookreader");
+      }
+      function fillBkCats(){
+        var sel = $("#bkCat"); if (!sel) return;
+        var cur = sel.value;
+        sel.innerHTML = BOOK_CATS.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join("")
+          + '<option value="__new">＋ قسم جديد…</option>';
+        if (cur && (BOOK_CATS.some(function(c){ return c.id === cur; }) || cur === "__new")) sel.value = cur;
+      }
+      function renderAdminBooks(){
+        fillBkCats(); renderAdminCats();
+        var box = $("#adminBookList"); if (!box) return;
+        if (!BOOKS){ box.innerHTML = '<p class="hint">جارٍ تحميل قائمة الكتب…</p>'; return; }
+        if (!BOOKS.length){ box.innerHTML = '<p class="hint">لا كتب في القائمة بعد — ارفع أول كتاب من النموذج بالأسفل.</p>'; return; }
+        box.innerHTML = BOOKS.map(function(b, i){
+          return '<div class="admin-row" style="justify-content:space-between; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0"><span>' + esc(b.title) + (b.author ? ' — ' + esc(b.author) : '') + ' <span style="color:var(--gold)">(' + esc(catName(b.category)) + ')</span></span><button type="button" class="btn btn-line" data-delbook="' + i + '" style="min-height:2.2rem">حذف</button></div>';
+        }).join("");
+      }
+      function renderAdminCats(){
+        var box = $("#adminCatList"); if (!box) return;
+        box.innerHTML = BOOK_CATS.map(function(c, i){
+          var n = (BOOKS || []).filter(function(b){ return b.category === c.id; }).length;
+          return '<div class="admin-row" style="justify-content:space-between; gap:.5rem; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0">'
+            + '<input class="admin-input" type="text" value="' + esc(c.name) + '" data-catname="' + i + '" style="flex:1" aria-label="اسم القسم" />'
+            + '<span class="hint" style="margin:0; white-space:nowrap">' + bookCountWord(n) + '</span>'
+            + '<button type="button" class="btn btn-line" data-catrename="' + i + '" style="min-height:2.2rem">حفظ الاسم</button>'
+            + (c.id === "misc" ? '' : '<button type="button" class="btn btn-line" data-catdel="' + i + '" style="min-height:2.2rem">حذف</button>')
+            + '</div>';
+        }).join("");
+      }
+      function saveBooksToGitHub(msg){
+        return ghPut("books.json", utf8ToBase64(JSON.stringify({ categories: BOOK_CATS, books: BOOKS || [] }, null, 1)), msg);
+      }
+      function ghDeleteFile(path, msg){
+        return ghGetSha(path).then(function(sha){
+          if (!sha) return null;
+          return fetch(ghUrl(path), { method: "DELETE", headers: ghHeaders(), body: JSON.stringify({ message: msg, sha: sha, branch: GH.branch }) })
+            .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+        });
+      }
+      function fileToBase64(f){
+        return new Promise(function(res, rej){
+          var reader = new FileReader();
+          reader.onload = function(){ res(String(reader.result).split(",")[1] || ""); };
+          reader.onerror = function(){ rej(new Error("تعذّرت قراءة الملف")); };
+          reader.readAsDataURL(f);
+        });
+      }
+      function coverToBase64(f){
+        return new Promise(function(res){
+          try {
+            var url = URL.createObjectURL(f);
+            var img = new Image();
+            img.onload = function(){
+              try {
+                var scale = Math.min(1, 640 / (img.naturalWidth || 640));
+                var c = document.createElement("canvas");
+                c.width = Math.round((img.naturalWidth || 640) * scale);
+                c.height = Math.round((img.naturalHeight || 800) * scale);
+                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                res(String(c.toDataURL("image/jpeg", 0.82)).split(",")[1] || "");
+              } catch(e){ res(null); }
+            };
+            img.onerror = function(){ URL.revokeObjectURL(url); res(null); };
+            img.src = url;
+          } catch(e){ res(null); }
+        }).then(function(b64){
+          if (b64) return b64;
+          return fileToBase64(f);
+        });
+      }
+      function safeFileName(f, prefix){
+        var ext = (f.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        return prefix + "-" + Date.now().toString(36) + (ext ? "." + ext : "");
+      }
+      (function(){
+        document.addEventListener("click", function(e){
+          var bk = e.target.closest("[data-book]");
+          if (bk){ openBook(bk.getAttribute("data-book")); return; }
+          var bc = e.target.closest("[data-bcat]");
+          if (bc){ booksCat = bc.getAttribute("data-bcat"); renderBooks(); window.scrollTo({ top: 0 }); return; }
+          var bh = e.target.closest("[data-bhome]");
+          if (bh){ booksCat = "home"; booksQuery = ""; var si = $("#booksSearch"); if (si) si.value = ""; renderBooks(); return; }
+          var rn = e.target.closest("[data-catrename]");
+          if (rn){
+            var ri = +rn.getAttribute("data-catrename");
+            var inp = document.querySelector('[data-catname="' + ri + '"]');
+            var nv = inp ? inp.value.trim() : "";
+            if (!nv){ adminStatus("catStatus", "اكتب اسمًا للقسم أولًا.", "err"); return; }
+            BOOK_CATS[ri].name = nv;
+            adminStatus("catStatus", "جارٍ نشر الاسم الجديد…", "busy");
+            saveBooksToGitHub("Rename book category: " + nv).then(function(){
+              adminStatus("catStatus", "تم — تغيّر اسم القسم في كل مكان.", "ok"); renderAdminCats(); renderAdminBooks(); renderBooks();
+            }).catch(function(err){ adminStatus("catStatus", "تعذّر النشر: " + err.message, "err"); });
+            return;
+          }
+          var cd = e.target.closest("[data-catdel]");
+          if (cd){
+            var ci = +cd.getAttribute("data-catdel");
+            var goneCat = BOOK_CATS[ci];
+            if (goneCat && goneCat.id !== "misc"){
+              (BOOKS || []).forEach(function(b){ if (b.category === goneCat.id) b.category = "misc"; });
+              BOOK_CATS.splice(ci, 1);
+              adminStatus("catStatus", "جارٍ حذف القسم ونشر القائمة…", "busy");
+              saveBooksToGitHub("Delete book category: " + goneCat.name).then(function(){
+                adminStatus("catStatus", "تم حذف القسم، وكتبه انتقلت إلى «غير مصنّف».", "ok"); renderAdminCats(); renderAdminBooks(); renderBooks();
+              }).catch(function(err){ adminStatus("catStatus", "تعذّر النشر: " + err.message, "err"); });
+            }
+            return;
+          }
+          var del = e.target.closest("[data-delbook]");
+          if (del && BOOKS){
+            var gone = BOOKS.splice(+del.getAttribute("data-delbook"), 1)[0];
+            adminStatus("booksStatus", "جارٍ حذف الكتاب ونشر القائمة…", "busy");
+            var jobs = [];
+            if (gone && gone.file && gone.file.indexOf("books/") === 0) jobs.push(ghDeleteFile(gone.file, "Delete book file: " + gone.title).catch(function(){ return null; }));
+            if (gone && gone.cover && gone.cover.indexOf("books/") === 0) jobs.push(ghDeleteFile(gone.cover, "Delete book cover: " + gone.title).catch(function(){ return null; }));
+            Promise.all(jobs).then(function(){ return saveBooksToGitHub("Remove book: " + (gone ? gone.title : "")); })
+            .then(function(){
+              adminStatus("booksStatus", "تم حذف الكتاب وملفه ونشر القائمة.", "ok"); renderAdminBooks(); renderBooks();
+            }).catch(function(err){ adminStatus("booksStatus", "تعذّر النشر: " + err.message, "err"); });
+          }
+        });
+        var bs = $("#booksSearch");
+        if (bs) bs.addEventListener("input", function(){ booksQuery = this.value; renderBooks(); });
+        var catSel = $("#bkCat"), catNew = $("#bkCatNew");
+        if (catSel && catNew) catSel.addEventListener("change", function(){ catNew.hidden = this.value !== "__new"; if (!catNew.hidden) catNew.focus(); });
+        var catAdd = $("#bkCatAddBtn");
+        if (catAdd) catAdd.addEventListener("click", function(){
+          var inp = $("#bkNewCatName"), nv = inp ? inp.value.trim() : "";
+          if (!nv){ adminStatus("catStatus", "اكتب اسم القسم الجديد أولًا.", "err"); return; }
+          if (BOOK_CATS.some(function(c){ return c.name === nv; })){ adminStatus("catStatus", "هذا القسم موجود أصلًا.", "err"); return; }
+          BOOK_CATS.push({ id: "c" + Date.now().toString(36), name: nv });
+          adminStatus("catStatus", "جارٍ نشر القسم الجديد…", "busy");
+          saveBooksToGitHub("Add book category: " + nv).then(function(){
+            adminStatus("catStatus", "تم — أُضيف القسم الجديد.", "ok");
+            if (inp) inp.value = "";
+            renderAdminCats(); renderAdminBooks(); renderBooks();
+          }).catch(function(err){ adminStatus("catStatus", "تعذّر النشر: " + err.message, "err"); });
+        });
+        var pdfInput = $("#bkPdfFile");
+        if (pdfInput) pdfInput.addEventListener("change", function(){
+          var f = this.files && this.files[0], info = $("#bkPdfInfo");
+          if (!f || !info) return;
+          var mb = (f.size / 1048576).toFixed(1);
+          info.textContent = f.size > 25 * 1048576
+            ? "الملف كبير (" + mb + " ميغابايت) — الرفع من الهاتف قد يطول، ويُفضَّل ألا يتجاوز ٢٥ ميغابايت."
+            : "الملف المختار: " + f.name + " (" + mb + " ميغابايت)";
+        });
+        var add = $("#bkAddBtn");
+        if (add) add.addEventListener("click", function(){
+          var title = $("#bkTitle").value.trim();
+          var pdfF = pdfInput && pdfInput.files && pdfInput.files[0];
+          if (!title){ adminStatus("booksStatus", "اكتب عنوان الكتاب أولًا.", "err"); return; }
+          if (!pdfF){ adminStatus("booksStatus", "اختر ملف الكتاب (PDF) أولًا.", "err"); return; }
+          if (!getToken()){ adminStatus("booksStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+          var catSel2 = $("#bkCat"), catNew2 = $("#bkCatNew");
+          var category = "";
+          if (catSel2 && catSel2.value === "__new"){
+            var nn = catNew2 ? catNew2.value.trim() : "";
+            if (nn){ category = "c" + Date.now().toString(36); BOOK_CATS.push({ id: category, name: nn }); }
+          } else if (catSel2) category = catSel2.value;
+          if (!category) category = BOOK_CATS[0] ? BOOK_CATS[0].id : "misc";
+          add.disabled = true;
+          var coverEl = $("#bkCoverFile");
+          var coverF = coverEl && coverEl.files && coverEl.files[0];
+          var pdfPath = "books/" + safeFileName(pdfF, "book");
+          var coverPath = coverF ? "books/covers/" + safeFileName(coverF, "cover").replace(/\.[a-z0-9]+$/, "") + ".jpg" : "";
+          adminStatus("booksStatus", "جارٍ رفع ملف الكتاب… قد يطول مع الملفات الكبيرة، لا تغلق الصفحة.", "busy");
+          fileToBase64(pdfF)
+            .then(function(b64){ return ghPut(pdfPath, b64, "Upload book file: " + title); })
+            .then(function(){
+              if (!coverF) return null;
+              adminStatus("booksStatus", "جارٍ رفع الغلاف…", "busy");
+              return coverToBase64(coverF).then(function(b64){ return ghPut(coverPath, b64, "Upload book cover: " + title); });
+            })
+            .then(function(){
+              if (!BOOKS) BOOKS = [];
+              BOOKS.push({ id: "b" + Date.now(), title: title, author: $("#bkAuthor").value.trim(), desc: $("#bkDesc").value.trim(), cover: coverPath, file: pdfPath, category: category });
+              adminStatus("booksStatus", "جارٍ نشر قائمة الكتب…", "busy");
+              return saveBooksToGitHub("Add book: " + title);
+            })
+            .then(function(){
+              adminStatus("booksStatus", "تم — نُشر الكتاب وأصبح في «كتبٌ من نور».", "ok");
+              ["bkTitle", "bkAuthor", "bkDesc", "bkCatNew"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
+              if (catNew2) catNew2.hidden = true;
+              if (pdfInput) pdfInput.value = "";
+              if (coverEl) coverEl.value = "";
+              var info = $("#bkPdfInfo"); if (info) info.textContent = "";
+              add.disabled = false;
+              renderAdminBooks(); renderBooks();
+            })
+            .catch(function(err){
+              add.disabled = false;
+              adminStatus("booksStatus", "تعذّر النشر: " + err.message, "err");
+            });
+        });
+      })();
+
+      /* ================= navigation ================= */
+      function showViewCore(v){
+        if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
+        if (v==="qalami"){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=true; state.query=""; showViewCore("library"); return; }
+        state.view = v;
+        $$(".view").forEach(function(el){ el.classList.remove("on"); });
+        var ve = $("#view-"+v); if (ve) ve.classList.add("on");
+        $$("[data-nav]").forEach(function(a){
+          if (a.classList.contains("navlink")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="reader" && a.getAttribute("data-nav")==="library") || (v==="bookreader" && a.getAttribute("data-nav")==="books"));
+          if (a.closest(".bottomnav")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="bookreader" && a.getAttribute("data-nav")==="books"));
+        });
+        window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
+        if (v==="library") renderLibrary();
+        if (v==="books") loadBooks();
+        if (v==="favorites") renderFavorites();
+        if (v==="admin") renderAdmin();
+        observeRise();
+        syncFeelMusic();
+      }
+
+      /* ================= back button ================= */
+      var navStack = [];
+      var navBusy = false;
+      var navReset = false;
+      function snapshotPlace(){
+        return { view: state.view, y: window.scrollY || 0, lib: { door: state.door, topic: state.topic, author: state.author, ownOnly: state.ownOnly, query: state.query } };
+      }
+      function updateBackBtn(){
+        var b = document.getElementById("backBtn"); if (!b) return;
+        b.style.display = (navStack.length || (state.view && state.view !== "home")) ? "inline-flex" : "none";
+      }
+      function showView(v){
+        var target = (v === "search") ? "home" : (v === "qalami" ? "library" : v);
+        if (navReset){ navStack.length = 0; navReset = false; }
+        else if (!navBusy && target !== state.view){ navStack.push(snapshotPlace()); if (navStack.length > 30) navStack.shift(); }
+        showViewCore(v);
+        updateBackBtn();
+      }
+      function goBack(){
+        var p = navStack.pop();
+        if (!p){
+          if (state.view !== "home"){ navBusy = true; showViewCore("home"); navBusy = false; }
+          updateBackBtn(); return;
+        }
+        if (p.view === "library" && p.lib){ state.door = p.lib.door; state.topic = p.lib.topic; state.author = p.lib.author; state.ownOnly = p.lib.ownOnly; state.query = p.lib.query; }
+        navBusy = true; showViewCore(p.view); navBusy = false;
+        setTimeout(function(){ window.scrollTo(0, p.y || 0); }, 40);
+        updateBackBtn();
+      }
+      var bbEl = document.getElementById("backBtn");
+      if (bbEl) bbEl.addEventListener("click", function(e){ e.preventDefault(); goBack(); });
+
+      /* reveal on scroll */
+      var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){
+        es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+      }, { threshold:.05, rootMargin:"0px 0px 10% 0px" }) : null;
+      function observeRise(){ $$(".rise:not(.in)").forEach(function(el){ if (io) io.observe(el); else el.classList.add("in"); }); }
+      /* safety: never leave content hidden if the observer cannot fire (print, full-page capture, odd webviews) */
+      setTimeout(function(){ $$(".rise").forEach(function(el){ el.classList.add("in"); }); }, 2200);
+
+      /* ================= events ================= */
+            (function(){
+        var ptrs = {}, startDist = 0, startFpct = 100;
+        function pdist(){ var ks = Object.keys(ptrs); if (ks.length < 2) return 0; var a = ptrs[ks[0]], b = ptrs[ks[1]]; var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx*dx + dy*dy); }
+        document.addEventListener("pointerdown", function(e){ if (!e.target.closest || !e.target.closest("#cardStage")) return; ptrs[e.pointerId] = { x:e.clientX, y:e.clientY }; if (Object.keys(ptrs).length === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; } });
+        document.addEventListener("pointermove", function(e){ if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = { x:e.clientX, y:e.clientY }; if (Object.keys(ptrs).length === 2 && startDist > 0){ var d = pdist(); if (d > 0){ cardState.fpct = Math.max(60, Math.min(140, Math.round(startFpct * d / startDist))); var ct = $("#cardText"); if (ct) ct.style.fontSize = (1.18 * cardState.fpct / 100).toFixed(3) + "rem"; } } });
+        function endPtr(e){ if (ptrs[e.pointerId]){ delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) renderCardPreview(); } }
+        document.addEventListener("pointerup", endPtr);
+        document.addEventListener("pointercancel", endPtr);
+      })();
+      document.addEventListener("input", function(e){ if (e.target && e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); } });
+      document.addEventListener("click", function(e){
+        var nav = e.target.closest("[data-nav]");
+        if (nav){ e.preventDefault(); if (nav.getAttribute("data-nav") === "home") navReset = true; showView(nav.getAttribute("data-nav")); return; }
+        var door = e.target.closest("[data-door]");
+        if (door){ e.preventDefault(); state.door = door.getAttribute("data-door"); state.ownOnly=false; state.topic="all"; state.author="all"; state.query=""; showView("library"); return; }
+        var tp = e.target.closest("[data-topic]");
+        if (tp){ state.topic = tp.getAttribute("data-topic"); state.door="all"; state.ownOnly=false; state.author="all"; state.query=""; showView("library"); return; }
+        var rd = e.target.closest("[data-read]");
+        if (rd){ e.preventDefault(); openReader(+rd.getAttribute("data-read")); return; }
+        var df = e.target.closest("[data-doorfilter]");
+        if (df){ state.door = df.getAttribute("data-doorfilter"); state.ownOnly = false; renderLibrary(); return; }
+        var act = e.target.closest("[data-act]");
+        if (act){
+          var t = byId(+act.getAttribute("data-id")); if (!t) return;
+          var a = act.getAttribute("data-act");
+          if (a==="read") openReader(t.id);
+          else if (a==="copy") copyText(t.body + (attrib(t) ? "\n\n— " + attrib(t) : ""));
+          else if (a==="share") openCardStudio(t);
+          else if (a==="fav"){ toggleFav(t.id); if (state.view==="favorites") renderFavorites(); }
+          return;
+        }
+      });
+      $("#readerBack").addEventListener("click", function(e){ e.preventDefault(); if (navStack.length){ goBack(); } else { showViewCore(state.readerFrom==="reader" ? "library" : state.readerFrom); updateBackBtn(); } });
+      $("#homeSearchForm").addEventListener("submit", function(e){ e.preventDefault(); runHomeSearch($("#homeSearchInput").value); });
+      $$("[data-suggest]").forEach(function(ch){ ch.addEventListener("click", function(){ var inp = $("#homeSearchInput"); inp.value = ch.getAttribute("data-suggest"); runHomeSearch(inp.value); }); });
+      var homeSearchDeb;
+      $("#homeSearchInput").addEventListener("input", function(e){ clearTimeout(homeSearchDeb); homeSearchDeb = setTimeout(function(){ runHomeSearch(e.target.value); }, 350); });
+      $("#libSearch").addEventListener("input", function(e){ state.query = e.target.value; renderLibrarySoft(); });
+      $("#libAuthor").addEventListener("change", function(e){ state.author = e.target.value; state.ownOnly = false; renderLibrary(); });
+      $("#libTopic").addEventListener("change", function(e){ state.topic = e.target.value; state.ownOnly = false; renderLibrary(); });
+      $("#ownToggle").addEventListener("click", function(){ state.ownOnly = !state.ownOnly; renderLibrary(); });
+      $("#resetFilters").addEventListener("click", function(){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=false; state.query=""; renderLibrary(); });
+      function renderLibrarySoft(){
+        var list = filteredTexts();
+        $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
+        $("#libGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
+          : '<p class="empty-note" style="grid-column:1/-1">لا نصوص تطابق بحثك — جرّب كلمة أخرى.</p>';
+        syncFavUI();
+      }
+
+      /* topbar on scroll */
+      var topbar = $("#topbar");
+      window.addEventListener("scroll", function(){ topbar.classList.toggle("scrolled", window.scrollY>30); }, { passive:true });
+
+      /* privacy + install */
+      $("#privacyBtn").addEventListener("click", function(){ $("#privacyOverlay").classList.add("open"); });
+      $("#privacyClose").addEventListener("click", function(){ $("#privacyOverlay").classList.remove("open"); });
+      $("#privacyOverlay").addEventListener("click", function(e){ if (e.target===this) this.classList.remove("open"); });
+
+      /* ================= admin (GitHub auto-publish) ================= */
+      var TOKEN_KEY = "ightirab_gh_token";
+      var pendingImage = null; /* {name, base64} waiting to upload on publish */
+      var editingId = null;
+      function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || ""; } catch(e){ return ""; } }
+      function setToken(v){ try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch(e){} try { revealAdminBtn(); } catch(e){} }
+      function adminStatus(id, msg, kind){
+        var el = document.getElementById(id); if (!el) return;
+        el.textContent = msg; el.className = "admin-status show " + (kind || "busy");
+      }
+      function clearStatus(id){ var el = document.getElementById(id); if (el){ el.className = "admin-status"; el.textContent = ""; } }
+      function utf8ToBase64(str){
+        var bytes = new TextEncoder().encode(str);
+        var bin = ""; bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+      function ghHeaders(){
+        return { "Authorization": "Bearer " + getToken(), "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+      }
+      function ghUrl(path){ return "https://api.github.com/repos/" + GH.owner + "/" + GH.repo + "/contents/" + path; }
+      function ghGetSha(path){
+        return fetch(ghUrl(path) + "?ref=" + encodeURIComponent(GH.branch), { headers: ghHeaders() })
+          .then(function(r){ if (r.status === 404) return null; if (!r.ok) throw new Error("gh" + r.status); return r.json(); })
+          .then(function(j){ return j ? j.sha : null; });
+      }
+      function ghPut(path, base64Content, message){
+        function attempt(n){
+          return ghGetSha(path).then(function(sha){
+            var body = { message: message, content: base64Content, branch: GH.branch };
+            if (sha) body.sha = sha;
+            return fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) })
+              .then(function(r){
+                if (r.ok) return r.json();
+                return r.json().catch(function(){ return {}; }).then(function(j){
+                  var err = new Error((j && j.message) ? j.message : ("HTTP " + r.status)); err.status = r.status; throw err;
+                });
+              });
+          }).catch(function(err){
+            if (n < 3 && (err.status === 409 || /does not match/i.test(err.message || ""))){
+              return new Promise(function(res){ setTimeout(res, 1200); }).then(function(){ return attempt(n + 1); });
+            }
+            throw err;
+          });
+        }
+        return attempt(1);
+      }
+      function buildDataObject(){
+        TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
+        return {
+          doors: DOORS, doorOrder: DOOR_ORDER.slice(),
+          texts: TEXTS.map(function(t){ var c = {}; Object.keys(t).forEach(function(k){ if (k.charAt(0) !== "_") c[k] = t[k]; }); return c; }),
+          topics: TOPICS, feelSizes: FEEL_SIZES, dailyId: DAILY_ID, owner: OWNER, guest: GUEST
+        };
+      }
+      var admDoor = "all", admQuery = "", admShown = 60;
+      function admFiltered(){
+        var q = norm(admQuery);
+        return TEXTS.filter(function(t){
+          if (admDoor === "own"){ if (!t.own) return false; }
+          else if (admDoor !== "all"){ if (t.door !== admDoor) return false; }
+          if (q){
+            var hay = norm(t.title) + " " + norm(t.author) + " " + norm(t.body);
+            if (hay.indexOf(q) < 0) return false;
+          }
+          return true;
+        }).sort(function(a,b){ return b.date.localeCompare(a.date) || (b.id - a.id); });
+      }
+      function renderAdminTexts(){
+        var chips = [{k:"all", n:"الكل", c:TEXTS.length}].concat(DOOR_ORDER.map(function(k){
+          return {k:k, n:(DOORS[k] || {}).name || k, c:TEXTS.filter(function(x){ return x.door === k; }).length};
+        })).concat([{k:"own", n:"بقلمي", c:TEXTS.filter(function(x){ return x.own; }).length}]);
+        $("#admChips").innerHTML = chips.map(function(c){
+          return '<button type="button" class="adm-chip' + (admDoor === c.k ? " on" : "") + '" data-adm-door="' + c.k + '">' + esc(c.n) + " · " + c.c + "</button>";
+        }).join("");
+        var list = admFiltered();
+        $("#admCount").textContent = "يظهر " + Math.min(admShown, list.length) + " من " + list.length + " نصًا";
+        $("#adminTextList").innerHTML = list.slice(0, admShown).map(function(t){
+          return '<div class="admin-item">'
+            + '<span><span class="ai-t">' + esc(t.title) + '</span>' + (t.id === DAILY_ID ? ' <span class="own-badge">مختارة اليوم</span>' : "") + (t.own ? ' <span class="own-badge">بقلمي</span>' : "")
+            + '<br /><span class="ai-m">' + esc(t.author) + " · " + esc((DOORS[t.door] || {}).name || t.door) + " · " + fmtDate(t.date) + "</span></span>"
+            + '<span class="ai-btns">'
+            + '<button type="button" class="mini-act" data-text-edit="' + t.id + '">تعديل</button>'
+            + '<button type="button" class="mini-act" data-text-daily="' + t.id + '">اجعله مختارة اليوم</button>'
+            + '<button type="button" class="mini-act" data-text-del="' + t.id + '">حذف</button>'
+            + "</span></div>";
+        }).join("") || '<p class="hint">لا نصوص مطابقة — جرّب كلمة أخرى أو بابًا آخر.</p>';
+        $("#admMore").hidden = list.length <= admShown;
+        var si = $("#admSearch");
+        if (si && !si._bound){ si._bound = true; si.addEventListener("input", function(){ admQuery = si.value; admShown = 60; renderAdminTexts(); }); }
+      }
+      (function(){
+        var hv = document.querySelector(".bgimg video");
+        if (!hv) return;
+        var heroEl = document.querySelector(".hero");
+        var homeEl = document.getElementById("view-home");
+        var heroOnScreen = true;
+        var appliedState = null, pendingState = null, pendingTimer = null;
+        var everShown = false;
+        function homeActive(){ return !homeEl || homeEl.classList.contains("on"); }
+        function wantPlay(){ return homeActive() && heroOnScreen && !document.hidden; }
+        function playHero(){ var pr = hv.play(); if (pr && pr.catch) pr.catch(function(){}); }
+        hv.addEventListener("canplay", function(){ if (appliedState === true) hv.classList.add("on"); });
+        hv.addEventListener("pause", function(){ if (appliedState === true) playHero(); });
+        function doApply(on){
+          appliedState = on;
+          if (on){
+            hv.classList.add("on"); playHero(); everShown = true;
+          } else {
+            hv.pause(); if (!everShown) hv.classList.remove("on");
+          }
+        }
+        function requestState(){
+          var d = wantPlay();
+          if (d === appliedState){
+            if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; }
+            return;
+          }
+          if (pendingState === d && pendingTimer) return;
+          pendingState = d;
+          if (pendingTimer) clearTimeout(pendingTimer);
+          pendingTimer = setTimeout(function(){
+            pendingTimer = null;
+            var dd = pendingState; pendingState = null;
+            if (dd !== null && dd !== appliedState) doApply(dd);
+          }, d ? 250 : 550);
+        }
+        document.addEventListener("visibilitychange", requestState);
+        if ("IntersectionObserver" in window && heroEl){
+          new IntersectionObserver(function(es){
+            es.forEach(function(e){ heroOnScreen = e.isIntersecting; });
+            requestState();
+          }, { threshold: 0.05 }).observe(heroEl);
+        }
+        if (homeEl && "MutationObserver" in window){
+          new MutationObserver(function(){ requestState(); }).observe(homeEl, { attributes: true, attributeFilter: ["class"] });
+        }
+        setInterval(function(){
+          requestState();
+        }, 1000);
+        requestState();
+      })();
+      function renderAdmin(){
+        loadBooks(); renderAdminBooks();
+        var has = !!getToken();
+        var ts = $("#tokenState");
+        ts.textContent = has ? "المفتاح محفوظ في هذا الجهاز — يمكنك النشر." : "لا يوجد مفتاح محفوظ في هذا الجهاز بعد.";
+        ts.className = "token-state" + (has ? " on" : "");
+        if (has && !$("#tokenInput").value) $("#tokenInput").value = getToken();
+        /* daily select */
+        var ds = $("#adminDailySelect");
+        ds.innerHTML = TEXTS.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).map(function(t){
+          return '<option value="' + t.id + '"' + (t.id === DAILY_ID ? " selected" : "") + '>' + esc(t.title) + " — " + esc(t.author) + "</option>";
+        }).join("");
+        /* doors list */
+        $("#adminDoorList").innerHTML = DOOR_ORDER.map(function(k){
+          var d = DOORS[k]; if (!d) return "";
+          var n = TEXTS.filter(function(x){ return x.door === k; }).length;
+          return '<div class="admin-item">'
+            + '<span><span class="ai-t">' + esc(d.name) + '</span><br /><span class="ai-m">' + n + ' نصوص · الاسم المختصر: ' + esc(d.short) + "</span></span>"
+            + '<span class="ai-btns">'
+            + '<button type="button" class="mini-act" data-door-edit="' + k + '">تعديل العنوان والوصف</button>'
+            + '<button type="button" class="mini-act" data-door-del="' + k + '"' + (n ? ' disabled style="opacity:.45"' : "") + ">حذف</button>"
+            + "</span></div>"
+            + '<div id="doorEdit-' + k + '" hidden style="width:100%">'
+            + '<label class="admin-label">عنوان الباب</label><input class="admin-input" type="text" id="de-name-' + k + '" value="' + esc(d.name) + '" />'
+            + '<label class="admin-label">الاسم المختصر</label><input class="admin-input" type="text" id="de-short-' + k + '" value="' + esc(d.short) + '" />'
+            + '<label class="admin-label">الوصف</label><textarea class="admin-textarea" style="min-height:5rem" id="de-desc-' + k + '">' + esc(d.desc) + "</textarea>"
+            + '<div class="admin-row"><button type="button" class="btn btn-teal" data-door-save="' + k + '" style="min-height:2.5rem">حفظ بيانات الباب</button></div>'
+            + "</div>";
+        }).join("");
+        /* texts list (door filter + search) */
+        renderAdminTexts();
+      }
+      function fillDoorSelect(){
+        $("#fDoor").innerHTML = DOOR_ORDER.map(function(k){
+          return '<option value="' + k + '">' + esc(DOORS[k].name) + "</option>";
+        }).join("");
+      }
+      function openTextForm(t){
+        editingId = t ? t.id : null;
+        fillDoorSelect();
+        $("#admFormH").textContent = t ? "تحرير نص" : "نص جديد";
+        $("#fId").value = t ? t.id : "";
+        $("#fTitle").value = t ? t.title : "";
+        $("#fDoor").value = t ? t.door : DOOR_ORDER[0];
+        $("#fType").value = t ? t.type : "";
+        $("#fAuthor").value = t ? t.author : "";
+        $("#fSource").value = t ? (t.source || "") : "";
+        $("#fDate").value = t ? t.date : new Date().toISOString().slice(0, 10);
+        $("#fTopics").value = t ? t.topics.join("، ") : "";
+        $("#fImage").value = t ? (t.image || "") : "";
+        $("#fImageFile").value = "";
+        var pv = $("#fImagePreview");
+        if (t && t.image){ pv.src = t.image; pv.hidden = false; } else { pv.hidden = true; pv.removeAttribute("src"); }
+        var ownBtn = $("#fOwn");
+        ownBtn.classList.toggle("on", !!(t && t.own));
+        ownBtn.setAttribute("aria-pressed", (t && t.own) ? "true" : "false");
+        $("#fBody").value = t ? t.body : "";
+        var card = $("#adminFormCard"); card.hidden = false;
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function closeTextForm(){ $("#adminFormCard").hidden = true; editingId = null; }
+      function saveTextForm(){
+        var title = $("#fTitle").value.trim();
+        var body = $("#fBody").value;
+        if (!title){ toast("اكتب عنوان النص أولًا"); return; }
+        if (!body.trim()){ toast("نص النص فارغ — اكتب المحتوى أولًا"); return; }
+        var topics = $("#fTopics").value.split(/[،,]/).map(function(s){ return s.trim(); }).filter(Boolean);
+        topics.forEach(function(tp){ if (TOPICS.indexOf(tp) < 0){ TOPICS.push(tp); FEEL_SIZES.push(2); } });
+        var data = {
+          title: title, door: $("#fDoor").value, type: $("#fType").value.trim() || "نص",
+          author: $("#fAuthor").value.trim(), source: $("#fSource").value.trim(),
+          date: $("#fDate").value || new Date().toISOString().slice(0, 10),
+          topics: topics, own: $("#fOwn").classList.contains("on"),
+          image: $("#fImage").value.trim(), body: body
+        };
+        if (pendingImage){ data._pendingImageName = pendingImage.name; if (!data.image) data.image = "images/" + pendingImage.name; }
+        if (editingId){
+          var t = byId(editingId); if (!t) return;
+          Object.keys(data).forEach(function(k){ t[k] = data[k]; });
+          toast("حُفظ التعديل في القائمة — انشر ليصل إلى الموقع");
+        } else {
+          data.id = TEXTS.reduce(function(m, x){ return Math.max(m, x.id); }, 0) + 1;
+          TEXTS.push(data);
+          toast("أُضيف النص إلى القائمة — انشر ليصل إلى الموقع");
+        }
+        closeTextForm();
+        renderAdmin(); renderAllPublic();
+      }
+      function publishToGitHub(){
+        if (!getToken()){ adminStatus("publishStatus", "لا يوجد مفتاح GitHub محفوظ — الصق مفتاحك في الأعلى واحفظه أولًا، فبدونه يرفض GitHub الكتابة.", "err"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        var btn = $("#publishBtn"); btn.disabled = true;
+        adminStatus("publishStatus", "جارٍ النشر إلى GitHub…", "busy");
+        var steps = Promise.resolve();
+        if (pendingImage){
+          var img = pendingImage;
+          steps = steps.then(function(){
+            adminStatus("publishStatus", "جارٍ رفع الصورة «" + img.name + "» إلى مجلد images…", "busy");
+            return ghPut("images/" + img.name, img.base64, "رفع صورة من لوحة إدارة اغتراب");
+          }).then(function(){
+            TEXTS.forEach(function(t){ if (t._pendingImageName === img.name) t.image = "images/" + img.name; });
+          });
+        }
+        steps.then(function(){
+          adminStatus("publishStatus", "جارٍ كتابة ملف data.json في المستودع…", "busy");
+          var payload = utf8ToBase64(JSON.stringify(buildDataObject(), null, 2));
+          return ghPut(GH.dataFile, payload, "تحديث النصوص من لوحة الإدارة");
+        }).then(function(){
+          pendingImage = null;
+          TEXTS.forEach(function(t){ delete t._pendingImageName; });
+          adminStatus("publishStatus", "تم الحفظ والنشر بنجاح ✓ كُتب ملف data.json في مستودع eghtirab/ightirab. سيظهر التحديث على الموقع العام خلال دقيقة تقريبًا، بعد أن يعيد GitHub Pages بناء الصفحة.", "ok");
+          toast("نُشر التحديث إلى GitHub ✓");
+        }).catch(function(err){
+          var msg = "تعذّر النشر: " + (err && err.message ? err.message : "خطأ غير معروف");
+          if (err && (err.status === 401 || err.status === 403)) msg = "رفض GitHub المفتاح (401/403): تأكد أن المفتاح صحيح، وأنه مخصّص لمستودع eghtirab/ightirab، وأن صلاحية Contents فيه Read and write، وأنه لم تنتهِ صلاحيته.";
+          if (err && err.status === 404) msg = "لم يُعثر على المستودع أو الملف (404): تأكد أن المفتاح يصل إلى مستودع eghtirab/ightirab.";
+          adminStatus("publishStatus", msg, "err");
+        }).then(function(){ btn.disabled = false; });
+      }
+      /* admin events */
+      document.addEventListener("click", function(e){
+        var de = e.target.closest("[data-door-edit]");
+        if (de){ var box = document.getElementById("doorEdit-" + de.getAttribute("data-door-edit")); if (box) box.hidden = !box.hidden; return; }
+        var ds = e.target.closest("[data-door-save]");
+        if (ds){
+          var k = ds.getAttribute("data-door-save");
+          var nm = document.getElementById("de-name-" + k).value.trim();
+          var sh = document.getElementById("de-short-" + k).value.trim();
+          var dc = document.getElementById("de-desc-" + k).value.trim();
+          if (!nm){ toast("عنوان الباب لا يمكن أن يكون فارغًا"); return; }
+          DOORS[k].name = nm; if (sh) DOORS[k].short = sh; DOORS[k].desc = dc;
+          toast("حُفظت بيانات الباب — انشر ليصل إلى الموقع");
+          renderAdmin(); renderAllPublic(); return;
+        }
+        var dd = e.target.closest("[data-door-del]");
+        if (dd){
+          var k2 = dd.getAttribute("data-door-del");
+          var n = TEXTS.filter(function(x){ return x.door === k2; }).length;
+          if (n){ toast("لا يمكن حذف بابٍ فيه نصوص"); return; }
+          if (dd.getAttribute("data-armed") !== "1"){ dd.setAttribute("data-armed", "1"); dd.textContent = "تأكيد الحذف؟"; toast("اضغط «تأكيد الحذف؟» مرة أخرى لحذف الباب"); return; }
+          delete DOORS[k2]; DOOR_ORDER = DOOR_ORDER.filter(function(x){ return x !== k2; });
+          toast("حُذف الباب — انشر ليصل الحذف إلى الموقع");
+          renderAdmin(); renderAllPublic(); return;
+        }
+        var ac = e.target.closest("[data-adm-door]");
+        if (ac){ admDoor = ac.getAttribute("data-adm-door"); admShown = 60; renderAdminTexts(); return; }
+        var am = e.target.closest("#admMore");
+        if (am){ admShown += 120; renderAdminTexts(); return; }
+        var te = e.target.closest("[data-text-edit]");
+        if (te){ openTextForm(byId(+te.getAttribute("data-text-edit"))); return; }
+        var td = e.target.closest("[data-text-daily]");
+        if (td){ DAILY_ID = +td.getAttribute("data-text-daily"); TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); }); toast("صار مختارة اليوم — انشر ليظهر على الرئيسية"); renderAdmin(); renderAllPublic(); return; }
+        var tx = e.target.closest("[data-text-del]");
+        if (tx){
+          var t = byId(+tx.getAttribute("data-text-del")); if (!t) return;
+          if (tx.getAttribute("data-armed") !== "1"){ tx.setAttribute("data-armed", "1"); tx.textContent = "تأكيد الحذف؟"; toast("اضغط «تأكيد الحذف؟» مرة أخرى لحذف النص"); return; }
+          TEXTS = TEXTS.filter(function(x){ return x.id !== t.id; });
+          if (DAILY_ID === t.id && TEXTS.length) DAILY_ID = TEXTS[0].id;
+          toast("حُذف النص — انشر ليصل الحذف إلى الموقع");
+          renderAdmin(); renderAllPublic(); return;
+        }
+      });
+      $("#adminDailySelect").addEventListener("change", function(e){
+        DAILY_ID = +e.target.value;
+        TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
+        toast("تغيّرت مختارة اليوم — انشر لتظهر على الرئيسية");
+        renderAdmin(); renderAllPublic();
+      });
+      $("#addDoorBtn").addEventListener("click", function(){
+        var nm = $("#newDoorName").value.trim();
+        if (!nm){ toast("اكتب اسم الباب الجديد أولًا"); return; }
+        var key = "door" + Date.now().toString(36);
+        var classes = ["door-nathr", "door-shiir", "door-mawris"];
+        DOORS[key] = {
+          name: nm, short: $("#newDoorShort").value.trim() || nm,
+          desc: $("#newDoorDesc").value.trim() || "بابٌ جديد في مكتبة اغتراب.",
+          cls: classes[DOOR_ORDER.length % classes.length], glyph: nm.replace(/^[ال]/, "").charAt(0) || "✦"
+        };
+        DOOR_ORDER.push(key);
+        $("#newDoorName").value = ""; $("#newDoorShort").value = ""; $("#newDoorDesc").value = "";
+        toast("أُضيف الباب — انشر ليظهر في الموقع");
+        renderAdmin(); renderAllPublic();
+      });
+      $("#newTextBtn").addEventListener("click", function(){ openTextForm(null); });
+      $("#formSaveBtn").addEventListener("click", saveTextForm);
+      $("#formCancelBtn").addEventListener("click", closeTextForm);
+      $("#fOwn").addEventListener("click", function(){
+        var on = !this.classList.contains("on");
+        this.classList.toggle("on", on); this.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      $("#fImage").addEventListener("input", function(){
+        var pv = $("#fImagePreview");
+        if (this.value.trim()){ pv.src = this.value.trim(); pv.hidden = false; } else if (!pendingImage){ pv.hidden = true; }
+      });
+      $("#fImageFile").addEventListener("change", function(){
+        var f = this.files && this.files[0]; if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          var b64 = String(reader.result).split(",")[1] || "";
+          var safeName = Date.now().toString(36) + "-" + f.name.replace(/[^\w.\-]+/g, "_");
+          pendingImage = { name: safeName, base64: b64 };
+          if (editingId){ var t = byId(editingId); if (t) t._pendingImageName = safeName; }
+          else { TEXTS.forEach(function(x){ delete x._pendingImageName; }); }
+          $("#fImage").value = "images/" + safeName;
+          var pv = $("#fImagePreview"); pv.src = reader.result; pv.hidden = false;
+          toast("الصورة جاهزة — ستُرفع إلى المستودع عند النشر");
+        };
+        reader.readAsDataURL(f);
+      });
+      $("#tokenSaveBtn").addEventListener("click", function(){
+        var v = $("#tokenInput").value.trim();
+        if (!v){ adminStatus("tokenStatus", "الصق المفتاح أولًا.", "err"); return; }
+        setToken(v);
+        adminStatus("tokenStatus", "حُفظ المفتاح في هذا الجهاز — جارٍ التحقق منه لدى GitHub…", "busy");
+        fetch("https://api.github.com/repos/" + GH.owner + "/" + GH.repo, { headers: ghHeaders() })
+          .then(function(r){
+            if (r.ok){ adminStatus("tokenStatus", "المفتاح صالح ✓ وُجد مستودع eghtirab/ightirab. تذكّر: صلاحية الكتابة (Contents: Read and write) تظهر فقط عند أول محاولة نشر.", "ok"); }
+            else if (r.status === 401){ adminStatus("tokenStatus", "المفتاح غير مقبول لدى GitHub (401) — راجع نسخه كاملًا أو أنشئ مفتاحًا جديدًا.", "err"); }
+            else { adminStatus("tokenStatus", "أجاب GitHub بالحالة " + r.status + " — قد لا يصل المفتاح إلى هذا المستودع.", "err"); }
+            renderAdmin();
+          })
+          .catch(function(){ adminStatus("tokenStatus", "تعذّر الاتصال بـ GitHub للتحقق — حُفظ المفتاح في الجهاز على أي حال، وستظهر النتيجة عند النشر.", "busy"); renderAdmin(); });
+      });
+      $("#tokenRemoveBtn").addEventListener("click", function(){
+        setToken(""); $("#tokenInput").value = "";
+        adminStatus("tokenStatus", "أُزيل المفتاح من هذا الجهاز. يمكنك إلغاؤه نهائيًا من إعدادات GitHub أيضًا.", "ok");
+        renderAdmin();
+      });
+      $("#publishBtn").addEventListener("click", publishToGitHub);
+      $("#adminBackBtn").addEventListener("click", function(){ showView("home"); });
+      $("#adminBtn").addEventListener("click", function(){ showView("admin"); });
+        function revealAdminBtn(){ try { var tk = localStorage.getItem(TOKEN_KEY); var b = $("#adminBtn"); if (b) b.style.display = tk ? "" : "none"; } catch(e){} }
+        revealAdminBtn();
+        if (location.hash === "#admin"){ showView("admin"); } openFromHash();
+
+
+      /* ================= init ================= */
+      try { var cu = new URL(location.href); if (cu.searchParams.has("v")){ cu.searchParams.delete("v"); history.replaceState(null, "", cu.toString()); } } catch(e){}
+      var deepLinkDone = false;
+      function openFromHash(){ if (deepLinkDone) return; var m = /^#t=(\d+)$/.exec(location.hash || ""); if (!m){ deepLinkDone = true; return; } var id = parseInt(m[1], 10); if (byId(id)){ deepLinkDone = true; openReader(id); } }
+      renderDaily(); renderDoors(); renderFeelings(); renderLatest();
+      syncFavUI(); observeRise();
+      /* prefer the live data.json published by the admin panel (GitHub Pages) over the embedded copy */
+      if (window.fetch){
+        try {
+          fetch("data.json", { cache: "no-cache" })
+            .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.json(); })
+            .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); openFromHash(); } })
+            .catch(function(){});
+        } catch(e){}
+      }
+      function refreshData(btn){
+        if (btn){ btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin"); }
+        toast("جارٍ تحديث الصفحة…");
+        try {
+          var u = new URL(location.href);
+          u.searchParams.set("v", String(Date.now()));
+          location.replace(u.toString());
+        } catch(e){ location.reload(); }
+      }
+          /* ===== Share card studio ===== */
+      var CARD_COLORS = [
+        {n:"ليلي", g:["#041928","#023549","#024357"], ink:"#F3EBD9", sub:"#F9BA26"},
+        {n:"غروب", g:["#D78906","#F73B73","#701E80"], ink:"#FEF1DC", sub:"#FDE4AD"},
+        {n:"أرجواني", g:["#23084D","#4F1B7C","#8D3B87"], ink:"#F0DFFE", sub:"#DDBAFD"},
+        {n:"زمردي", g:["#022117","#055639","#108157"], ink:"#DFFEED", sub:"#A7F7CD"},
+        {n:"ياقوتي أزرق", g:["#021640","#04408F","#1469CB"], ink:"#DFEDFE", sub:"#B1D2FD"},
+        {n:"خمري", g:["#2B030C","#670918","#9A1929"], ink:"#FEE7DE", sub:"#FDC0AD"},
+        {n:"ذهبي", g:["#221502","#64460B","#9C711B"], ink:"#FEF4DE", sub:"#FDE4AD"},
+        {n:"بحري", g:["#012227","#03707C","#22ABAB"], ink:"#E0FEF8", sub:"#ABF8EE"},
+        {n:"وردي", g:["#39041F","#841B4F","#D2408A"], ink:"#FEE2EF", sub:"#FDB8D4"},
+        {n:"عنبري", g:["#2D1401","#824004","#CF7011"], ink:"#FEF0DC", sub:"#FDD39E"},
+        {n:"رمادي فحمي", g:["#0A0A0E","#1D1D29","#333344"], ink:"#E9E9EF", sub:"#C0C0D2"},
+        {n:"عاجي", g:["#EFE2C4","#F3EBD9","#FAF4E2"], ink:"#023549", sub:"#815911"},
+        {n:"سماوي", g:["#042539","#075776","#278CB7"], ink:"#DFF6FE", sub:"#B2E4FD"},
+        {n:"خوخي", g:["#390E02","#8D350D","#E58549"], ink:"#FEEBDC", sub:"#FDCCA5"},
+        {n:"ليلي وردي", g:["#12052B","#3A1B56","#6C3A7D"], ink:"#F3E2FE", sub:"#E5BDFD"},
+        {n:"زيتي", g:["#192204","#425314","#6D7E2A"], ink:"#F4FCDB", sub:"#E1F5A6"},
+        {n:"نحاسي", g:["#240C02","#722F09","#A35427"], ink:"#FEEADA", sub:"#FCC49C"},
+        {n:"قرمزي", g:["#280212","#730425","#A41739"], ink:"#FEE2E6", sub:"#FDB4BF"}
+      ];
+      var ORN_FRAMES = ["none","thin","double","dashed","geo"];
+      var ORN_CORNERS = ["none","arab","star","dia","leaf"];
+      var ORN_DIVIDERS = ["dia","rule","stars","brackets","none"];
+      var ORN_PATTERNS = ["none","stars","dots","diag","glow"];
+      var ORN_PRESETS = (function(){
+        var out = [];
+        for (var k=0; k<625 && out.length<54; k++){
+          var n = (k*137) % 625;
+          var p = { f: ORN_FRAMES[n % 5], c: ORN_CORNERS[Math.floor(n/5) % 5], d: ORN_DIVIDERS[Math.floor(n/25) % 5], p: ORN_PATTERNS[Math.floor(n/125) % 5] };
+          if (p.f==="none" && p.c==="none" && p.d==="none" && p.p==="none") continue;
+          out.push(p);
+        }
+        return out;
+      })();
+      var cardState = { t:null, color:0, orn:0, off:0, fpct:100 };
+      function isPoem(t){ return t.door === "shiir" || ((t.type || "").indexOf("شعر") >= 0); }
+      function cardBodyText(t){
+        var lines = t.body.split("\n").filter(function(l){ return !/^\s*(#[^\s#]+\s*)+$/.test(l); });
+        var b = lines.join("\n").replace(/^\s+|\s+$/g,"");
+        if (isPoem(t)) b = b.replace(/\n\s*\n/g, "\n");
+        if (b.replace(/\s/g,"").length < 12){ var tt = (t.title || "").replace(/^\s+|\s+$/g,""); if (tt) b = tt; }
+        return b;
+      }
+      function cardAttrib(t){ return t.own ? "اغتراب" : t.author; }
+      function ornDividerGlyph(d){ return d==="dia" ? "❖ ✦ ❖" : d==="stars" ? "✦ ✦ ✦" : d==="brackets" ? "﴾ ✦ ﴿" : d==="rule" ? "──────" : ""; }
+      function ornCornerGlyph(c){ return c==="arab" ? "❧" : c==="star" ? "✦" : c==="dia" ? "❖" : c==="leaf" ? "❦" : ""; }
+      function patternCSS(p, sub){
+        if (p==="dots") return "background-image:radial-gradient(" + sub + "2E 1.6px, transparent 1.7px); background-size:26px 26px;";
+        if (p==="stars") return "background-image:radial-gradient(" + sub + "40 1.2px, transparent 1.3px), radial-gradient(" + sub + "26 1.6px, transparent 1.7px); background-size:34px 34px, 58px 58px; background-position:0 0, 14px 22px;";
+        if (p==="diag") return "background-image:repeating-linear-gradient(45deg, " + sub + "1F 0 2px, transparent 2px 16px);";
+        if (p==="glow") return "background-image:radial-gradient(circle at 50% 118%, " + sub + "59, transparent 62%);";
+        return "";
+      }
+      function frameCSS(f, sub){
+        if (f==="thin") return "border:2px solid " + sub + ";";
+        if (f==="double") return "border:3px double " + sub + ";";
+        if (f==="dashed") return "border:2px dashed " + sub + ";";
+        if (f==="geo") return "border:2px solid " + sub + "; outline:1px solid " + sub + "99; outline-offset:5px;";
+        return "border:2px solid transparent;";
+      }
+      function cardShownText(){
+        var full = cardBodyText(cardState.t);
+        var off = Math.floor(full.length * (cardState.off || 0) / 100);
+        if (off <= 0) return full;
+        var s = full.slice(off);
+        var sp = s.indexOf(" ");
+        if (sp > 0 && sp < 40) s = s.slice(sp + 1);
+        return s.replace(/^\s+/, "");
+      }
+      function syncFitUI(){ var v = $("#cfVal"); if (v) v.textContent = (cardState.fpct || 100) + "٪"; }
+      function fitCardPreview(){
+        var st = $("#cardStage"), ct = $("#cardText"); if (!st || !ct) return;
+        var size = 1.18 * (cardState.fpct || 100) / 100, guard = 0;
+        ct.style.fontSize = size.toFixed(3) + "rem";
+        while (guard < 30 && st.scrollHeight > st.clientHeight + 2 && size > 0.5){ size -= 0.05; ct.style.fontSize = size.toFixed(3) + "rem"; guard++; }
+      }
+      function renderCardPreview(){
+        var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
+        var st = $("#cardStage");
+        st.style.background = "linear-gradient(155deg," + C.g[0] + "," + C.g[1] + " 55%," + C.g[2] + ")";
+        st.style.color = C.ink;
+        $("#cardPattern").style.cssText = patternCSS(O.p, C.sub);
+        $("#cardFrame").style.cssText = frameCSS(O.f, C.sub);
+        var cg = ornCornerGlyph(O.c);
+        $$("#cardStage [data-corner]").forEach(function(el){ el.textContent = cg; el.style.color = C.sub; });
+        $("#cardText").textContent = cardShownText();
+        var dv = $("#cardDivider"); dv.textContent = ornDividerGlyph(O.d); dv.style.color = C.sub;
+        var au = $("#cardAuthor"); var caTxt = cardAttrib(cardState.t); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub;
+        $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color); });
+        $$("#cardOrns .orn-thumb").forEach(function(el,i){
+          el.classList.toggle("on", i===cardState.orn);
+          var o = ORN_PRESETS[i]; if (!o) return;
+          el.style.background = "linear-gradient(155deg," + C.g[0] + "," + C.g[1] + " 55%," + C.g[2] + ")";
+          var pat = el.querySelector(".ot-pat"); if (pat) pat.style.cssText = patternCSS(o.p, C.sub);
+          var fr = el.querySelector(".ot-frame"); if (fr) fr.style.cssText = frameCSS(o.f, C.sub).replace("outline-offset:5px", "outline-offset:2px");
+          el.querySelectorAll(".ot-corner").forEach(function(cn){ cn.style.color = C.sub; });
+          var dv = el.querySelector(".ot-div"); if (dv) dv.style.color = C.sub;
+        });
+        fitCardPreview();
+      }
+      function ornThumbHTML(o, i){
+        var C = CARD_COLORS[cardState.color], cg = ornCornerGlyph(o.c);
+        return '<button type="button" class="orn-thumb" data-oi="'+i+'" title="زخرفة '+(i+1)+'" aria-label="زخرفة '+(i+1)+'" style="background:linear-gradient(155deg,'+C.g[0]+','+C.g[1]+' 55%,'+C.g[2]+')">'
+          + '<span class="ot-pat" style="'+patternCSS(o.p, C.sub)+'"></span>'
+          + '<span class="ot-frame" style="'+frameCSS(o.f, C.sub).replace("outline-offset:5px", "outline-offset:2px")+'"></span>'
+          + '<span class="ot-corner tr" style="color:'+C.sub+'">'+cg+'</span><span class="ot-corner tl" style="color:'+C.sub+'">'+cg+'</span>'
+          + '<span class="ot-corner br" style="color:'+C.sub+'">'+cg+'</span><span class="ot-corner bl" style="color:'+C.sub+'">'+cg+'</span>'
+          + '<span class="ot-div" style="color:'+C.sub+'">'+ornDividerGlyph(o.d)+'</span></button>';
+      }
+      function openCardStudio(t){
+        cardState.t = t; cardState.color = 0; cardState.orn = 0; cardState.off = 0; cardState.fpct = 100;
+        $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'"><span class="sw-dot" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
+        $("#cardOrns").innerHTML = ORN_PRESETS.map(function(o,i){ return ornThumbHTML(o, i); }).join("");
+        var fctl = $("#cardFitCtl"); if (fctl) fctl.hidden = !(cardBodyText(t).length > 330);
+        var rpos = $("#cfPos"); if (rpos) rpos.value = 0; syncFitUI();
+        renderCardPreview();
+        var cri = $("#cardResult"); if (cri) cri.classList.remove("on"); var chh = $("#cardHint"); if (chh) chh.classList.remove("on");
+        $("#cardOverlay").classList.add("on");
+      }
+      function closeCardStudio(){ $("#cardOverlay").classList.remove("on"); }
+      function wrapLines(ctx, text, maxW){
+        var out = [];
+        text.split("\n").forEach(function(para){
+          var words = para.split(/\s+/).filter(Boolean), line = "";
+          words.forEach(function(w){
+            var test = line ? line + " " + w : w;
+            if (ctx.measureText(test).width > maxW && line){ out.push(line); line = w; } else line = test;
+          });
+          if (line) out.push(line);
+        });
+        return out;
+      }
+      function drawPattern(ctx, p, sub, W, H){
+        ctx.save(); ctx.fillStyle = sub; ctx.strokeStyle = sub;
+        if (p==="dots"){ ctx.globalAlpha = .18; for (var y=30; y<H; y+=64) for (var x=30; x<W; x+=64){ ctx.beginPath(); ctx.arc(x,y,3.4,0,7); ctx.fill(); } }
+        else if (p==="stars"){ ctx.globalAlpha = .22; ctx.font = "20px serif"; ctx.textAlign = "center"; for (var y2=44; y2<H; y2+=92) for (var x2=44; x2<W; x2+=92) ctx.fillText("✦", x2, y2); }
+        else if (p==="diag"){ ctx.globalAlpha = .12; ctx.lineWidth = 3; for (var d=-H; d<W; d+=38){ ctx.beginPath(); ctx.moveTo(d,0); ctx.lineTo(d+H,H); ctx.stroke(); } }
+        else if (p==="glow"){ ctx.globalAlpha = .35; var gr = ctx.createRadialGradient(W/2, H*1.12, 60, W/2, H*1.12, W*.85); gr.addColorStop(0, sub); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.fillRect(0,0,W,H); }
+        ctx.restore();
+      }
+      function drawFrame(ctx, f, sub, W, H){
+        if (f==="none") return;
+        ctx.save(); ctx.strokeStyle = sub; var inset = 34;
+        if (f==="thin"){ ctx.lineWidth = 3; ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); }
+        else if (f==="double"){ ctx.lineWidth = 2.5; ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); ctx.strokeRect(inset+11,inset+11,W-2*inset-22,H-2*inset-22); }
+        else if (f==="dashed"){ ctx.lineWidth = 3; ctx.setLineDash([16,11]); ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); }
+        else if (f==="geo"){ ctx.lineWidth = 3.5; ctx.strokeRect(inset,inset,W-2*inset,H-2*inset); ctx.lineWidth = 1.6; ctx.globalAlpha=.65; ctx.strokeRect(inset+13,inset+13,W-2*inset-26,H-2*inset-26); }
+        ctx.restore();
+      }
+      function drawCorners(ctx, c, sub, W, H){
+        var g = ornCornerGlyph(c); if (!g) return;
+        ctx.save(); ctx.fillStyle = sub; ctx.font = "52px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        var m = 66;
+        [[m,m,0],[W-m,m,Math.PI/2],[W-m,H-m,Math.PI],[m,H-m,-Math.PI/2]].forEach(function(pt){
+          ctx.save(); ctx.translate(pt[0],pt[1]); ctx.rotate(pt[2]); ctx.fillText(g,0,0); ctx.restore();
+        });
+        ctx.restore();
+      }
+      async function renderCardCanvas(){
+        if (document.fonts && document.fonts.load){ try { await document.fonts.load("700 60px Amiri"); await document.fonts.load("400 44px Amiri"); } catch(e){} }
+        var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
+        var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var ctx = cv.getContext("2d");
+        var body = cardShownText(), size = 57, lines = [];
+        while (true){ ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460 || size <= 30) break; size -= 3; }
+        var fp = (cardState.fpct || 100) / 100;
+        if (fp !== 1){ size = Math.max(24, Math.min(76, Math.round(size * fp))); ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); }
+        if (lines.length * size * 1.95 > H-460){ H = Math.ceil(lines.length * size * 1.95) + 460; cv.height = H; }
+        var gr = ctx.createLinearGradient(0,0,W*.35,H); gr.addColorStop(0,C.g[0]); gr.addColorStop(.55,C.g[1]); gr.addColorStop(1,C.g[2]);
+        ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
+        drawPattern(ctx, O.p, C.sub, W, H);
+        drawFrame(ctx, O.f, C.sub, W, H);
+        drawCorners(ctx, O.c, C.sub, W, H);
+        ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = C.ink;
+        var lh = size * 1.95, total = lines.length * lh;
+        var auth = cardAttrib(cardState.t);
+        var y = (H - total)/2 - 30;
+        lines.forEach(function(l){ ctx.fillText(l, W/2, y); y += lh; });
+        var dv = ornDividerGlyph(O.d);
+        if (dv && auth){ ctx.font = "34px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2, y + 26); y += 74; }
+        if (auth){ ctx.font = "400 42px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText("— " + auth, W/2, y + 44); }
+        return cv;
+      }
+      function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
+      function textLink(t){ return location.href.split("#")[0] + "#t=" + t.id; }
+      function shareCardLink(){
+        var t = cardState.t; if (!t) return;
+        var url = textLink(t);
+        var txt = cardBodyText(t); var an = attrib(t); if (an) txt += "\n— " + an;
+        if (window.IghtirabNative && IghtirabNative.share){ try { IghtirabNative.share("اغتراب", txt, url); return; } catch(e){} }
+        if (navigator.share){ navigator.share({ title: "اغتراب", text: txt, url: url }).catch(function(){}); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ toast("تم نسخ رابط النص"); }, function(){ toast("رابط النص: " + url); }); return; }
+        toast("رابط النص: " + url);
+      }
+      function showCardResult(cv){ var img = $("#cardResult"); if (!img) return; img.src = cv.toDataURL("image/png"); img.classList.add("on"); var h = $("#cardHint"); if (h) h.classList.add("on"); setTimeout(function(){ img.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, 60); }
+      async function shareCardImage(){
+        var cv; try { cv = await renderCardCanvas(); } catch(e){ toast("تعذّر تجهيز الصورة"); return; } showCardResult(cv);
+        cv.toBlob(async function(blob){
+          var file = new File([blob], cardFileName(), { type:"image/png" });
+          if (navigator.canShare && navigator.canShare({ files:[file] })){
+            try { await navigator.share({ files:[file] }); return; } catch(e){ if (e && e.name==="AbortError") return; }
+          }
+          downloadCard(blob);
+        }, "image/png");
+      }
+      function downloadCard(blob){
+        if (blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = cardFileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
+        renderCardCanvas().then(function(cv){ showCardResult(cv); if (window.IghtirabNative && IghtirabNative.saveImage){ try { IghtirabNative.saveImage(cv.toDataURL("image/png"), cardFileName()); toast("تم تنزيل الصورة"); return; } catch(e){} } cv.toBlob(function(b){ downloadCard(b); }, "image/png"); }).catch(function(){ toast("تعذّر تجهيز الصورة"); });
+      }
+    
+document.addEventListener("click", function(e){
+        var sw = e.target.closest("#cardSwatches .swatch");
+        if (sw){ cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
+        var oc = e.target.closest("#cardOrns .orn-thumb");
+        if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
+        if (e.target.closest("#cfReset")){ cardState.off = 0; cardState.fpct = 100; var rp2 = $("#cfPos"); if (rp2) rp2.value = 0; syncFitUI(); renderCardPreview(); return; }
+        var rfb = e.target.closest("#refreshBtn"); if (rfb){ refreshData(rfb); return; }
+        if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
+        if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
+        if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
+        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = t.body + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
+      });
+      })();
+</script>
+  
+  </body>
+</html>
