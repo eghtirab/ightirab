@@ -433,17 +433,18 @@
       @media (min-width:861px){ #feelMuteBtn{ bottom:26px; } }
 
       /* ===== books (كتبٌ من نور) ===== */
-      .books-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:1.1rem; padding-bottom:1rem; }
-      @media (min-width:760px){ .books-grid{ grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); } }
-      .book-card{ border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; background:color-mix(in srgb, var(--teal) 5%, transparent); }
-      .book-cover{ aspect-ratio:3/4; background:linear-gradient(150deg, #0B3050, #081C2B); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+      .books-grid{ display:grid; grid-template-columns:1fr; gap:.8rem; padding-bottom:1rem; }
+      @media (min-width:760px){ .books-grid{ grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); } }
+      .book-card{ border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:row; background:color-mix(in srgb, var(--teal) 5%, transparent); }
+      .book-cover{ width:92px; flex:0 0 92px; aspect-ratio:3/4; background:linear-gradient(150deg, #0B3050, #081C2B); display:flex; align-items:center; justify-content:center; overflow:hidden; }
       .book-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
-      .book-cover .bk-fallback{ font-family:var(--font-lit); color:var(--gold); font-size:2.2rem; }
+      .book-cover .bk-fallback{ font-family:var(--font-lit); color:var(--gold); font-size:1.5rem; }
       .book-info{ padding:.8rem .9rem 1rem; display:flex; flex-direction:column; gap:.35rem; flex:1; }
       .book-info h3{ margin:0; font-size:1.02rem; line-height:1.6; }
       .book-author{ color:var(--gold); font-size:.85rem; }
       .book-desc{ color:var(--ink-soft); font-size:.85rem; line-height:1.75; flex:1; margin:0; }
-      .book-frame{ width:100%; height:72vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+      .book-frame{ width:100%; height:60vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+      #view-bookreader .wrap{ padding-bottom:7.5rem; }
       .books-empty{ text-align:center; padding:3rem 1rem 3.4rem; color:var(--ink-soft); }
       .books-empty .orn{ font-size:1.7rem; color:var(--gold); margin-bottom:.7rem; }
 
@@ -678,11 +679,11 @@
           <h2 id="bookReaderTitle">كتاب</h2>
           <p id="bookReaderAuthor"></p>
         </div>
-        <iframe class="book-frame" id="bookFrame" title="عارض الكتاب" loading="lazy"></iframe>
-        <div class="admin-row" style="justify-content:center; margin-top:1rem">
+        <div class="admin-row" style="justify-content:center; margin:0 0 1rem">
           <a class="btn btn-gold" id="bookOpenFull" href="#" target="_blank" rel="noopener">فتح الكتاب بملء الشاشة</a>
           <a class="btn btn-line" id="bookDownload" href="#" download>تنزيل الكتاب</a>
         </div>
+        <iframe class="book-frame" id="bookFrame" title="عارض الكتاب" loading="lazy"></iframe>
         <p class="hint" style="text-align:center">إن لم يظهر الكتاب داخل العارض في متصفحك، استخدم «فتح الكتاب بملء الشاشة».</p>
       </div>
     </main>
