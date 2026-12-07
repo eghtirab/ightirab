@@ -1260,11 +1260,12 @@
         var homeEl = document.getElementById("view-home");
         var heroOnScreen = true, unlocked = false;
         var actx = null, seaBuf = null, seaSrc = null;
+        var appliedState = null, pendingState = null, pendingTimer = null;
         function homeActive(){ return !homeEl || homeEl.classList.contains("on"); }
         function wantPlay(){ return homeActive() && heroOnScreen && !document.hidden; }
         function playHero(){ var pr = hv.play(); if (pr && pr.catch) pr.catch(function(){}); }
-        hv.addEventListener("canplay", function(){ hv.classList.add("on"); });
-        hv.addEventListener("pause", function(){ if (wantPlay()) playHero(); });
+        hv.addEventListener("canplay", function(){ if (appliedState === true) hv.classList.add("on"); });
+        hv.addEventListener("pause", function(){ if (appliedState === true) playHero(); });
         function initSea(){
           if (actx) return;
           try {
@@ -1274,7 +1275,7 @@
             fetch("hero-sea.m4a").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
               return actx.decodeAudioData(buf);
             }).then(function(audio){
-              seaBuf = audio; applyState();
+              seaBuf = audio; requestState();
             }).catch(function(){});
           } catch(e){}
         }
@@ -1287,8 +1288,9 @@
           src.start(0);
           seaSrc = src;
         }
-        function applyState(){
-          if (wantPlay()){
+        function doApply(on){
+          appliedState = on;
+          if (on){
             hv.classList.add("on"); playHero();
             if (actx && unlocked){
               if (actx.state === "suspended" && actx.resume) actx.resume();
@@ -1299,30 +1301,50 @@
             if (actx && actx.state === "running" && actx.suspend) actx.suspend();
           }
         }
+        function requestState(){
+          var d = wantPlay();
+          if (d === appliedState){
+            if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; }
+            return;
+          }
+          if (pendingState === d && pendingTimer) return;
+          pendingState = d;
+          if (pendingTimer) clearTimeout(pendingTimer);
+          pendingTimer = setTimeout(function(){
+            pendingTimer = null;
+            var dd = pendingState; pendingState = null;
+            if (dd !== null && dd !== appliedState) doApply(dd);
+          }, 550);
+        }
         function unlockSea(){
-          unlocked = true;
-          initSea();
-          if (actx && actx.state === "suspended" && actx.resume) actx.resume();
-          startSeaSrc();
-          applyState();
+          if (!unlocked){
+            unlocked = true;
+            initSea();
+            if (actx && actx.state === "suspended" && actx.resume) actx.resume();
+            startSeaSrc();
+            if (wantPlay()){ if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; } doApply(true); }
+            else requestState();
+          } else if (actx && actx.state === "suspended" && appliedState === true && actx.resume){
+            actx.resume();
+          }
         }
         document.addEventListener("pointerdown", unlockSea);
         document.addEventListener("click", unlockSea);
         document.addEventListener("touchend", unlockSea);
         document.addEventListener("keydown", unlockSea);
-        document.addEventListener("visibilitychange", applyState);
+        document.addEventListener("visibilitychange", requestState);
         if ("IntersectionObserver" in window && heroEl){
           new IntersectionObserver(function(es){
             es.forEach(function(e){ heroOnScreen = e.isIntersecting; });
-            applyState();
+            requestState();
           }, { threshold: 0.05 }).observe(heroEl);
         }
         if (homeEl && "MutationObserver" in window){
-          new MutationObserver(function(){ applyState(); }).observe(homeEl, { attributes: true, attributeFilter: ["class"] });
+          new MutationObserver(function(){ requestState(); }).observe(homeEl, { attributes: true, attributeFilter: ["class"] });
         }
-        setInterval(applyState, 1000);
+        setInterval(requestState, 1000);
         initSea();
-        applyState();
+        requestState();
       })();
       function renderAdmin(){
         var has = !!getToken();
