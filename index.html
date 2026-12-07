@@ -286,6 +286,7 @@
       .fc-corner.tl::after{ top:2.5px; left:2.5px; border-top:1px solid rgba(235,203,139,.9); border-left:1px solid rgba(235,203,139,.9); border-top-left-radius:2.5px; }
       .fc-corner.bl::after{ bottom:2.5px; left:2.5px; border-bottom:1px solid rgba(235,203,139,.9); border-left:1px solid rgba(235,203,139,.9); border-bottom-left-radius:2.5px; }
       .feel-cloud button:hover{ transform:translateY(-2px); filter:brightness(1.07); box-shadow:0 16px 30px rgba(2,10,16,.55), 0 7px 18px color-mix(in srgb, var(--fc, var(--gold)) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.13), inset 0 -10px 18px rgba(0,0,0,.25); }
+      .feel-cloud button:active, .feel-cloud button.pressing{ filter:brightness(1.2); border-color:color-mix(in srgb, var(--fc, var(--gold)) 78%, #fff 22%); box-shadow:0 12px 24px rgba(2,10,16,.52), 0 0 18px 2px color-mix(in srgb, var(--fc, var(--gold)) 80%, transparent), 0 0 46px 12px color-mix(in srgb, var(--fc, var(--gold)) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -10px 18px rgba(0,0,0,.18); transition:transform .15s ease, box-shadow .15s ease, filter .15s ease; }
 
       /* latest — editorial */
       .latest-grid{ display:grid; grid-template-columns:1fr; gap:1.1rem; }
@@ -1784,13 +1785,26 @@
         document.addEventListener("pointercancel", endPtr);
       })();
       document.addEventListener("input", function(e){ if (e.target && e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); } });
+      /* atlas press glow: light a feeling box in its own colour while pressed */
+      document.addEventListener("pointerdown", function(e){
+        var fb = (e.target && e.target.closest) ? e.target.closest("#feelCloud button") : null;
+        if (fb) fb.classList.add("pressing");
+      });
+      function clearPressing(){ document.querySelectorAll(".feel-cloud button.pressing").forEach(function(b){ b.classList.remove("pressing"); }); }
+      document.addEventListener("pointerup", clearPressing);
+      document.addEventListener("pointercancel", clearPressing);
       document.addEventListener("click", function(e){
         var nav = e.target.closest("[data-nav]");
         if (nav){ e.preventDefault(); if (nav.getAttribute("data-nav") === "home") navReset = true; showView(nav.getAttribute("data-nav")); return; }
         var door = e.target.closest("[data-door]");
         if (door){ e.preventDefault(); state.door = door.getAttribute("data-door"); state.ownOnly=false; state.topic="all"; state.author="all"; state.query=""; showView("library"); return; }
         var tp = e.target.closest("[data-topic]");
-        if (tp){ state.topic = tp.getAttribute("data-topic"); state.door="all"; state.ownOnly=false; state.author="all"; state.query=""; showView("library"); return; }
+        if (tp){
+          var goTopic = function(){ state.topic = tp.getAttribute("data-topic"); state.door="all"; state.ownOnly=false; state.author="all"; state.query=""; showView("library"); };
+          if (tp.closest && tp.closest("#feelCloud")){ tp.classList.add("pressing"); setTimeout(goTopic, 150); }
+          else { goTopic(); }
+          return;
+        }
         var rd = e.target.closest("[data-read]");
         if (rd){ e.preventDefault(); openReader(+rd.getAttribute("data-read")); return; }
         var df = e.target.closest("[data-doorfilter]");
