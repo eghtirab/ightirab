@@ -309,7 +309,7 @@
       .reader-card h2{ font-family:var(--font-art); font-size:clamp(1.8rem,6vw,2.6rem); text-align:center; margin:.4rem 0 .2rem; line-height:1.6; }
       .reader-meta{ text-align:center; color:var(--ink-soft); font-size:.92rem; }
       .reader-body{ font-family:var(--font-lit); line-height:2.35; margin-top:1.6rem; white-space:pre-line; }
-      .reader-body.poem{ text-align:center; line-height:2.5; }
+      .reader-body.poem{ text-align:center; line-height:2.1; }
       .topic-chips{ display:flex; gap:.45rem; flex-wrap:wrap; justify-content:center; margin-top:1.6rem; }
       .topic-chips button{ border:1px solid color-mix(in srgb, var(--fc, var(--line)) 55%, transparent); background:color-mix(in srgb, var(--fc, transparent) 12%, transparent); color:var(--fc, var(--ink-soft)); border-radius:999px; padding:.3rem .9rem; font-size:.85rem; font-family:var(--font-lit); min-height:2.3rem; }
       .topic-chips button:hover{ border-color:var(--gold); color:var(--ink); }
@@ -1050,7 +1050,7 @@
           + '<p class="reader-meta">'+esc(dispAuthor(t))+(t.source?' · '+esc(t.source):'')+'<br />نُشر في '+fmtDate(t.date)+'</p>'
           + '<div class="divider" aria-hidden="true"><span>✦</span></div>'
           + (t.image ? '<img class="reader-img" src="'+esc(t.image)+'" alt="" />' : '')
-          + '<div class="reader-body'+(t.door==="shiir"?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(t.body)+'</div>'
+          + '<div class="reader-body'+(t.door==="shiir"?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(t.door==="shiir" ? t.body.replace(/\n\s*\n/g,"\n") : t.body)+'</div>'
           + '<div class="font-ctrl"><button type="button" id="fontMinus" aria-label="تصغير خط القراءة">أ−</button><span style="font-size:.85rem; color:var(--ink-faint)">حجم الخط</span><button type="button" id="fontPlus" aria-label="تكبير خط القراءة">أ+</button></div>'
           + '<div class="actions">'+actionRow(t,true)+'</div>'
           + '<div class="topic-chips">'+t.topics.map(function(tp){ return '<button type="button" style="--fc:'+(FEEL_COLORS[tp]||'#C6A15B')+'" data-topic="'+esc(tp)+'"># '+esc(tp)+'</button>'; }).join("")+'</div>';
@@ -1539,7 +1539,6 @@
         var lines = t.body.split("\n").filter(function(l){ return !/^\s*(#[^\s#]+\s*)+$/.test(l); });
         var b = lines.join("\n").replace(/^\s+|\s+$/g,"");
         if (b.replace(/\s/g,"").length < 12){ var tt = (t.title || "").replace(/^\s+|\s+$/g,""); if (tt) b = tt; }
-        if (b.length > 330){ var cut = b.slice(0,330); var sp = cut.lastIndexOf(" "); b = cut.slice(0, sp>200?sp:330) + "…"; }
         return b;
       }
       function cardAttrib(t){ return t.own ? "اغتراب" : t.author; }
@@ -1626,14 +1625,15 @@
         var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
         var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         var ctx = cv.getContext("2d");
+        var body = cardBodyText(cardState.t), size = 57, lines = [];
+        while (true){ ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460 || size <= 30) break; size -= 3; }
+        if (lines.length * size * 1.95 > H-460){ H = Math.ceil(lines.length * size * 1.95) + 460; cv.height = H; }
         var gr = ctx.createLinearGradient(0,0,W*.35,H); gr.addColorStop(0,C.g[0]); gr.addColorStop(.55,C.g[1]); gr.addColorStop(1,C.g[2]);
         ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
         drawPattern(ctx, O.p, C.sub, W, H);
         drawFrame(ctx, O.f, C.sub, W, H);
         drawCorners(ctx, O.c, C.sub, W, H);
         ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.fillStyle = C.ink;
-        var body = cardBodyText(cardState.t), size = 57, lines = [];
-        while (size > 30){ ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460) break; size -= 3; }
         var lh = size * 1.95, total = lines.length * lh;
         var auth = cardAttrib(cardState.t);
         var y = (H - total)/2 - 30;
