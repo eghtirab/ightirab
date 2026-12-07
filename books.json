@@ -111,6 +111,15 @@
    "cover": "books/covers/cover-mxcy7blw.jpg",
    "file": "books/book-mxcy7blw.pdf",
    "category": "rasail"
+  },
+  {
+   "id": "b1796672387843",
+   "title": "أدب الكاتب",
+   "author": "ابْنِ قُتَيبةَ الدِينَوَري",
+   "desc": "جُملةً من الآداب النظرية والعملية التي ينبغي لكل من تصدى للكتابة أن يتأدب بها، التي نسميها في عصرنا هذا: الثقافةَ الضروريةَ للكاتب.",
+   "cover": "books/covers/cover-mxdocbzo.jpg",
+   "file": "books/book-mxdocbzo.pdf",
+   "category": "lugha"
   }
  ]
 }
