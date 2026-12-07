@@ -788,6 +788,8 @@
     <!-- feeling music: shawq -->
     <audio id="feelAudio" src="feel-shawq.mp3" loop preload="none"></audio>
     <audio id="feelAudio2" src="feel-hanin.mp3" loop preload="none"></audio>
+    <audio id="feelAudio3" src="feel-firaq.mp3" loop preload="none"></audio>
+    <audio id="feelAudio4" src="feel-ightirab.mp3" loop preload="none"></audio>
     <button type="button" id="feelMuteBtn" aria-label="كتم الموسيقى" title="كتم الموسيقى">
       <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
       <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -1075,8 +1077,8 @@
       }
 
 
-      /* ================= feeling music (shawq + hanin) ================= */
-      var FEEL_MUSIC = { "\u0627\u0644\u0634\u0648\u0642": "feelAudio", "\u0627\u0644\u062d\u0646\u064a\u0646": "feelAudio2" };
+      /* ================= feeling music (shawq + hanin + firaq + ightirab) ================= */
+      var FEEL_MUSIC = { "\u0627\u0644\u0634\u0648\u0642": "feelAudio", "\u0627\u0644\u062d\u0646\u064a\u0646": "feelAudio2", "\u0627\u0644\u0641\u0631\u0627\u0642": "feelAudio3", "\u0627\u0644\u0627\u063a\u062a\u0631\u0627\u0628": "feelAudio4" };
       var feelMuted = false;
       function feelBtn(){ return document.getElementById("feelMuteBtn"); }
       function feelActiveId(){
@@ -1102,7 +1104,7 @@
       }
       function syncFeelMusic(){
         var activeId = feelActiveId();
-        ["feelAudio", "feelAudio2"].forEach(function(id){
+        ["feelAudio", "feelAudio2", "feelAudio3", "feelAudio4"].forEach(function(id){
           var a = document.getElementById(id); if (!a) return;
           if (id === activeId){
             if (!feelMuted){
