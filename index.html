@@ -108,14 +108,15 @@
       }
       .hero .stars{ position:absolute; inset:0; z-index:-1; opacity:.16; }
       .hero-in{ text-align:center; padding:4.5rem 1.25rem 3.2rem; }
-      .hero-title-img{ width:min(225px, 60vw); height:auto; display:block; margin:0 auto; filter:drop-shadow(0 8px 26px rgba(0,0,0,.45)); }
+      .hero-top{ position:absolute; top:0; left:0; right:0; z-index:2; text-align:center; padding:.9rem 1.25rem 0; pointer-events:none; }
+      .hero-title-img{ width:min(195px, 52vw); height:auto; display:block; margin:0 auto; filter:drop-shadow(0 8px 26px rgba(0,0,0,.45)); }
       .hero .seal{ width:92px; height:92px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); box-shadow:0 0 0 6px rgba(198,161,91,.16), 0 14px 34px rgba(0,0,0,.4); margin:0 auto; display:block; }
       .hero h1{
         font-family:var(--font-art); font-weight:700; margin:.4rem 0 0;
         font-size:clamp(4.6rem, 17vw, 10.5rem); line-height:1.25; color:#FBF6E9;
         text-shadow:0 6px 44px rgba(0,0,0,.5), 0 0 90px rgba(233,182,63,.25);
       }
-      .hero .tagline{ font-family:var(--font-lit); font-size:clamp(1rem, 4vw, 1.5rem); line-height:1.9; color:#0B0D10; max-width:34em; margin:.5rem auto 0; text-shadow:0 1px 12px rgba(255,255,255,.28); }
+      .hero .tagline{ font-family:var(--font-lit); font-weight:700; font-size:clamp(1.02rem, 4.2vw, 1.35rem); line-height:1.85; color:#0B0D10; max-width:34em; margin:.5rem auto 0; text-shadow:0 1px 12px rgba(255,255,255,.28); }
       .hero .tagline b{ color:#8A6508; font-weight:700; }
       .hero-cta{ display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap; margin-top:2.6rem; }
       .btn{
@@ -455,10 +456,12 @@
         <div class="bgimg"><img src="logo.jpg" alt="" /><video muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="hero.mp4?v=1080a" type="video/mp4" /></video></div>
         <div class="veil"></div>
         <div class="stars star-pattern"></div>
-        <div class="hero-in">
+        <div class="hero-top">
           <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">اغتراب</h1>
-          <img class="hero-title-img rise in d1" src="title-gold.png?v=1" alt="اغتراب" />
-          <p class="tagline rise in d2">كلامٌ <b>مَنثورٌ</b> وشِعرٌ <b>مَرصوفٌ</b><br />ومَوعِظةٌ <b>بالِغةٌ</b> ورسالةٌ <b>بَليغةٌ</b></p>
+          <img class="hero-title-img rise in d1" src="title-gold.png?v=2" alt="اغتراب" />
+          <p class="tagline rise in d2">كَلَامٌ <b>مَنْثُورٌ</b> وَشِعْرٌ <b>مَرْصُوفٌ</b><br />وَمَوْعِظَةٌ <b>بَالِغَةٌ</b> وَرِسَالَةٌ <b>بَلِيغَةٌ</b></p>
+        </div>
+        <div class="hero-in">
           <div class="hero-cta rise in d3">
             <a class="btn btn-gold" href="#" data-nav="library">استكشف المكتبة</a>
             <a class="btn btn-ghost" href="#" data-nav="search">ابحث عن نص</a>
