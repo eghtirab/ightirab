@@ -399,6 +399,7 @@
       .card-divider{ position:relative; margin:.9rem 0 .5rem; font-size:.95rem; }
       .card-author{ position:relative; font-family:var(--font-lit); font-size:1rem; }
       .card-ctl{ margin-top:.9rem; }
+      .fit-row{ display:flex; align-items:center; gap:.6rem; margin:.5rem 0; } .fit-row input[type="range"]{ flex:1; accent-color:var(--gold); }
       .card-ctl h4{ margin:.4rem 0 .45rem; font-size:.85rem; color:var(--ink-soft); font-family:var(--font-ui); }
       .swatches{ display:flex; flex-wrap:wrap; gap:.45rem; }
       .swatch{ width:34px; height:34px; border-radius:50%; border:2px solid transparent; cursor:pointer; padding:0; }
@@ -736,6 +737,12 @@
         </div>
         <div class="card-ctl"><h4>اللون</h4><div class="swatches" id="cardSwatches"></div></div>
         <div class="card-ctl"><h4>الزخرفة (٥٤ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
+        <div class="card-ctl" id="cardFitCtl" hidden>
+          <h4>النص الطويل</h4>
+          <div class="fit-row"><span>حجم الخط</span><button type="button" class="orn-chip" id="cfMinus">أصغر −</button><span id="cfVal">100٪</span><button type="button" class="orn-chip" id="cfPlus">أكبر +</button></div>
+          <div class="fit-row"><span>بداية الاقتباس</span><input type="range" id="cfPos" min="0" max="100" step="1" value="0" aria-label="بداية الاقتباس" /></div>
+          <div class="fit-row"><button type="button" class="orn-chip" id="cfReset">النص كاملًا من البداية</button></div>
+        </div>
         <div class="card-btns">
           <button type="button" class="btn gold" id="cardShareBtn">مشاركة الرابط</button>
           <button type="button" class="btn" id="cardDlBtn">تنزيل الصورة</button>
@@ -1095,6 +1102,7 @@
       setTimeout(function(){ $$(".rise").forEach(function(el){ el.classList.add("in"); }); }, 2200);
 
       /* ================= events ================= */
+      document.addEventListener("input", function(e){ if (e.target && e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); } });
       document.addEventListener("click", function(e){
         var nav = e.target.closest("[data-nav]");
         if (nav){ e.preventDefault(); showView(nav.getAttribute("data-nav")); return; }
@@ -1508,7 +1516,7 @@
         }
         return out;
       })();
-      var cardState = { t:null, color:0, orn:0 };
+      var cardState = { t:null, color:0, orn:0, off:0, fpct:100 };
       function cardBodyText(t){
         var lines = t.body.split("\n").filter(function(l){ return !/^\s*(#[^\s#]+\s*)+$/.test(l); });
         var b = lines.join("\n").replace(/^\s+|\s+$/g,"");
@@ -1532,6 +1540,22 @@
         if (f==="geo") return "border:2px solid " + sub + "; outline:1px solid " + sub + "99; outline-offset:5px;";
         return "border:2px solid transparent;";
       }
+      function cardShownText(){
+        var full = cardBodyText(cardState.t);
+        var off = Math.floor(full.length * (cardState.off || 0) / 100);
+        if (off <= 0) return full;
+        var s = full.slice(off);
+        var sp = s.indexOf(" ");
+        if (sp > 0 && sp < 40) s = s.slice(sp + 1);
+        return s.replace(/^\s+/, "");
+      }
+      function syncFitUI(){ var v = $("#cfVal"); if (v) v.textContent = (cardState.fpct || 100) + "٪"; }
+      function fitCardPreview(){
+        var st = $("#cardStage"), ct = $("#cardText"); if (!st || !ct) return;
+        var size = 1.18 * (cardState.fpct || 100) / 100, guard = 0;
+        ct.style.fontSize = size.toFixed(3) + "rem";
+        while (guard < 30 && st.scrollHeight > st.clientHeight + 2 && size > 0.5){ size -= 0.05; ct.style.fontSize = size.toFixed(3) + "rem"; guard++; }
+      }
       function renderCardPreview(){
         var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
         var st = $("#cardStage");
@@ -1541,16 +1565,19 @@
         $("#cardFrame").style.cssText = frameCSS(O.f, C.sub);
         var cg = ornCornerGlyph(O.c);
         $$("#cardStage [data-corner]").forEach(function(el){ el.textContent = cg; el.style.color = C.sub; });
-        $("#cardText").textContent = cardBodyText(cardState.t);
+        $("#cardText").textContent = cardShownText();
         var dv = $("#cardDivider"); dv.textContent = ornDividerGlyph(O.d); dv.style.color = C.sub;
         var au = $("#cardAuthor"); var caTxt = cardAttrib(cardState.t); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub;
         $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color); });
         $$("#cardOrns .orn-chip").forEach(function(el,i){ el.classList.toggle("on", i===cardState.orn); });
+        fitCardPreview();
       }
       function openCardStudio(t){
-        cardState.t = t; cardState.color = 0; cardState.orn = 0;
+        cardState.t = t; cardState.color = 0; cardState.orn = 0; cardState.off = 0; cardState.fpct = 100;
         $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></button>'; }).join("");
         $("#cardOrns").innerHTML = ORN_PRESETS.map(function(o,i){ return '<button type="button" class="orn-chip" data-oi="'+i+'">زخرفة '+(i+1)+'</button>'; }).join("");
+        var fctl = $("#cardFitCtl"); if (fctl) fctl.hidden = !(cardBodyText(t).length > 330);
+        var rpos = $("#cfPos"); if (rpos) rpos.value = 0; syncFitUI();
         renderCardPreview();
         var cri = $("#cardResult"); if (cri) cri.classList.remove("on"); var chh = $("#cardHint"); if (chh) chh.classList.remove("on");
         $("#cardOverlay").classList.add("on");
@@ -1599,8 +1626,10 @@
         var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
         var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         var ctx = cv.getContext("2d");
-        var body = cardBodyText(cardState.t), size = 57, lines = [];
+        var body = cardShownText(), size = 57, lines = [];
         while (true){ ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460 || size <= 30) break; size -= 3; }
+        var fp = (cardState.fpct || 100) / 100;
+        if (fp !== 1){ size = Math.max(24, Math.min(76, Math.round(size * fp))); ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); }
         if (lines.length * size * 1.95 > H-460){ H = Math.ceil(lines.length * size * 1.95) + 460; cv.height = H; }
         var gr = ctx.createLinearGradient(0,0,W*.35,H); gr.addColorStop(0,C.g[0]); gr.addColorStop(.55,C.g[1]); gr.addColorStop(1,C.g[2]);
         ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
@@ -1649,6 +1678,9 @@ document.addEventListener("click", function(e){
         if (sw){ cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
         var oc = e.target.closest("#cardOrns .orn-chip");
         if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
+        if (e.target.closest("#cfMinus")){ cardState.fpct = Math.max(60, (cardState.fpct || 100) - 10); syncFitUI(); renderCardPreview(); return; }
+        if (e.target.closest("#cfPlus")){ cardState.fpct = Math.min(140, (cardState.fpct || 100) + 10); syncFitUI(); renderCardPreview(); return; }
+        if (e.target.closest("#cfReset")){ cardState.off = 0; cardState.fpct = 100; var rp2 = $("#cfPos"); if (rp2) rp2.value = 0; syncFitUI(); renderCardPreview(); return; }
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
         if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
         if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
