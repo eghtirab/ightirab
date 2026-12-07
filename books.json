@@ -102,6 +102,15 @@
    "cover": "books/covers/cover-mxcxpk9r.jpg",
    "file": "books/book-mxcxpk9r.pdf",
    "category": "adab"
+  },
+  {
+   "id": "b1796628478195",
+   "title": "أوراق الورد",
+   "author": "مصطفى صادق الرافعي",
+   "desc": "",
+   "cover": "books/covers/cover-mxcy7blw.jpg",
+   "file": "books/book-mxcy7blw.pdf",
+   "category": "rasail"
   }
  ]
 }
