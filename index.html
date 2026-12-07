@@ -1038,7 +1038,7 @@
           + '<p class="reader-meta">'+esc(dispAuthor(t))+(t.source?' · '+esc(t.source):'')+'<br />نُشر في '+fmtDate(t.date)+'</p>'
           + '<div class="divider" aria-hidden="true"><span>✦</span></div>'
           + (t.image ? '<img class="reader-img" src="'+esc(t.image)+'" alt="" />' : '')
-          + '<div class="reader-body'+(t.door==="shiir"?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(t.door==="shiir" ? t.body.replace(/\n\s*\n/g,"\n") : t.body)+'</div>'
+          + '<div class="reader-body'+(isPoem(t)?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(isPoem(t) ? t.body.replace(/\n\s*\n/g,"\n") : t.body)+'</div>'
           + '<div class="font-ctrl"><button type="button" id="fontMinus" aria-label="تصغير خط القراءة">أ−</button><span style="font-size:.85rem; color:var(--ink-faint)">حجم الخط</span><button type="button" id="fontPlus" aria-label="تكبير خط القراءة">أ+</button></div>'
           + '<div class="actions">'+actionRow(t,true)+'</div>'
           + '<div class="topic-chips">'+t.topics.map(function(tp){ return '<button type="button" style="--fc:'+(FEEL_COLORS[tp]||'#C6A15B')+'" data-topic="'+esc(tp)+'"># '+esc(tp)+'</button>'; }).join("")+'</div>';
@@ -1543,9 +1543,11 @@
         return out;
       })();
       var cardState = { t:null, color:0, orn:0, off:0, fpct:100 };
+      function isPoem(t){ return t.door === "shiir" || ((t.type || "").indexOf("شعر") >= 0); }
       function cardBodyText(t){
         var lines = t.body.split("\n").filter(function(l){ return !/^\s*(#[^\s#]+\s*)+$/.test(l); });
         var b = lines.join("\n").replace(/^\s+|\s+$/g,"");
+        if (isPoem(t)) b = b.replace(/\n\s*\n/g, "\n");
         if (b.replace(/\s/g,"").length < 12){ var tt = (t.title || "").replace(/^\s+|\s+$/g,""); if (tt) b = tt; }
         return b;
       }
