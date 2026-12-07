@@ -1259,19 +1259,48 @@
         var heroEl = document.querySelector(".hero");
         var homeEl = document.getElementById("view-home");
         var heroOnScreen = true, unlocked = false;
-        var seaAudio = null;
-        try {
-          seaAudio = new Audio();
-          seaAudio.src = "hero-sea.m4a?v=1";
-          seaAudio.loop = true;
-          seaAudio.preload = "auto";
-          seaAudio.volume = 0.7;
-        } catch(e){}
-        function playSea(){
-          if (!seaAudio) return;
-          var pr = seaAudio.play();
-          if (pr && pr.catch) pr.catch(function(){});
+        var actx = null, seaBuf = null, seaSrc = null, seaBytes = null, seaFetching = false, seaDecoding = false;
+        function fetchSea(){
+          if (seaBytes || seaFetching) return;
+          seaFetching = true;
+          fetch("hero-sea.m4a?v=1").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
+            seaFetching = false;
+            seaBytes = buf;
+            if (actx && unlocked) decodeSea();
+          }).catch(function(){ seaFetching = false; });
         }
+        function onSeaDecoded(audio){
+          if (seaBuf) return;
+          seaDecoding = false;
+          seaBuf = audio;
+          if (unlocked && appliedState === true) ensureSea();
+          requestState();
+        }
+        function decodeSea(){
+          if (!actx || seaBuf || seaDecoding) return;
+          if (!seaBytes){ fetchSea(); return; }
+          seaDecoding = true;
+          try {
+            var dp = actx.decodeAudioData(seaBytes, onSeaDecoded, function(){ seaDecoding = false; });
+            if (dp && dp.then) dp.then(onSeaDecoded).catch(function(){ seaDecoding = false; });
+          } catch(e){ seaDecoding = false; }
+        }
+        function startSeaSrc(){
+          if (!actx || !seaBuf || seaSrc) return;
+          var src = actx.createBufferSource();
+          src.buffer = seaBuf; src.loop = true;
+          var g = actx.createGain(); g.gain.value = 0.7;
+          src.connect(g); g.connect(actx.destination);
+          src.start(0);
+          seaSrc = src;
+        }
+        function ensureSea(){
+          if (!actx) return;
+          if (!seaBuf){ decodeSea(); return; }
+          if (actx.state === "suspended" && actx.resume) actx.resume();
+          startSeaSrc();
+        }
+        fetchSea();
         var appliedState = null, pendingState = null, pendingTimer = null;
         var everShown = false;
         function homeActive(){ return !homeEl || homeEl.classList.contains("on"); }
@@ -1283,10 +1312,10 @@
           appliedState = on;
           if (on){
             hv.classList.add("on"); playHero(); everShown = true;
-            if (unlocked) playSea();
+            if (unlocked) ensureSea();
           } else {
             hv.pause(); if (!everShown) hv.classList.remove("on");
-            if (seaAudio && !seaAudio.paused) seaAudio.pause();
+            if (actx && actx.state === "running" && actx.suspend) actx.suspend();
           }
         }
         function requestState(){
@@ -1307,9 +1336,19 @@
         function unlockSea(){
           if (unlocked) return;
           unlocked = true;
-          playSea();
+          if (!actx){
+            try {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) actx = new AC();
+            } catch(e){}
+          }
+          if (actx){
+            if (actx.state === "suspended" && actx.resume) actx.resume();
+            if (seaBuf){ if (wantPlay()) startSeaSrc(); }
+            else decodeSea();
+          }
           if (wantPlay()){ if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; } doApply(true); }
-          else { if (seaAudio && !seaAudio.paused) seaAudio.pause(); requestState(); }
+          else requestState();
         }
         document.addEventListener("pointerdown", unlockSea);
         document.addEventListener("click", unlockSea);
@@ -1327,10 +1366,7 @@
         }
         setInterval(function(){
           requestState();
-          if (unlocked && seaAudio){
-            if (appliedState === true && seaAudio.paused) playSea();
-            else if (appliedState !== true && !seaAudio.paused) seaAudio.pause();
-          }
+          if (unlocked && actx && appliedState === true) ensureSea();
         }, 1000);
         requestState();
       })();
