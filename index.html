@@ -107,7 +107,8 @@
           linear-gradient(180deg, rgba(8,28,43,.52) 0%, rgba(8,28,43,.18) 34%, rgba(7,59,80,.30) 62%, rgba(8,28,43,.94) 100%);
       }
       .hero .stars{ position:absolute; inset:0; z-index:-1; opacity:.16; }
-      .hero-in{ text-align:center; padding:7.5rem 1.25rem 3.2rem; }
+      .hero-in{ text-align:center; padding:4.4rem 1.25rem 3.2rem; }
+      .hero-panel{ display:inline-block; max-width:min(92vw, 660px); background:rgba(4,26,38,.45); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border:1px solid rgba(198,161,91,.45); border-radius:22px; padding:1.1rem 2rem 1.35rem; box-shadow:0 18px 44px rgba(0,0,0,.35); }
       .hero .seal{ width:92px; height:92px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); box-shadow:0 0 0 6px rgba(198,161,91,.16), 0 14px 34px rgba(0,0,0,.4); margin:0 auto; display:block; }
       .hero h1{
         font-family:var(--font-art); font-weight:700; margin:.4rem 0 0;
@@ -116,7 +117,7 @@
       }
       .hero .tagline{ font-family:var(--font-lit); font-size:clamp(1.15rem, 4.6vw, 1.9rem); line-height:2.1; color:#F1E7CE; max-width:34em; margin:.4rem auto 0; text-shadow:0 2px 18px rgba(0,0,0,.55); }
       .hero .tagline b{ color:var(--gold-w); font-weight:700; }
-      .hero-cta{ display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap; margin-top:2rem; }
+      .hero-cta{ display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap; margin-top:2.6rem; }
       .btn{
         display:inline-flex; align-items:center; gap:.5rem; text-decoration:none; border-radius:999px;
         padding:.72rem 1.7rem; font-size:1rem; font-weight:700; border:1px solid transparent;
@@ -455,8 +456,10 @@
         <div class="veil"></div>
         <div class="stars star-pattern"></div>
         <div class="hero-in">
-          <h1 class="rise in d1">اغتراب</h1>
-          <p class="tagline rise in d2">كلامٌ <b>مَنثورٌ</b> وشِعرٌ <b>مَرصوفٌ</b><br />ومَوعِظةٌ <b>بالِغةٌ</b> ورسالةٌ <b>بَليغة</b></p>
+          <div class="hero-panel">
+            <h1 class="rise in d1">اغتراب</h1>
+            <p class="tagline rise in d2">كلامٌ <b>مَنثورٌ</b> وشِعرٌ <b>مَرصوفٌ</b><br />ومَوعِظةٌ <b>بالِغةٌ</b> ورسالةٌ <b>بَليغة</b></p>
+          </div>
           <div class="hero-cta rise in d3">
             <a class="btn btn-gold" href="#" data-nav="library">استكشف المكتبة</a>
             <a class="btn btn-ghost" href="#" data-nav="search">ابحث عن نص</a>
@@ -1259,48 +1262,19 @@
         var heroEl = document.querySelector(".hero");
         var homeEl = document.getElementById("view-home");
         var heroOnScreen = true, unlocked = false;
-        var actx = null, seaBuf = null, seaSrc = null, seaBytes = null, seaFetching = false, seaDecoding = false;
-        function fetchSea(){
-          if (seaBytes || seaFetching) return;
-          seaFetching = true;
-          fetch("hero-sea.m4a?v=1").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
-            seaFetching = false;
-            seaBytes = buf;
-            if (actx && unlocked) decodeSea();
-          }).catch(function(){ seaFetching = false; });
+        var seaAudio = null;
+        try {
+          seaAudio = new Audio();
+          seaAudio.src = "hero-sea.m4a?v=2";
+          seaAudio.loop = true;
+          seaAudio.preload = "auto";
+          seaAudio.volume = 0.7;
+        } catch(e){}
+        function playSea(){
+          if (!seaAudio) return;
+          var pr = seaAudio.play();
+          if (pr && pr.catch) pr.catch(function(){});
         }
-        function onSeaDecoded(audio){
-          if (seaBuf) return;
-          seaDecoding = false;
-          seaBuf = audio;
-          if (unlocked && appliedState === true) ensureSea();
-          requestState();
-        }
-        function decodeSea(){
-          if (!actx || seaBuf || seaDecoding) return;
-          if (!seaBytes){ fetchSea(); return; }
-          seaDecoding = true;
-          try {
-            var dp = actx.decodeAudioData(seaBytes, onSeaDecoded, function(){ seaDecoding = false; });
-            if (dp && dp.then) dp.then(onSeaDecoded).catch(function(){ seaDecoding = false; });
-          } catch(e){ seaDecoding = false; }
-        }
-        function startSeaSrc(){
-          if (!actx || !seaBuf || seaSrc) return;
-          var src = actx.createBufferSource();
-          src.buffer = seaBuf; src.loop = true;
-          var g = actx.createGain(); g.gain.value = 0.7;
-          src.connect(g); g.connect(actx.destination);
-          src.start(0);
-          seaSrc = src;
-        }
-        function ensureSea(){
-          if (!actx) return;
-          if (!seaBuf){ decodeSea(); return; }
-          if (actx.state === "suspended" && actx.resume) actx.resume();
-          startSeaSrc();
-        }
-        fetchSea();
         var appliedState = null, pendingState = null, pendingTimer = null;
         var everShown = false;
         function homeActive(){ return !homeEl || homeEl.classList.contains("on"); }
@@ -1312,10 +1286,10 @@
           appliedState = on;
           if (on){
             hv.classList.add("on"); playHero(); everShown = true;
-            if (unlocked) ensureSea();
+            if (unlocked) playSea();
           } else {
             hv.pause(); if (!everShown) hv.classList.remove("on");
-            if (actx && actx.state === "running" && actx.suspend) actx.suspend();
+            if (seaAudio && !seaAudio.paused) seaAudio.pause();
           }
         }
         function requestState(){
@@ -1336,19 +1310,9 @@
         function unlockSea(){
           if (unlocked) return;
           unlocked = true;
-          if (!actx){
-            try {
-              var AC = window.AudioContext || window.webkitAudioContext;
-              if (AC) actx = new AC();
-            } catch(e){}
-          }
-          if (actx){
-            if (actx.state === "suspended" && actx.resume) actx.resume();
-            if (seaBuf){ if (wantPlay()) startSeaSrc(); }
-            else decodeSea();
-          }
+          playSea();
           if (wantPlay()){ if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; } doApply(true); }
-          else requestState();
+          else { if (seaAudio && !seaAudio.paused) seaAudio.pause(); requestState(); }
         }
         document.addEventListener("pointerdown", unlockSea);
         document.addEventListener("click", unlockSea);
@@ -1366,7 +1330,10 @@
         }
         setInterval(function(){
           requestState();
-          if (unlocked && actx && appliedState === true) ensureSea();
+          if (unlocked && seaAudio){
+            if (appliedState === true && seaAudio.paused) playSea();
+            else if (appliedState !== true && !seaAudio.paused) seaAudio.pause();
+          }
         }, 1000);
         requestState();
       })();
