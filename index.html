@@ -451,7 +451,7 @@
     <main class="view on" id="view-home">
       <!-- hero -->
       <section class="hero" aria-label="المشهد الافتتاحي">
-        <div class="bgimg"><img src="logo.jpg" alt="" /><video muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="hero.mp4" type="video/mp4" /></video></div>
+        <div class="bgimg"><img src="logo.jpg" alt="" /><video muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="hero.mp4?v=1080a" type="video/mp4" /></video></div>
         <div class="veil"></div>
         <div class="stars star-pattern"></div>
         <div class="hero-in">
@@ -1272,7 +1272,7 @@
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             actx = new AC();
-            fetch("hero-sea.m4a").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
+            fetch("hero-sea.m4a?v=1").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
               return actx.decodeAudioData(buf);
             }).then(function(audio){
               seaBuf = audio;
