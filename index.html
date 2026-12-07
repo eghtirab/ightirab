@@ -564,7 +564,66 @@
       .bcat-card .orn{ color:var(--bc, #D0A148); font-size:1.25rem; }
       .books-crumb{ display:flex; align-items:center; gap:.8rem; margin-bottom:1rem; flex-wrap:wrap; }
       .books-crumb h3{ margin:0; font-family:var(--font-lit); font-size:1.3rem; }
-      .books-crumb .cnt{ color:var(--ink-soft); font-size:.9rem; }
+      
+      /* ===== anasheed (أناشيد) ===== */
+      .nash-band{ max-width:1060px; margin:0 auto; padding:0 1.25rem; }
+      .nash-band-in{ position:relative; text-align:center; padding:2.6rem 1.5rem 2.3rem; border:1px solid rgba(208, 161, 72, .55); border-radius:150px 150px 16px 16px; background:linear-gradient(165deg, #2A1A47 0%, #170D2B 55%, #4B2E83 135%); overflow:hidden; }
+      .nash-band-in::before{ content:""; position:absolute; inset:10px; border:1px solid rgba(208, 161, 72, .25); border-radius:140px 140px 10px 10px; pointer-events:none; }
+      .nash-band-ic{ color:var(--gold); margin-bottom:.4rem; }
+      .nash-band-ic svg{ width:52px; height:52px; }
+      .nash-band-title{ font-family:var(--font-lit); font-size:clamp(1.9rem, 6vw, 2.7rem); color:var(--gold); margin:.2rem 0 .5rem; line-height:1.5; }
+      .nash-band-desc{ color:var(--ink-soft); max-width:34em; margin:0 auto 1.3rem; line-height:1.9; }
+
+      #view-anasheed .wrap{ padding-bottom:8.5rem; }
+      .nash-count{ color:var(--ink-soft); margin:.2rem 0 1rem; }
+      .nash-count b{ color:var(--gold-w); font-weight:700; }
+      .nash-grid{ display:grid; grid-template-columns:1fr; gap:.8rem; padding-bottom:1rem; }
+      @media (min-width:760px){ .nash-grid{ grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); } }
+      .nash-card{ border:1px solid color-mix(in srgb, #7C5CBF 45%, transparent); border-radius:12px; overflow:hidden; display:flex; flex-direction:row; align-items:stretch; background:linear-gradient(150deg, color-mix(in srgb, #4B2E83 38%, #120A24), #170D2B 78%); transition:border-color .25s, box-shadow .25s; }
+      .nash-card.playing{ border-color:var(--gold); box-shadow:0 8px 26px rgba(75, 46, 131, .45); }
+      .nash-cover{ position:relative; width:92px; flex:0 0 92px; aspect-ratio:1/1; background:linear-gradient(150deg, #4B2E83, #2A1A47); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+      .nash-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .nash-cover .nash-fallback{ color:var(--gold); display:flex; }
+      .nash-cover .nash-fallback svg{ width:40px; height:40px; }
+      .nash-play{ position:absolute; inset-inline-end:.45rem; bottom:.45rem; width:2.3rem; height:2.3rem; border-radius:50%; border:1px solid rgba(208,161,72,.8); background:rgba(10, 5, 22, .72); color:var(--gold-w); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+      .nash-play svg{ width:1.05rem; height:1.05rem; }
+      .nash-play:hover{ background:rgba(75, 46, 131, .85); }
+      .nash-info{ padding:.75rem .9rem .85rem; display:flex; flex-direction:column; gap:.3rem; flex:1; min-width:0; }
+      .nash-info h3{ margin:0; font-size:1.02rem; line-height:1.6; }
+      .nash-perf{ color:#C9B8F2; font-size:.85rem; }
+      .nash-meta{ margin-top:auto; display:flex; align-items:center; gap:.7rem; }
+      .nash-dur{ color:var(--ink-soft); font-size:.82rem; font-variant-numeric:tabular-nums; }
+      .nash-eq{ display:none; align-items:flex-end; gap:2.5px; height:14px; }
+      .nash-card.playing .nash-eq{ display:flex; }
+      .nash-eq i{ width:3px; height:5px; background:var(--gold-w); border-radius:2px; animation:nashEq .9s ease-in-out infinite; }
+      .nash-eq i:nth-child(2){ animation-delay:.22s; }
+      .nash-eq i:nth-child(3){ animation-delay:.44s; }
+      .nash-eq i:nth-child(4){ animation-delay:.11s; }
+      .nash-card.paused .nash-eq i{ animation-play-state:paused; }
+      @keyframes nashEq{ 0%,100%{ height:5px; } 50%{ height:14px; } }
+      .nash-empty{ text-align:center; padding:3rem 1rem 3.4rem; color:var(--ink-soft); }
+      .nash-empty .orn{ color:var(--gold); margin-bottom:.7rem; display:flex; justify-content:center; }
+      .nash-empty .orn svg{ width:44px; height:44px; }
+
+      .nash-player{ position:fixed; inset-inline:.7rem; bottom:1rem; max-width:1060px; margin-inline:auto; z-index:70; display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border:1px solid rgba(208,161,72,.6); border-radius:14px; background:linear-gradient(150deg, rgba(42,26,71,.97), rgba(23,13,43,.97)); box-shadow:0 14px 34px rgba(0,0,0,.5); }
+      .nash-player[hidden]{ display:none; }
+      @media (max-width:820px){ .nash-player{ bottom:4.6rem; } .bottomnav button{ min-width:3rem; padding:.35rem .3rem; font-size:.64rem; } }
+      .np-cover{ width:44px; height:44px; flex:0 0 44px; border-radius:8px; object-fit:cover; border:1px solid rgba(208,161,72,.5); }
+      .np-fallback{ width:44px; height:44px; flex:0 0 44px; border-radius:8px; border:1px solid rgba(208,161,72,.5); background:linear-gradient(150deg, #4B2E83, #2A1A47); color:var(--gold); display:flex; align-items:center; justify-content:center; }
+      .np-fallback svg{ width:24px; height:24px; }
+      .np-fallback[hidden]{ display:none; }
+      .np-meta{ flex:0 1 26%; min-width:0; }
+      .np-title{ color:var(--ivory); font-size:.9rem; line-height:1.5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .np-perf{ color:#C9B8F2; font-size:.76rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .np-btn{ flex:0 0 auto; width:2.4rem; height:2.4rem; border-radius:50%; border:1px solid rgba(208,161,72,.55); background:rgba(208,161,72,.1); color:var(--gold-w); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+      .np-btn svg{ width:1.1rem; height:1.1rem; }
+      .np-btn.main{ width:2.8rem; height:2.8rem; background:var(--gold); color:#241203; border-color:var(--gold); }
+      .np-btn.main svg{ width:1.3rem; height:1.3rem; }
+      .np-seek{ flex:1; display:flex; align-items:center; gap:.5rem; min-width:0; }
+      .np-seek span{ color:var(--ink-soft); font-size:.74rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .np-seek input[type="range"]{ flex:1; accent-color:var(--gold); min-width:0; }
+      @media (max-width:560px){ .nash-player{ flex-wrap:wrap; } .np-seek{ flex:1 1 100%; order:9; } }
+.books-crumb .cnt{ color:var(--ink-soft); font-size:.9rem; }
 </style>
   </head>
   <body>
@@ -580,6 +639,7 @@
           <a href="#" class="navlink active" data-nav="home">الرئيسية</a>
           <a href="#" class="navlink" data-nav="library">المكتبة</a>
           <a href="#" class="navlink" data-nav="books">كتبٌ من نور</a>
+            <a href="#" class="navlink" data-nav="anasheed">أناشيد</a>
           <a href="#" class="navlink" data-nav="qalami">بقلمي</a>
           <a href="#" class="navlink" data-nav="search">البحث</a>
           <button type="button" class="linklike" data-nav="favorites">المفضلة</button>
@@ -677,7 +737,19 @@
         </div>
       </section>
 
-      <section class="blk" id="feelings" style="padding-top:1rem">
+            <!-- anasheed band -->
+      <section class="blk" style="padding-top:1rem" aria-label="أناشيد">
+        <div class="nash-band">
+          <div class="nash-band-in">
+            <div class="nash-band-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M17.6 3.4v7.4"/><circle cx="15.7" cy="10.8" r="1.9"/><path d="M17.6 3.4c.9.1 1.7.6 2.2 1.5"/></svg></div>
+            <h2 class="nash-band-title">أناشيد</h2>
+            <p class="nash-band-desc">أناشيدُ تُسمَع بالقلب قبل الأذن — أصواتٌ تُضيء ليالي الاغتراب وتُؤنس وحشة الطريق.</p>
+            <a class="btn btn-gold" href="#" data-nav="anasheed">استمع الآن</a>
+          </div>
+        </div>
+      </section>
+
+<section class="blk" id="feelings" style="padding-top:1rem">
         <div class="wrap">
           <div class="sec-head rise">
             <span class="kicker">موضوعات تفتح أبوابًا</span>
@@ -714,6 +786,7 @@
           <a href="https://t.me/eghtirab1" target="_blank" rel="noopener">تيليجرام اغتراب ‏@eghtirab1</a>
           <a href="#" data-nav="library">المكتبة</a>
           <a href="#" data-nav="books">كتبٌ من نور</a>
+            <a href="#" data-nav="anasheed">أناشيد</a>
           <a href="#" data-nav="favorites">المفضلة</a>
           <button type="button" id="privacyBtn">الخصوصية</button>
           <button type="button" id="adminBtn" style="display:none">دخول المدير</button>
@@ -799,7 +872,20 @@
       </div>
     </main>
 
-    <main class="view" id="view-admin">
+        <main class="view" id="view-anasheed">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker">أصواتٌ تُؤنس الليالي</span>
+          <h2>أناشيد</h2>
+          <p>أناشيدُ مختارة تُسمَع من داخل اغتراب — اضغط تشغيلًا واستمع، فالصوت هنا رفيقُ القراءة وسَكنُ الروح.</p>
+        </div>
+        <div class="books-tools"><input class="admin-input" type="search" id="nashSearch" placeholder="ابحث باسم الأنشودة أو المنشد…" aria-label="بحث في الأناشيد" /></div>
+        <p class="nash-count" id="nashCount"></p>
+        <div id="nashBox"><p class="empty-note">جارٍ تحميل الأناشيد…</p></div>
+      </div>
+    </main>
+
+<main class="view" id="view-admin">
       <div class="wrap admin-wrap">
         <div class="page-head">
           <span class="kicker">للمالك وحده — بمفتاح GitHub الخاص</span>
@@ -931,7 +1017,27 @@
           <div class="admin-status" id="booksStatus" role="status"></div>
         </section>
 
-        <section class="admin-card" aria-labelledby="admCatsH">
+                <section class="admin-card" aria-labelledby="admNashH">
+          <h3 id="admNashH">الأناشيد</h3>
+          <p class="hint">ارفع أنشودة بنفسك من هنا: اختر ملف الـMP3 من جهازك (وغلافًا إن أردت)، واكتب اسمها ومنشدها، ثم اضغط «نشر الأنشودة» — يُرفع الملف إلى مجلد audio في المستودع وتُحدَّث قائمة الأناشيد تلقائيًا بنفس مفتاحك، ويستمع إليها القرّاء من داخل التطبيق.</p>
+          <div id="adminNashList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="nashTitle">اسم الأنشودة</label>
+          <input class="admin-input" type="text" id="nashTitle" />
+          <label class="admin-label" for="nashPerformer">المنشد (اختياري)</label>
+          <input class="admin-input" type="text" id="nashPerformer" />
+          <label class="admin-label" for="nashMp3File">ملف الأنشودة (MP3)</label>
+          <input class="admin-input" type="file" id="nashMp3File" accept="audio/mpeg,.mp3" />
+          <p class="hint" id="nashMp3Info" style="margin:.3rem 0 0"></p>
+          <label class="admin-label" for="nashCoverFile">صورة الغلاف (اختيارية)</label>
+          <input class="admin-input" type="file" id="nashCoverFile" accept="image/*" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="nashAddBtn" style="min-height:2.6rem">نشر الأنشودة</button>
+          </div>
+          <div class="admin-status" id="nashStatus" role="status"></div>
+        </section>
+
+<section class="admin-card" aria-labelledby="admCatsH">
           <h3 id="admCatsH">أقسام الكتب</h3>
           <p class="hint">غيّر اسم أي قسم وسيظهر الاسم الجديد في كل مكان فورًا — الكتب مرتبطة بالقسم نفسه لا باسمه. عند حذف قسم تنتقل كتبه إلى «غير مصنّف» ولا تُحذف أبدًا. كل تعديل هنا يُنشر مباشرة إلى books.json بنفس مفتاحك.</p>
           <div id="adminCatList"></div>
@@ -962,6 +1068,7 @@
         <button type="button" data-nav="search"><span class="ic">⌕</span>البحث</button>
         <button type="button" data-nav="favorites"><span class="ic">♡</span>المفضلة</button>
         <button type="button" data-nav="books"><span class="ic">📖</span>الكتب</button>
+        <button type="button" data-nav="anasheed"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-.12em"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M17.6 3.4v7.4"/><circle cx="15.7" cy="10.8" r="1.9"/><path d="M17.6 3.4c.9.1 1.7.6 2.2 1.5"/></svg></span>أناشيد</button>
         <button type="button" id="refreshBtn"><span class="ic">↻</span>تحديث</button>
       </nav>
     </div>
@@ -1040,6 +1147,18 @@
     <audio id="feelAudio2" src="feel-hanin.mp3" loop preload="none"></audio>
     <audio id="feelAudio3" src="feel-firaq.mp3" loop preload="none"></audio>
     <audio id="feelAudio4" src="feel-ightirab.mp3" loop preload="none"></audio>
+    <audio id="nashAudio" preload="none"></audio>
+    <div class="nash-player" id="nashPlayer" hidden>
+      <img class="np-cover" id="npCover" alt="" hidden />
+      <span class="np-fallback" id="npFallback" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M17.6 3.4v7.4"/><circle cx="15.7" cy="10.8" r="1.9"/><path d="M17.6 3.4c.9.1 1.7.6 2.2 1.5"/></svg></span>
+      <div class="np-meta"><div class="np-title" id="npTitle"></div><div class="np-perf" id="npPerf"></div></div>
+      <button type="button" class="np-btn" id="npPrev" aria-label="الأنشودة السابقة"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+      <button type="button" class="np-btn main" id="npToggle" aria-label="تشغيل أو إيقاف"><svg id="npIcoPlay" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="npIcoPause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+      <button type="button" class="np-btn" id="npNext" aria-label="الأنشودة التالية"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+      <div class="np-seek"><span id="npCur">0:00</span><input type="range" id="npSeek" min="0" max="1000" step="1" value="0" aria-label="موضع التشغيل" /><span id="npTot">0:00</span></div>
+      <button type="button" class="np-btn" id="npClose" aria-label="إغلاق المشغّل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+
     <button type="button" id="feelMuteBtn" aria-label="كتم الموسيقى" title="كتم الموسيقى">
       <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
       <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -1412,6 +1531,7 @@
       }
       function syncFeelMusic(){
         var activeId = feelActiveId();
+        if (activeId && typeof nashStopForFeel === "function") nashStopForFeel();
         ["feelAudio", "feelAudio2", "feelAudio3", "feelAudio4"].forEach(function(id){
           var a = document.getElementById(id); if (!a) return;
           if (id === activeId){
@@ -1756,6 +1876,242 @@
         });
       })();
 
+
+      /* ================= anasheed (أناشيد) ================= */
+      var NASH = null, nashLoading = false, nashQuery = "";
+      var nashIdx = -1, nashSeeking = false;
+      function nashAudio(){ return document.getElementById("nashAudio"); }
+      function fmtDur(s){
+        s = Math.max(0, Math.round(+s || 0));
+        var m = Math.floor(s / 60), r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+      }
+      function nashCountWord(n){ return n === 1 ? "أنشودة واحدة" : n === 2 ? "أنشودتان" : n <= 10 ? n + " أناشيد" : n + " أنشودة"; }
+      var NASH_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M17.6 3.4v7.4"/><circle cx="15.7" cy="10.8" r="1.9"/><path d="M17.6 3.4c.9.1 1.7.6 2.2 1.5"/></svg>';
+      function loadAnasheed(){
+        if (NASH){ renderAnasheed(); renderAdminAnasheed(); return; }
+        if (nashLoading) return;
+        nashLoading = true;
+        fetch("anasheed.json", { cache: "no-cache" })
+          .then(function(r){ return r.ok ? r.json() : { items: [] }; })
+          .catch(function(){ return { items: [] }; })
+          .then(function(j){
+            NASH = (j && j.items) || [];
+            nashLoading = false; renderAnasheed(); renderAdminAnasheed();
+          });
+      }
+      function nashCardHTML(n, i){
+        var a = nashAudio();
+        var cur = i === nashIdx, playing = cur && a && !a.paused;
+        var cover = n.cover ? '<img src="' + esc(n.cover) + '" alt="" loading="lazy" />' : '<span class="nash-fallback">' + NASH_MOON + '</span>';
+        var ico = playing
+          ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+        return '<article class="nash-card' + (cur ? (playing ? " playing" : " playing paused") : "") + '"><div class="nash-cover">' + cover
+          + '<button type="button" class="nash-play" data-nashplay="' + i + '" aria-label="' + (playing ? "إيقاف" : "تشغيل") + ": " + esc(n.title) + '">' + ico + '</button></div>'
+          + '<div class="nash-info"><h3>' + esc(n.title) + '</h3>'
+          + (n.performer ? '<div class="nash-perf">' + esc(n.performer) + '</div>' : '')
+          + '<div class="nash-meta"><span class="nash-dur">' + fmtDur(n.dur) + '</span><span class="nash-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div></div></article>';
+      }
+      function renderAnasheed(){
+        var box = $("#nashBox"); if (!box) return;
+        var cnt = $("#nashCount");
+        if (!NASH){ box.innerHTML = '<p class="empty-note">جارٍ تحميل الأناشيد…</p>'; if (cnt) cnt.innerHTML = ""; return; }
+        var q = norm(nashQuery || "");
+        var list = NASH.map(function(n, i){ return { n: n, i: i }; }).filter(function(x){ return !q || norm(x.n.title + " " + (x.n.performer || "")).indexOf(q) > -1; });
+        if (cnt) cnt.innerHTML = NASH.length ? "في المكتبة الصوتية <b>" + nashCountWord(NASH.length) + "</b>" + (q ? " — نتائج البحث: " + list.length : "") : "";
+        if (!NASH.length){
+          box.innerHTML = '<div class="nash-empty"><div class="orn">' + NASH_MOON + '</div><p>قريبًا تُرفع أول الأناشيد هنا — أناشيدُ تُسمَع بالقلب قبل الأذن، وتُؤنس ليالي اغتراب.</p></div>';
+          return;
+        }
+        box.innerHTML = list.length ? '<div class="nash-grid">' + list.map(function(x){ return nashCardHTML(x.n, x.i); }).join("") + '</div>' : '<p class="empty-note">لا أناشيد تطابق بحثك — جرّب كلمة أخرى.</p>';
+      }
+      function stopFeelForNash(){
+        ["feelAudio", "feelAudio2", "feelAudio3", "feelAudio4"].forEach(function(id){
+          var a = document.getElementById(id); if (!a || a.paused) return;
+          feelFade(a, 0, 300, function(){ a.pause(); });
+        });
+      }
+      function nashStopForFeel(){
+        var a = nashAudio(); if (a && !a.paused) a.pause();
+      }
+      function nashLoad(i, autoplay){
+        if (!NASH || !NASH[i]) return;
+        var a = nashAudio(); if (!a) return;
+        nashIdx = i;
+        var n = NASH[i];
+        if (a.getAttribute("data-nash-src") !== n.file){ a.src = n.file; a.setAttribute("data-nash-src", n.file); }
+        var pl = $("#nashPlayer"); if (pl) pl.hidden = false;
+        var tt = $("#npTitle"); if (tt) tt.textContent = n.title;
+        var pf = $("#npPerf"); if (pf) pf.textContent = n.performer || "";
+        var cv = $("#npCover"), fb = $("#npFallback");
+        if (cv && fb){ if (n.cover){ cv.src = n.cover; cv.hidden = false; fb.hidden = true; } else { cv.hidden = true; cv.removeAttribute("src"); fb.hidden = false; } }
+        var tot = $("#npTot"); if (tot) tot.textContent = fmtDur(n.dur);
+        var cur = $("#npCur"); if (cur) cur.textContent = "0:00";
+        var sk = $("#npSeek"); if (sk) sk.value = 0;
+        if (autoplay){ stopFeelForNash(); var p = a.play(); if (p && p.catch) p.catch(function(){}); }
+        nashSyncUI();
+      }
+      function nashToggle(i){
+        var a = nashAudio(); if (!a) return;
+        if (typeof i === "number" && i !== nashIdx){ nashLoad(i, true); return; }
+        if (nashIdx < 0){ if (NASH && NASH.length) nashLoad(0, true); return; }
+        if (a.paused){ stopFeelForNash(); var p = a.play(); if (p && p.catch) p.catch(function(){}); }
+        else a.pause();
+        nashSyncUI();
+      }
+      function nashStep(d){
+        if (!NASH || !NASH.length) return;
+        var i = nashIdx < 0 ? (d > 0 ? 0 : NASH.length - 1) : (nashIdx + d + NASH.length) % NASH.length;
+        nashLoad(i, true);
+      }
+      function nashSyncUI(){
+        var a = nashAudio(); if (!a) return;
+        var playing = !a.paused && nashIdx >= 0;
+        var ip = $("#npIcoPlay"), ipa = $("#npIcoPause");
+        if (ip) ip.style.display = playing ? "none" : "";
+        if (ipa) ipa.style.display = playing ? "" : "none";
+        renderAnasheed();
+      }
+      function renderAdminAnasheed(){
+        var box = $("#adminNashList"); if (!box) return;
+        if (!NASH){ box.innerHTML = '<p class="hint">جارٍ تحميل قائمة الأناشيد…</p>'; return; }
+        if (!NASH.length){ box.innerHTML = '<p class="hint">لا أناشيد في القائمة بعد — ارفع أول أنشودة من النموذج بالأسفل.</p>'; return; }
+        box.innerHTML = NASH.map(function(n, i){
+          return '<div class="admin-row" style="justify-content:space-between; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0"><span>' + esc(n.title) + (n.performer ? ' — ' + esc(n.performer) : '') + ' <span style="color:var(--gold)">(' + fmtDur(n.dur) + ')</span></span><button type="button" class="btn btn-line" data-delnash="' + i + '" style="min-height:2.2rem">حذف</button></div>';
+        }).join("");
+      }
+      function saveAnasheedToGitHub(msg){
+        return ghPut("anasheed.json", utf8ToBase64(JSON.stringify({ items: NASH || [] }, null, 1)), msg);
+      }
+      function probeMp3Duration(f){
+        return new Promise(function(res){
+          var done = false;
+          function fin(v){ if (done) return; done = true; res(v || 0); }
+          try {
+            var url = URL.createObjectURL(f);
+            var a = new Audio();
+            a.preload = "metadata";
+            a.onloadedmetadata = function(){ var d = isFinite(a.duration) ? Math.round(a.duration) : 0; URL.revokeObjectURL(url); fin(d); };
+            a.onerror = function(){ URL.revokeObjectURL(url); fin(0); };
+            setTimeout(function(){ fin(0); }, 5000);
+            a.src = url;
+          } catch(e){ fin(0); }
+        });
+      }
+      (function(){
+        var a = nashAudio();
+        if (a){
+          a.addEventListener("play", nashSyncUI);
+          a.addEventListener("pause", nashSyncUI);
+          a.addEventListener("ended", function(){ if (NASH && nashIdx >= 0 && nashIdx < NASH.length - 1) nashLoad(nashIdx + 1, true); else nashSyncUI(); });
+          a.addEventListener("loadedmetadata", function(){
+            var tot = $("#npTot"); if (tot && isFinite(a.duration)) tot.textContent = fmtDur(a.duration);
+            if (NASH && NASH[nashIdx] && !NASH[nashIdx].dur && isFinite(a.duration)) NASH[nashIdx].dur = Math.round(a.duration);
+          });
+          a.addEventListener("timeupdate", function(){
+            if (nashSeeking) return;
+            var cur = $("#npCur"), sk = $("#npSeek");
+            if (cur) cur.textContent = fmtDur(a.currentTime);
+            if (sk && isFinite(a.duration) && a.duration > 0) sk.value = Math.round(a.currentTime / a.duration * 1000);
+          });
+        }
+        var sk = $("#npSeek");
+        if (sk){
+          sk.addEventListener("input", function(){
+            nashSeeking = true;
+            if (a && isFinite(a.duration) && a.duration > 0){ var cur = $("#npCur"); if (cur) cur.textContent = fmtDur(a.duration * sk.value / 1000); }
+          });
+          sk.addEventListener("change", function(){
+            if (a && isFinite(a.duration) && a.duration > 0) a.currentTime = a.duration * sk.value / 1000;
+            nashSeeking = false;
+          });
+        }
+        var tg = $("#npToggle"); if (tg) tg.addEventListener("click", function(){ nashToggle(); });
+        var pv = $("#npPrev"); if (pv) pv.addEventListener("click", function(){ nashStep(-1); });
+        var nx = $("#npNext"); if (nx) nx.addEventListener("click", function(){ nashStep(1); });
+        var cl = $("#npClose");
+        if (cl) cl.addEventListener("click", function(){
+          if (a){ a.pause(); a.removeAttribute("src"); a.removeAttribute("data-nash-src"); a.load(); }
+          nashIdx = -1;
+          var pl = $("#nashPlayer"); if (pl) pl.hidden = true;
+          nashSyncUI();
+        });
+        document.addEventListener("click", function(e){
+          var ply = e.target.closest("[data-nashplay]");
+          if (ply){ nashToggle(+ply.getAttribute("data-nashplay")); return; }
+          var del = e.target.closest("[data-delnash]");
+          if (del && NASH){
+            var di = +del.getAttribute("data-delnash");
+            var gone = NASH.splice(di, 1)[0];
+            if (di === nashIdx){
+              if (a){ a.pause(); a.removeAttribute("src"); a.removeAttribute("data-nash-src"); a.load(); }
+              nashIdx = -1;
+              var pl3 = $("#nashPlayer"); if (pl3) pl3.hidden = true;
+            } else if (di < nashIdx) nashIdx--;
+            adminStatus("nashStatus", "جارٍ حذف الأنشودة ونشر القائمة…", "busy");
+            var jobs = [];
+            if (gone && gone.file && gone.file.indexOf("audio/") === 0) jobs.push(ghDeleteFile(gone.file, "Delete nasheed file: " + gone.title).catch(function(){ return null; }));
+            if (gone && gone.cover && gone.cover.indexOf("audio/") === 0) jobs.push(ghDeleteFile(gone.cover, "Delete nasheed cover: " + gone.title).catch(function(){ return null; }));
+            Promise.all(jobs).then(function(){ return saveAnasheedToGitHub("Remove nasheed: " + (gone ? gone.title : "")); })
+            .then(function(){
+              adminStatus("nashStatus", "تم حذف الأنشودة وملفها ونشر القائمة.", "ok"); renderAdminAnasheed(); renderAnasheed(); nashSyncUI();
+            }).catch(function(err){ adminStatus("nashStatus", "تعذّر النشر: " + err.message, "err"); });
+          }
+        });
+        var ns = $("#nashSearch");
+        if (ns) ns.addEventListener("input", function(){ nashQuery = this.value; renderAnasheed(); });
+        var mp3Input = $("#nashMp3File");
+        if (mp3Input) mp3Input.addEventListener("change", function(){
+          var f = this.files && this.files[0], info = $("#nashMp3Info");
+          if (!f || !info) return;
+          var mb = (f.size / 1048576).toFixed(1);
+          info.textContent = f.size > 25 * 1048576
+            ? "الملف كبير (" + mb + " ميغابايت) — الرفع من الهاتف قد يطول، ويُفضَّل ألا يتجاوز ٢٥ ميغابايت."
+            : "الملف المختار: " + f.name + " (" + mb + " ميغابايت)";
+        });
+        var add = $("#nashAddBtn");
+        if (add) add.addEventListener("click", function(){
+          var title = $("#nashTitle").value.trim();
+          var mp3F = mp3Input && mp3Input.files && mp3Input.files[0];
+          if (!title){ adminStatus("nashStatus", "اكتب اسم الأنشودة أولًا.", "err"); return; }
+          if (!mp3F){ adminStatus("nashStatus", "اختر ملف الأنشودة (MP3) أولًا.", "err"); return; }
+          if (!getToken()){ adminStatus("nashStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+          add.disabled = true;
+          var coverEl = $("#nashCoverFile");
+          var coverF = coverEl && coverEl.files && coverEl.files[0];
+          var mp3Path = "audio/" + safeFileName(mp3F, "nash").replace(/\.[a-z0-9]+$/, "") + ".mp3";
+          var coverPath = coverF ? "audio/covers/" + safeFileName(coverF, "cover").replace(/\.[a-z0-9]+$/, "") + ".jpg" : "";
+          adminStatus("nashStatus", "جارٍ رفع ملف الأنشودة… قد يطول مع الملفات الكبيرة، لا تغلق الصفحة.", "busy");
+          fileToBase64(mp3F)
+            .then(function(b64){ return ghPut(mp3Path, b64, "Upload nasheed file: " + title); })
+            .then(function(){
+              if (!coverF) return null;
+              adminStatus("nashStatus", "جارٍ رفع الغلاف…", "busy");
+              return coverToBase64(coverF).then(function(b64){ return ghPut(coverPath, b64, "Upload nasheed cover: " + title); });
+            })
+            .then(function(){ return probeMp3Duration(mp3F); })
+            .then(function(dur){
+              if (!NASH) NASH = [];
+              NASH.push({ id: "n" + Date.now(), title: title, performer: $("#nashPerformer").value.trim(), cover: coverPath, file: mp3Path, dur: dur || 0 });
+              adminStatus("nashStatus", "جارٍ نشر قائمة الأناشيد…", "busy");
+              return saveAnasheedToGitHub("Add nasheed: " + title);
+            })
+            .then(function(){
+              adminStatus("nashStatus", "تم — نُشرت الأنشودة وأصبحت في «أناشيد».", "ok");
+              ["nashTitle", "nashPerformer"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
+              if (mp3Input) mp3Input.value = "";
+              if (coverEl) coverEl.value = "";
+              var info = $("#nashMp3Info"); if (info) info.textContent = "";
+              add.disabled = false;
+              renderAdminAnasheed(); renderAnasheed();
+            })
+            .catch(function(err){
+              add.disabled = false;
+              adminStatus("nashStatus", "تعذّر النشر: " + err.message, "err");
+            });
+        });
+      })();
       /* ================= navigation ================= */
       function showViewCore(v){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
@@ -1770,6 +2126,7 @@
         window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
         if (v==="library") renderLibrary();
         if (v==="books") loadBooks();
+        if (v==="anasheed") loadAnasheed();
         if (v==="favorites") renderFavorites();
         if (v==="admin") renderAdmin();
         observeRise();
@@ -2130,7 +2487,7 @@
         requestState();
       })();
       function renderAdmin(){
-        loadBooks(); renderAdminBooks();
+        loadBooks(); renderAdminBooks(); loadAnasheed();
         var has = !!getToken();
         var ts = $("#tokenState");
         ts.textContent = has ? "المفتاح محفوظ في هذا الجهاز — يمكنك النشر." : "لا يوجد مفتاح محفوظ في هذا الجهاز بعد.";
