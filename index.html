@@ -242,6 +242,8 @@
       #libGrid.door-mawris .tcard{ background:linear-gradient(120deg,#0C2B23,#164A40 65%,#1B5A4C); border-color:#3E9B7F; }
       #libGrid.feel-mode .tcard{ background:#3A231C; background:linear-gradient(120deg, color-mix(in srgb, var(--feel) 36%, black), color-mix(in srgb, var(--feel) 55%, black) 55%, color-mix(in srgb, var(--feel) 33%, black)); border-color:var(--feel); }
       #libGrid.feel-mode .tcard .door-tag{ color:var(--feel); }
+      .back-btn{ position:fixed; top:76px; inset-inline-start:12px; z-index:70; align-items:center; gap:.35rem; background:rgba(8,28,43,.94); color:var(--gold-w); border:1px solid var(--gold); border-radius:999px; padding:.5rem 1.15rem; font-family:var(--font-lit); font-size:.98rem; font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+      .back-btn:active{ transform:scale(.97); }
       #view-library.bg-nathr{ background:linear-gradient(160deg,#2A2013,#191207); }
       #view-library.bg-shiir{ background:linear-gradient(160deg,#050F18,#03090F); }
       #view-library.bg-mawris{ background:linear-gradient(160deg,#07120E,#040B08); }
@@ -435,6 +437,7 @@
         </nav>
       </div>
     </header>
+    <button type="button" id="backBtn" class="back-btn" style="display:none">↩ رجوع</button>
 
     <!-- ======= HOME ======= -->
     <main class="view on" id="view-home">
@@ -1049,9 +1052,9 @@
       }
 
       /* ================= navigation ================= */
-      function showView(v){
-        if (v==="search"){ showView("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
-        if (v==="qalami"){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=true; state.query=""; showView("library"); return; }
+      function showViewCore(v){
+        if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
+        if (v==="qalami"){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=true; state.query=""; showViewCore("library"); return; }
         state.view = v;
         $$(".view").forEach(function(el){ el.classList.remove("on"); });
         var ve = $("#view-"+v); if (ve) ve.classList.add("on");
@@ -1065,6 +1068,36 @@
         if (v==="admin") renderAdmin();
         observeRise();
       }
+
+      /* ================= back button ================= */
+      var navStack = [];
+      var navBusy = false;
+      function snapshotPlace(){
+        return { view: state.view, y: window.scrollY || 0, lib: { door: state.door, topic: state.topic, author: state.author, ownOnly: state.ownOnly, query: state.query } };
+      }
+      function updateBackBtn(){
+        var b = document.getElementById("backBtn"); if (!b) return;
+        b.style.display = (navStack.length || (state.view && state.view !== "home")) ? "inline-flex" : "none";
+      }
+      function showView(v){
+        var target = (v === "search") ? "home" : (v === "qalami" ? "library" : v);
+        if (!navBusy && target !== state.view){ navStack.push(snapshotPlace()); if (navStack.length > 30) navStack.shift(); }
+        showViewCore(v);
+        updateBackBtn();
+      }
+      function goBack(){
+        var p = navStack.pop();
+        if (!p){
+          if (state.view !== "home"){ navBusy = true; showViewCore("home"); navBusy = false; }
+          updateBackBtn(); return;
+        }
+        if (p.view === "library" && p.lib){ state.door = p.lib.door; state.topic = p.lib.topic; state.author = p.lib.author; state.ownOnly = p.lib.ownOnly; state.query = p.lib.query; }
+        navBusy = true; showViewCore(p.view); navBusy = false;
+        setTimeout(function(){ window.scrollTo(0, p.y || 0); }, 40);
+        updateBackBtn();
+      }
+      var bbEl = document.getElementById("backBtn");
+      if (bbEl) bbEl.addEventListener("click", function(e){ e.preventDefault(); goBack(); });
 
       /* reveal on scroll */
       var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){
@@ -1097,7 +1130,7 @@
           return;
         }
       });
-      $("#readerBack").addEventListener("click", function(e){ e.preventDefault(); showView(state.readerFrom==="reader" ? "library" : state.readerFrom); });
+      $("#readerBack").addEventListener("click", function(e){ e.preventDefault(); if (navStack.length){ goBack(); } else { showViewCore(state.readerFrom==="reader" ? "library" : state.readerFrom); updateBackBtn(); } });
       $("#homeSearchForm").addEventListener("submit", function(e){ e.preventDefault(); runHomeSearch($("#homeSearchInput").value); });
       var homeSearchDeb;
       $("#homeSearchInput").addEventListener("input", function(e){ clearTimeout(homeSearchDeb); homeSearchDeb = setTimeout(function(){ runHomeSearch(e.target.value); }, 350); });
