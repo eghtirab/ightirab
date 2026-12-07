@@ -93,5 +93,15 @@
    "name": "غير مصنّف"
   }
  ],
- "books": []
+ "books": [
+  {
+   "id": "b1796626931853",
+   "title": "وحي القلم",
+   "author": "مصطفى صادق الرافعي",
+   "desc": "",
+   "cover": "",
+   "file": "books/book-mxcxa84g.pdf",
+   "category": "adab"
+  }
+ ]
 }
