@@ -1548,7 +1548,7 @@
       /* prefer the live data.json published by the admin panel (GitHub Pages) over the embedded copy */
       if (window.fetch){
         try {
-          fetch("data.json", { cache: "no-store" })
+          fetch("data.json", { cache: "no-cache" })
             .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.json(); })
             .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); openFromHash(); } })
             .catch(function(){});
