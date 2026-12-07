@@ -739,7 +739,7 @@
         <div class="card-ctl"><h4>اللون</h4><div class="swatches" id="cardSwatches"></div></div>
         <div class="card-ctl"><h4>الزخرفة (٥٤ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
         <div class="card-btns">
-          <button type="button" class="btn gold" id="cardShareBtn">مشاركة الصورة</button>
+          <button type="button" class="btn gold" id="cardShareBtn">مشاركة الرابط</button>
           <button type="button" class="btn" id="cardDlBtn">تنزيل الصورة</button>
           <button type="button" class="btn" id="cardTextBtn">مشاركة النص</button>
           <button type="button" class="btn" id="cardCloseBtn">إغلاق</button>
@@ -1415,10 +1415,12 @@
       $("#adminBtn").addEventListener("click", function(){ showView("admin"); });
         function revealAdminBtn(){ try { var tk = localStorage.getItem(TOKEN_KEY); var b = $("#adminBtn"); if (b) b.style.display = tk ? "" : "none"; } catch(e){} }
         revealAdminBtn();
-        if (location.hash === "#admin"){ showView("admin"); }
+        if (location.hash === "#admin"){ showView("admin"); } openFromHash();
 
 
       /* ================= init ================= */
+      var deepLinkDone = false;
+      function openFromHash(){ if (deepLinkDone) return; var m = /^#t=(\d+)$/.exec(location.hash || ""); if (!m){ deepLinkDone = true; return; } var id = parseInt(m[1], 10); if (byId(id)){ deepLinkDone = true; openReader(id); } }
       renderDaily(); renderDoors(); renderQalami(); renderFeelings(); renderLatest();
       syncFavUI(); observeRise();
       /* prefer the live data.json published by the admin panel (GitHub Pages) over the embedded copy */
@@ -1426,7 +1428,7 @@
         try {
           fetch("data.json", { cache: "no-store" })
             .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.json(); })
-            .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); } })
+            .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); openFromHash(); } })
             .catch(function(){});
         } catch(e){}
       }
@@ -1575,6 +1577,16 @@
         return cv;
       }
       function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
+      function textLink(t){ return location.href.split("#")[0] + "#t=" + t.id; }
+      function shareCardLink(){
+        var t = cardState.t; if (!t) return;
+        var url = textLink(t);
+        var txt = cardBodyText(t); var an = attrib(t); if (an) txt += "\n— " + an;
+        if (window.IghtirabNative && IghtirabNative.share){ try { IghtirabNative.share("اغتراب", txt, url); return; } catch(e){} }
+        if (navigator.share){ navigator.share({ title: "اغتراب", text: txt, url: url }).catch(function(){}); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ toast("تم نسخ رابط النص"); }, function(){ toast("رابط النص: " + url); }); return; }
+        toast("رابط النص: " + url);
+      }
       function showCardResult(cv){ var img = $("#cardResult"); if (!img) return; img.src = cv.toDataURL("image/png"); img.classList.add("on"); var h = $("#cardHint"); if (h) h.classList.add("on"); setTimeout(function(){ img.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, 60); }
       async function shareCardImage(){
         var cv; try { cv = await renderCardCanvas(); } catch(e){ toast("تعذّر تجهيز الصورة"); return; } showCardResult(cv);
@@ -1588,7 +1600,7 @@
       }
       function downloadCard(blob){
         if (blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = cardFileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
-        renderCardCanvas().then(function(cv){ showCardResult(cv); cv.toBlob(function(b){ downloadCard(b); }, "image/png"); }).catch(function(){ toast("تعذّر تجهيز الصورة"); });
+        renderCardCanvas().then(function(cv){ showCardResult(cv); if (window.IghtirabNative && IghtirabNative.saveImage){ try { IghtirabNative.saveImage(cv.toDataURL("image/png"), cardFileName()); toast("تم تنزيل الصورة"); return; } catch(e){} } cv.toBlob(function(b){ downloadCard(b); }, "image/png"); }).catch(function(){ toast("تعذّر تجهيز الصورة"); });
       }
     
 document.addEventListener("click", function(e){
@@ -1598,7 +1610,7 @@ document.addEventListener("click", function(e){
         if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
         if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
-        if (e.target.closest("#cardShareBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); shareCardImage(); return; }
+        if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
         if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = t.body + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
       });
       })();
