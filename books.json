@@ -138,6 +138,15 @@
    "cover": "books/covers/cover-mxds867b.jpg",
    "file": "books/book-mxds867b.pdf",
    "category": "adab"
+  },
+  {
+   "id": "b1796685827640",
+   "title": "حديث القمر",
+   "author": "مصطفى صادق الرافعي",
+   "desc": "",
+   "cover": "books/covers/cover-mxdwccx1.jpg",
+   "file": "books/book-mxdwccx1.pdf",
+   "category": "adab"
   }
  ]
 }
