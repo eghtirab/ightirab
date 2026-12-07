@@ -432,7 +432,7 @@
       #feelMuteBtn.muted .ic-off{ display:block; }
       @media (min-width:861px){ #feelMuteBtn{ bottom:26px; } }
 
-      /* ===== books (كتبٌ قيّمة) ===== */
+      /* ===== books (كتبٌ من نور) ===== */
       .books-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:1.1rem; padding-bottom:1rem; }
       @media (min-width:760px){ .books-grid{ grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); } }
       .book-card{ border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; background:color-mix(in srgb, var(--teal) 5%, transparent); }
@@ -446,6 +446,25 @@
       .book-frame{ width:100%; height:72vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
       .books-empty{ text-align:center; padding:3rem 1rem 3.4rem; color:var(--ink-soft); }
       .books-empty .orn{ font-size:1.7rem; color:var(--gold); margin-bottom:.7rem; }
+
+      .books-band{ max-width:1060px; margin:0 auto; padding:0 1.25rem; }
+      .books-band-in{ position:relative; text-align:center; padding:2.6rem 1.5rem 2.3rem; border:1px solid rgba(198,161,91,.55); border-radius:150px 150px 16px 16px; background:linear-gradient(165deg, #0B3050 0%, #081C2B 55%, #164A40 130%); overflow:hidden; }
+      .books-band-in::before{ content:""; position:absolute; inset:10px; border:1px solid rgba(198,161,91,.25); border-radius:140px 140px 10px 10px; pointer-events:none; }
+      .books-band-ic{ color:var(--gold); margin-bottom:.4rem; }
+      .books-band-ic svg{ width:52px; height:52px; }
+      .books-band-title{ font-family:var(--font-lit); font-size:clamp(1.9rem, 6vw, 2.7rem); color:var(--gold); margin:.2rem 0 .5rem; line-height:1.5; }
+      .books-band-desc{ color:var(--ink-soft); max-width:34em; margin:0 auto 1.3rem; line-height:1.9; }
+
+      .books-tools{ margin-bottom:1.1rem; }
+      .bcat-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:1rem; padding-bottom:1rem; }
+      @media (min-width:760px){ .bcat-grid{ grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); } }
+      .bcat-card{ border:1px solid color-mix(in srgb, var(--bc, #C6A15B) 55%, transparent); background:linear-gradient(150deg, color-mix(in srgb, var(--bc, #C6A15B) 20%, #081C2B), #081C2B 72%); border-radius:12px; padding:1.25rem 1rem 1.1rem; text-align:center; cursor:pointer; color:var(--ink); font-family:inherit; width:100%; }
+      .bcat-card h3{ font-family:var(--font-lit); margin:.25rem 0 .3rem; font-size:1.18rem; line-height:1.6; color:#F5F0E6; }
+      .bcat-card .cnt{ color:var(--bc, #C6A15B); font-size:.86rem; }
+      .bcat-card .orn{ color:var(--bc, #C6A15B); font-size:1.25rem; }
+      .books-crumb{ display:flex; align-items:center; gap:.8rem; margin-bottom:1rem; flex-wrap:wrap; }
+      .books-crumb h3{ margin:0; font-family:var(--font-lit); font-size:1.3rem; }
+      .books-crumb .cnt{ color:var(--ink-soft); font-size:.9rem; }
 </style>
   </head>
   <body>
@@ -460,7 +479,7 @@
         <nav class="mainnav" aria-label="التنقل الرئيسي">
           <a href="#" class="navlink active" data-nav="home">الرئيسية</a>
           <a href="#" class="navlink" data-nav="library">المكتبة</a>
-          <a href="#" class="navlink" data-nav="books">كتبٌ قيّمة</a>
+          <a href="#" class="navlink" data-nav="books">كتبٌ من نور</a>
           <a href="#" class="navlink" data-nav="qalami">بقلمي</a>
           <a href="#" class="navlink" data-nav="search">البحث</a>
           <button type="button" class="linklike" data-nav="favorites">المفضلة</button>
@@ -535,6 +554,18 @@
       </section>
 
       <!-- feelings -->
+      <!-- books band -->
+      <section class="blk" style="padding-top:1rem" aria-label="كتبٌ من نور">
+        <div class="books-band">
+          <div class="books-band-in">
+            <div class="books-band-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2.2-8-2.2v14.4c3.8 0 6.2.6 8 2.2 1.8-1.6 4.2-2.2 8-2.2V3.8c-3.8 0-6.2.6-8 2.2z"/><path d="M12 6v14.4"/></svg></div>
+            <h2 class="books-band-title">كتبٌ من نور</h2>
+            <p class="books-band-desc">مكتبةٌ منتقاة من الكتب القيّمة، تُفتح وتُقرأ هنا في اغتراب — كتابٌ يضيء الطريق، ورفيقٌ يليق بساعات القراءة.</p>
+            <a class="btn btn-gold" href="#" data-nav="books">ادخل المكتبة</a>
+          </div>
+        </div>
+      </section>
+
       <section class="blk" id="feelings" style="padding-top:1rem">
         <div class="wrap">
           <div class="sec-head rise">
@@ -571,7 +602,7 @@
           <a href="https://www.instagram.com/eghtirab.1" target="_blank" rel="noopener">إنستغرام اغتراب ‏@eghtirab.1</a>
           <a href="https://t.me/eghtirab1" target="_blank" rel="noopener">تيليجرام اغتراب ‏@eghtirab1</a>
           <a href="#" data-nav="library">المكتبة</a>
-          <a href="#" data-nav="books">كتبٌ قيّمة</a>
+          <a href="#" data-nav="books">كتبٌ من نور</a>
           <a href="#" data-nav="favorites">المفضلة</a>
           <button type="button" id="privacyBtn">الخصوصية</button>
           <button type="button" id="adminBtn" style="display:none">دخول المدير</button>
@@ -632,9 +663,10 @@
       <div class="wrap">
         <div class="page-head">
           <span class="kicker">مكتبة اغتراب</span>
-          <h2>كتبٌ قيّمة</h2>
+          <h2>كتبٌ من نور</h2>
           <p>كتبٌ مختارة بعناية لقرّاء اغتراب — تُفتح وتُقرأ هنا داخل الموقع، ولا يُنزَّل أيّ كتابٍ إلا حين تختاره.</p>
         </div>
+        <div class="books-tools"><input class="admin-input" type="search" id="booksSearch" placeholder="ابحث بعنوان الكتاب أو اسم المؤلف…" aria-label="بحث في الكتب" /></div>
         <div id="booksBox"><p class="empty-note">جارٍ تحميل الكتب…</p></div>
       </div>
     </main>
@@ -763,24 +795,41 @@
         </section>
 
         <section class="admin-card" aria-labelledby="admBooksH">
-          <h3 id="admBooksH">كتبٌ قيّمة</h3>
-          <p class="hint">أضف كتابًا برابط ملفه (PDF) ورابط غلافه. ملفات الكتب نفسها تُرفع إلى مجلد books في المستودع — أرسلها لي إن أردت أن أرفعها لك — ثم ضع رابطها هنا. الحفظ من هذا القسم ينشر قائمة الكتب مباشرة إلى books.json.</p>
+          <h3 id="admBooksH">كتبٌ من نور</h3>
+          <p class="hint">ارفع كتابًا بنفسك من هنا: اختر ملف الـPDF من جهازك (وغلافًا إن أردت)، واكتب عنوانه ومؤلفه، ثم اضغط «نشر الكتاب» — يُرفع الملف إلى المستودع وتُحدَّث قائمة الكتب تلقائيًا بنفس مفتاحك.</p>
           <div id="adminBookList"></div>
           <div class="divider" aria-hidden="true"><span>✦</span></div>
           <label class="admin-label" for="bkTitle">عنوان الكتاب</label>
           <input class="admin-input" type="text" id="bkTitle" />
           <label class="admin-label" for="bkAuthor">المؤلف</label>
           <input class="admin-input" type="text" id="bkAuthor" />
-          <label class="admin-label" for="bkDesc">وصف قصير</label>
+          <label class="admin-label" for="bkDesc">وصف قصير (اختياري)</label>
           <textarea class="admin-textarea" id="bkDesc" style="min-height:4rem"></textarea>
-          <label class="admin-label" for="bkCover">رابط الغلاف (اختياري)</label>
-          <input class="admin-input" type="url" id="bkCover" dir="ltr" style="text-align:left" placeholder="books/cover.jpg أو https://…" />
-          <label class="admin-label" for="bkFile">رابط الكتاب (PDF)</label>
-          <input class="admin-input" type="url" id="bkFile" dir="ltr" style="text-align:left" placeholder="books/اسم-الكتاب.pdf أو https://…" />
+          <label class="admin-label" for="bkCat">قسم الكتاب</label>
+          <select class="admin-select" id="bkCat"></select>
+          <input class="admin-input" type="text" id="bkCatNew" placeholder="اسم القسم الجديد" hidden />
+          <label class="admin-label" for="bkPdfFile">ملف الكتاب (PDF)</label>
+          <input class="admin-input" type="file" id="bkPdfFile" accept="application/pdf,.pdf" />
+          <p class="hint" id="bkPdfInfo" style="margin:.3rem 0 0"></p>
+          <label class="admin-label" for="bkCoverFile">صورة الغلاف (اختيارية)</label>
+          <input class="admin-input" type="file" id="bkCoverFile" accept="image/*" />
           <div class="admin-row">
-            <button type="button" class="btn btn-teal" id="bkAddBtn" style="min-height:2.6rem">＋ إضافة الكتاب ونشر القائمة</button>
+            <button type="button" class="btn btn-teal" id="bkAddBtn" style="min-height:2.6rem">نشر الكتاب</button>
           </div>
           <div class="admin-status" id="booksStatus" role="status"></div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="admCatsH">
+          <h3 id="admCatsH">أقسام الكتب</h3>
+          <p class="hint">غيّر اسم أي قسم وسيظهر الاسم الجديد في كل مكان فورًا — الكتب مرتبطة بالقسم نفسه لا باسمه. عند حذف قسم تنتقل كتبه إلى «غير مصنّف» ولا تُحذف أبدًا. كل تعديل هنا يُنشر مباشرة إلى books.json بنفس مفتاحك.</p>
+          <div id="adminCatList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="bkNewCatName">اسم قسم جديد</label>
+          <input class="admin-input" type="text" id="bkNewCatName" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="bkCatAddBtn" style="min-height:2.6rem">＋ إضافة القسم</button>
+          </div>
+          <div class="admin-status" id="catStatus" role="status"></div>
         </section>
 
         <div class="admin-publish">
@@ -1197,8 +1246,30 @@
         });
       })();
 
-      /* ================= books (كتبٌ قيّمة) ================= */
+      /* ================= books (كتبٌ من نور) ================= */
       var BOOKS = null, booksLoading = false;
+      var DEFAULT_BOOK_CATS = [
+        { id: "adab", name: "الأدب والنثر" }, { id: "shiir", name: "الشعر والدواوين" },
+        { id: "shawq", name: "الشوق والحنين" }, { id: "hubb", name: "الحب والغزل" },
+        { id: "firaq", name: "الفراق والفقد" }, { id: "sabr", name: "الصبر والسلوان" },
+        { id: "yaqin", name: "اليقين والإيمان" }, { id: "dua", name: "الدعاء والروحانيات" },
+        { id: "waaz", name: "الوعظ والإرشاد" }, { id: "hikam", name: "الحكم والأمثال" },
+        { id: "rasail", name: "الرسائل الأدبية" }, { id: "riwaya", name: "الروايات والقصص" },
+        { id: "khawatir", name: "الخواطر" }, { id: "watan", name: "الوطن والاغتراب" },
+        { id: "sira", name: "السيرة والتاريخ" }, { id: "turath", name: "التراث والكلاسيكيات" },
+        { id: "balagha", name: "البلاغة والنقد" }, { id: "lugha", name: "اللغة وعلومها" },
+        { id: "fikr", name: "الفكر والفلسفة" }, { id: "tasawwuf", name: "التصوف" },
+        { id: "rihlat", name: "أدب الرحلات" }, { id: "mudhakkirat", name: "المذكرات واليوميات" },
+        { id: "misc", name: "غير مصنّف" }
+      ];
+      var BOOK_CATS = DEFAULT_BOOK_CATS.slice();
+      var BOOK_CAT_COLORS = ["#C6A15B", "#36B8B8", "#E07856", "#7FB069", "#B583C7", "#5B8DC9", "#D4A24E", "#4FA3A5", "#C96F4A", "#8A9B5C", "#A26769", "#669BBC"];
+      var booksCat = "home", booksQuery = "";
+      function catName(id){
+        var c = BOOK_CATS.filter(function(x){ return x.id === id; })[0];
+        return c ? c.name : "غير مصنّف";
+      }
+      function bookCountWord(n){ return n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : n <= 10 ? n + " كتب" : n + " كتابًا"; }
       function loadBooks(){
         if (BOOKS){ renderBooks(); renderAdminBooks(); return; }
         if (booksLoading) return;
@@ -1206,7 +1277,21 @@
         fetch("books.json", { cache: "no-cache" })
           .then(function(r){ return r.ok ? r.json() : { books: [] }; })
           .catch(function(){ return { books: [] }; })
-          .then(function(j){ BOOKS = (j && j.books) || []; booksLoading = false; renderBooks(); renderAdminBooks(); });
+          .then(function(j){
+            BOOKS = (j && j.books) || [];
+            if (j && j.categories && j.categories.length){
+              BOOK_CATS = j.categories.map(function(c, i){ return typeof c === "string" ? { id: "c" + (i + 1), name: c } : c; });
+            }
+            if (!BOOK_CATS.some(function(c){ return c.id === "misc"; })) BOOK_CATS.push({ id: "misc", name: "غير مصنّف" });
+            BOOKS.forEach(function(b){
+              if (!b.category){ b.category = "misc"; return; }
+              if (!BOOK_CATS.some(function(c){ return c.id === b.category; })){
+                var m = BOOK_CATS.filter(function(c){ return c.name === b.category; })[0];
+                b.category = m ? m.id : "misc";
+              }
+            });
+            booksLoading = false; renderBooks(); renderAdminBooks();
+          });
       }
       function bookCardHTML(b){
         var cover = b.cover ? '<img src="' + esc(b.cover) + '" alt="" loading="lazy" />' : '<span class="bk-fallback">✦</span>';
@@ -1218,11 +1303,33 @@
       function renderBooks(){
         var box = $("#booksBox"); if (!box) return;
         if (!BOOKS){ box.innerHTML = '<p class="empty-note">جارٍ تحميل الكتب…</p>'; return; }
+        var q = norm(booksQuery || "");
+        if (q){
+          var res = BOOKS.filter(function(b){ return norm(b.title + " " + (b.author || "")).indexOf(q) > -1; });
+          box.innerHTML = '<div class="books-crumb"><button type="button" class="btn btn-line" data-bhome="1">✦ كل الأقسام</button><span class="cnt">نتائج البحث: ' + res.length + '</span></div>'
+            + (res.length ? '<div class="books-grid">' + res.map(bookCardHTML).join("") + '</div>' : '<p class="empty-note">لا كتب تطابق بحثك — جرّب كلمة أخرى.</p>');
+          return;
+        }
         if (!BOOKS.length){
           box.innerHTML = '<div class="books-empty"><div class="orn">✦</div><p>قريبًا تُرفع أول الكتب هنا — كتبٌ مختارة تستحق القراءة، تُفتح وتُقرأ من داخل اغتراب.</p></div>';
           return;
         }
-        box.innerHTML = '<div class="books-grid">' + BOOKS.map(bookCardHTML).join("") + '</div>';
+        if (booksCat === "home"){
+          var counts = {};
+          BOOKS.forEach(function(b){ var c = b.category || "misc"; counts[c] = (counts[c] || 0) + 1; });
+          var order = BOOK_CATS.filter(function(c){ return counts[c.id]; });
+          Object.keys(counts).forEach(function(id){ if (!order.some(function(c){ return c.id === id; })) order.push({ id: id, name: catName(id) }); });
+          var all = '<button type="button" class="bcat-card" style="--bc:#E9B63F" data-bcat="__all"><div class="orn">✦</div><h3>كل الكتب</h3><div class="cnt">' + bookCountWord(BOOKS.length) + '</div></button>';
+          var cards = order.map(function(c, i){
+            return '<button type="button" class="bcat-card" style="--bc:' + BOOK_CAT_COLORS[i % BOOK_CAT_COLORS.length] + '" data-bcat="' + esc(c.id) + '"><div class="orn">✦</div><h3>' + esc(c.name) + '</h3><div class="cnt">' + bookCountWord(counts[c.id]) + '</div></button>';
+          }).join("");
+          box.innerHTML = '<div class="bcat-grid">' + all + cards + '</div>';
+          return;
+        }
+        var list = booksCat === "__all" ? BOOKS : BOOKS.filter(function(b){ return (b.category || "misc") === booksCat; });
+        var title = booksCat === "__all" ? "كل الكتب" : catName(booksCat);
+        box.innerHTML = '<div class="books-crumb"><button type="button" class="btn btn-line" data-bhome="1">✦ عودة إلى الأقسام</button><h3>' + esc(title) + '</h3><span class="cnt">' + bookCountWord(list.length) + '</span></div>'
+          + (list.length ? '<div class="books-grid">' + list.map(bookCardHTML).join("") + '</div>' : '<p class="empty-note">لا كتب في هذا القسم بعد.</p>');
       }
       function openBook(id){
         var b = null;
@@ -1235,42 +1342,201 @@
         $("#bookDownload").href = b.file;
         showView("bookreader");
       }
+      function fillBkCats(){
+        var sel = $("#bkCat"); if (!sel) return;
+        var cur = sel.value;
+        sel.innerHTML = BOOK_CATS.map(function(c){ return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join("")
+          + '<option value="__new">＋ قسم جديد…</option>';
+        if (cur && (BOOK_CATS.some(function(c){ return c.id === cur; }) || cur === "__new")) sel.value = cur;
+      }
       function renderAdminBooks(){
+        fillBkCats(); renderAdminCats();
         var box = $("#adminBookList"); if (!box) return;
         if (!BOOKS){ box.innerHTML = '<p class="hint">جارٍ تحميل قائمة الكتب…</p>'; return; }
-        if (!BOOKS.length){ box.innerHTML = '<p class="hint">لا كتب في القائمة بعد — أضف أول كتاب من النموذج بالأسفل.</p>'; return; }
+        if (!BOOKS.length){ box.innerHTML = '<p class="hint">لا كتب في القائمة بعد — ارفع أول كتاب من النموذج بالأسفل.</p>'; return; }
         box.innerHTML = BOOKS.map(function(b, i){
-          return '<div class="admin-row" style="justify-content:space-between; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0"><span>' + esc(b.title) + (b.author ? ' — ' + esc(b.author) : '') + '</span><button type="button" class="btn btn-line" data-delbook="' + i + '" style="min-height:2.2rem">حذف</button></div>';
+          return '<div class="admin-row" style="justify-content:space-between; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0"><span>' + esc(b.title) + (b.author ? ' — ' + esc(b.author) : '') + ' <span style="color:var(--gold)">(' + esc(catName(b.category)) + ')</span></span><button type="button" class="btn btn-line" data-delbook="' + i + '" style="min-height:2.2rem">حذف</button></div>';
+        }).join("");
+      }
+      function renderAdminCats(){
+        var box = $("#adminCatList"); if (!box) return;
+        box.innerHTML = BOOK_CATS.map(function(c, i){
+          var n = (BOOKS || []).filter(function(b){ return b.category === c.id; }).length;
+          return '<div class="admin-row" style="justify-content:space-between; gap:.5rem; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0">'
+            + '<input class="admin-input" type="text" value="' + esc(c.name) + '" data-catname="' + i + '" style="flex:1" aria-label="اسم القسم" />'
+            + '<span class="hint" style="margin:0; white-space:nowrap">' + bookCountWord(n) + '</span>'
+            + '<button type="button" class="btn btn-line" data-catrename="' + i + '" style="min-height:2.2rem">حفظ الاسم</button>'
+            + (c.id === "misc" ? '' : '<button type="button" class="btn btn-line" data-catdel="' + i + '" style="min-height:2.2rem">حذف</button>')
+            + '</div>';
         }).join("");
       }
       function saveBooksToGitHub(msg){
-        return ghPut("books.json", utf8ToBase64(JSON.stringify({ books: BOOKS || [] }, null, 1)), msg);
+        return ghPut("books.json", utf8ToBase64(JSON.stringify({ categories: BOOK_CATS, books: BOOKS || [] }, null, 1)), msg);
+      }
+      function ghDeleteFile(path, msg){
+        return ghGetSha(path).then(function(sha){
+          if (!sha) return null;
+          return fetch(ghUrl(path), { method: "DELETE", headers: ghHeaders(), body: JSON.stringify({ message: msg, sha: sha, branch: GH.branch }) })
+            .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+        });
+      }
+      function fileToBase64(f){
+        return new Promise(function(res, rej){
+          var reader = new FileReader();
+          reader.onload = function(){ res(String(reader.result).split(",")[1] || ""); };
+          reader.onerror = function(){ rej(new Error("تعذّرت قراءة الملف")); };
+          reader.readAsDataURL(f);
+        });
+      }
+      function coverToBase64(f){
+        return new Promise(function(res){
+          try {
+            var url = URL.createObjectURL(f);
+            var img = new Image();
+            img.onload = function(){
+              try {
+                var scale = Math.min(1, 640 / (img.naturalWidth || 640));
+                var c = document.createElement("canvas");
+                c.width = Math.round((img.naturalWidth || 640) * scale);
+                c.height = Math.round((img.naturalHeight || 800) * scale);
+                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                res(String(c.toDataURL("image/jpeg", 0.82)).split(",")[1] || "");
+              } catch(e){ res(null); }
+            };
+            img.onerror = function(){ URL.revokeObjectURL(url); res(null); };
+            img.src = url;
+          } catch(e){ res(null); }
+        }).then(function(b64){
+          if (b64) return b64;
+          return fileToBase64(f);
+        });
+      }
+      function safeFileName(f, prefix){
+        var ext = (f.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        return prefix + "-" + Date.now().toString(36) + (ext ? "." + ext : "");
       }
       (function(){
         document.addEventListener("click", function(e){
           var bk = e.target.closest("[data-book]");
           if (bk){ openBook(bk.getAttribute("data-book")); return; }
+          var bc = e.target.closest("[data-bcat]");
+          if (bc){ booksCat = bc.getAttribute("data-bcat"); renderBooks(); window.scrollTo({ top: 0 }); return; }
+          var bh = e.target.closest("[data-bhome]");
+          if (bh){ booksCat = "home"; booksQuery = ""; var si = $("#booksSearch"); if (si) si.value = ""; renderBooks(); return; }
+          var rn = e.target.closest("[data-catrename]");
+          if (rn){
+            var ri = +rn.getAttribute("data-catrename");
+            var inp = document.querySelector('[data-catname="' + ri + '"]');
+            var nv = inp ? inp.value.trim() : "";
+            if (!nv){ adminStatus("catStatus", "اكتب اسمًا للقسم أولًا.", "err"); return; }
+            BOOK_CATS[ri].name = nv;
+            adminStatus("catStatus", "جارٍ نشر الاسم الجديد…", "busy");
+            saveBooksToGitHub("Rename book category: " + nv).then(function(){
+              adminStatus("catStatus", "تم — تغيّر اسم القسم في كل مكان.", "ok"); renderAdminCats(); renderAdminBooks(); renderBooks();
+            }).catch(function(err){ adminStatus("catStatus", "تعذّر النشر: " + err.message, "err"); });
+            return;
+          }
+          var cd = e.target.closest("[data-catdel]");
+          if (cd){
+            var ci = +cd.getAttribute("data-catdel");
+            var goneCat = BOOK_CATS[ci];
+            if (goneCat && goneCat.id !== "misc"){
+              (BOOKS || []).forEach(function(b){ if (b.category === goneCat.id) b.category = "misc"; });
+              BOOK_CATS.splice(ci, 1);
+              adminStatus("catStatus", "جارٍ حذف القسم ونشر القائمة…", "busy");
+              saveBooksToGitHub("Delete book category: " + goneCat.name).then(function(){
+                adminStatus("catStatus", "تم حذف القسم، وكتبه انتقلت إلى «غير مصنّف».", "ok"); renderAdminCats(); renderAdminBooks(); renderBooks();
+              }).catch(function(err){ adminStatus("catStatus", "تعذّر النشر: " + err.message, "err"); });
+            }
+            return;
+          }
           var del = e.target.closest("[data-delbook]");
           if (del && BOOKS){
             var gone = BOOKS.splice(+del.getAttribute("data-delbook"), 1)[0];
-            adminStatus("booksStatus", "جارٍ نشر القائمة بعد الحذف…", "busy");
-            saveBooksToGitHub("Remove book: " + (gone ? gone.title : "")).then(function(){
-              adminStatus("booksStatus", "تم حذف الكتاب ونشر القائمة.", "ok"); renderAdminBooks(); renderBooks();
+            adminStatus("booksStatus", "جارٍ حذف الكتاب ونشر القائمة…", "busy");
+            var jobs = [];
+            if (gone && gone.file && gone.file.indexOf("books/") === 0) jobs.push(ghDeleteFile(gone.file, "Delete book file: " + gone.title).catch(function(){ return null; }));
+            if (gone && gone.cover && gone.cover.indexOf("books/") === 0) jobs.push(ghDeleteFile(gone.cover, "Delete book cover: " + gone.title).catch(function(){ return null; }));
+            Promise.all(jobs).then(function(){ return saveBooksToGitHub("Remove book: " + (gone ? gone.title : "")); })
+            .then(function(){
+              adminStatus("booksStatus", "تم حذف الكتاب وملفه ونشر القائمة.", "ok"); renderAdminBooks(); renderBooks();
             }).catch(function(err){ adminStatus("booksStatus", "تعذّر النشر: " + err.message, "err"); });
           }
         });
+        var bs = $("#booksSearch");
+        if (bs) bs.addEventListener("input", function(){ booksQuery = this.value; renderBooks(); });
+        var catSel = $("#bkCat"), catNew = $("#bkCatNew");
+        if (catSel && catNew) catSel.addEventListener("change", function(){ catNew.hidden = this.value !== "__new"; if (!catNew.hidden) catNew.focus(); });
+        var catAdd = $("#bkCatAddBtn");
+        if (catAdd) catAdd.addEventListener("click", function(){
+          var inp = $("#bkNewCatName"), nv = inp ? inp.value.trim() : "";
+          if (!nv){ adminStatus("catStatus", "اكتب اسم القسم الجديد أولًا.", "err"); return; }
+          if (BOOK_CATS.some(function(c){ return c.name === nv; })){ adminStatus("catStatus", "هذا القسم موجود أصلًا.", "err"); return; }
+          BOOK_CATS.push({ id: "c" + Date.now().toString(36), name: nv });
+          adminStatus("catStatus", "جارٍ نشر القسم الجديد…", "busy");
+          saveBooksToGitHub("Add book category: " + nv).then(function(){
+            adminStatus("catStatus", "تم — أُضيف القسم الجديد.", "ok");
+            if (inp) inp.value = "";
+            renderAdminCats(); renderAdminBooks(); renderBooks();
+          }).catch(function(err){ adminStatus("catStatus", "تعذّر النشر: " + err.message, "err"); });
+        });
+        var pdfInput = $("#bkPdfFile");
+        if (pdfInput) pdfInput.addEventListener("change", function(){
+          var f = this.files && this.files[0], info = $("#bkPdfInfo");
+          if (!f || !info) return;
+          var mb = (f.size / 1048576).toFixed(1);
+          info.textContent = f.size > 25 * 1048576
+            ? "الملف كبير (" + mb + " ميغابايت) — الرفع من الهاتف قد يطول، ويُفضَّل ألا يتجاوز ٢٥ ميغابايت."
+            : "الملف المختار: " + f.name + " (" + mb + " ميغابايت)";
+        });
         var add = $("#bkAddBtn");
         if (add) add.addEventListener("click", function(){
-          var title = $("#bkTitle").value.trim(), file = $("#bkFile").value.trim();
-          if (!title || !file){ adminStatus("booksStatus", "اكتب عنوان الكتاب ورابط ملفه أولًا.", "err"); return; }
-          if (!BOOKS) BOOKS = [];
-          BOOKS.push({ id: "b" + Date.now(), title: title, author: $("#bkAuthor").value.trim(), desc: $("#bkDesc").value.trim(), cover: $("#bkCover").value.trim(), file: file });
-          adminStatus("booksStatus", "جارٍ نشر قائمة الكتب…", "busy");
-          saveBooksToGitHub("Add book: " + title).then(function(){
-            adminStatus("booksStatus", "تم — أُضيف الكتاب ونُشرت القائمة.", "ok");
-            ["bkTitle", "bkAuthor", "bkDesc", "bkCover", "bkFile"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
-            renderAdminBooks(); renderBooks();
-          }).catch(function(err){ adminStatus("booksStatus", "تعذّر النشر: " + err.message, "err"); });
+          var title = $("#bkTitle").value.trim();
+          var pdfF = pdfInput && pdfInput.files && pdfInput.files[0];
+          if (!title){ adminStatus("booksStatus", "اكتب عنوان الكتاب أولًا.", "err"); return; }
+          if (!pdfF){ adminStatus("booksStatus", "اختر ملف الكتاب (PDF) أولًا.", "err"); return; }
+          if (!getToken()){ adminStatus("booksStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+          var catSel2 = $("#bkCat"), catNew2 = $("#bkCatNew");
+          var category = "";
+          if (catSel2 && catSel2.value === "__new"){
+            var nn = catNew2 ? catNew2.value.trim() : "";
+            if (nn){ category = "c" + Date.now().toString(36); BOOK_CATS.push({ id: category, name: nn }); }
+          } else if (catSel2) category = catSel2.value;
+          if (!category) category = BOOK_CATS[0] ? BOOK_CATS[0].id : "misc";
+          add.disabled = true;
+          var coverEl = $("#bkCoverFile");
+          var coverF = coverEl && coverEl.files && coverEl.files[0];
+          var pdfPath = "books/" + safeFileName(pdfF, "book");
+          var coverPath = coverF ? "books/covers/" + safeFileName(coverF, "cover").replace(/\.[a-z0-9]+$/, "") + ".jpg" : "";
+          adminStatus("booksStatus", "جارٍ رفع ملف الكتاب… قد يطول مع الملفات الكبيرة، لا تغلق الصفحة.", "busy");
+          fileToBase64(pdfF)
+            .then(function(b64){ return ghPut(pdfPath, b64, "Upload book file: " + title); })
+            .then(function(){
+              if (!coverF) return null;
+              adminStatus("booksStatus", "جارٍ رفع الغلاف…", "busy");
+              return coverToBase64(coverF).then(function(b64){ return ghPut(coverPath, b64, "Upload book cover: " + title); });
+            })
+            .then(function(){
+              if (!BOOKS) BOOKS = [];
+              BOOKS.push({ id: "b" + Date.now(), title: title, author: $("#bkAuthor").value.trim(), desc: $("#bkDesc").value.trim(), cover: coverPath, file: pdfPath, category: category });
+              adminStatus("booksStatus", "جارٍ نشر قائمة الكتب…", "busy");
+              return saveBooksToGitHub("Add book: " + title);
+            })
+            .then(function(){
+              adminStatus("booksStatus", "تم — نُشر الكتاب وأصبح في «كتبٌ من نور».", "ok");
+              ["bkTitle", "bkAuthor", "bkDesc", "bkCatNew"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
+              if (catNew2) catNew2.hidden = true;
+              if (pdfInput) pdfInput.value = "";
+              if (coverEl) coverEl.value = "";
+              var info = $("#bkPdfInfo"); if (info) info.textContent = "";
+              add.disabled = false;
+              renderAdminBooks(); renderBooks();
+            })
+            .catch(function(err){
+              add.disabled = false;
+              adminStatus("booksStatus", "تعذّر النشر: " + err.message, "err");
+            });
         });
       })();
 
