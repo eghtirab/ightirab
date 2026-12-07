@@ -1429,7 +1429,7 @@
         {n:"غروب", g:["#F59E0B","#E75480","#7B2D8B"], ink:"#FFF7EA", sub:"#FFE9B8"},
         {n:"بنفسجي", g:["#2A1052","#5B2A86","#9B4D96"], ink:"#F7EDFF", sub:"#E4C6FF"},
         {n:"زمردي", g:["#06231A","#0E5C40","#1E8A62"], ink:"#EDFFF5", sub:"#B9F2D4"},
-        {n:"ياقوتي", g:["#081C44","#0F4C9C","#2E7CD6"], ink:"#EDF5FF", sub:"#BCD9FF"},
+        {n:"ياقوتي أزرق", g:["#081C44","#0F4C9C","#2E7CD6"], ink:"#EDF5FF", sub:"#BCD9FF"},
         {n:"عنّابي", g:["#2E0810","#6E1423","#A62B3A"], ink:"#FFF1EC", sub:"#FFC9B8"},
         {n:"ذهبي", g:["#241806","#6B4E16","#A87F2D"], ink:"#FFF9EC", sub:"#FFE9B8"},
         {n:"بحري", g:["#04262B","#087F8C","#36B8B8"], ink:"#EFFEFB", sub:"#BDF3EC"},
@@ -1462,6 +1462,7 @@
       function cardBodyText(t){
         var lines = t.body.split("\n").filter(function(l){ return !/^\s*(#[^\s#]+\s*)+$/.test(l); });
         var b = lines.join("\n").replace(/^\s+|\s+$/g,"");
+        if (b.replace(/\s/g,"").length < 12){ var tt = (t.title || "").replace(/^\s+|\s+$/g,""); if (tt) b = tt; }
         if (b.length > 330){ var cut = b.slice(0,330); var sp = cut.lastIndexOf(" "); b = cut.slice(0, sp>200?sp:330) + "…"; }
         return b;
       }
