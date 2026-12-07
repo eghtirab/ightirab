@@ -1553,7 +1553,7 @@
         ctx.restore();
       }
       async function renderCardCanvas(){
-        await document.fonts.load("700 60px Amiri"); await document.fonts.load("400 44px Amiri");
+        if (document.fonts && document.fonts.load){ try { await document.fonts.load("700 60px Amiri"); await document.fonts.load("400 44px Amiri"); } catch(e){} }
         var C = CARD_COLORS[cardState.color], O = ORN_PRESETS[cardState.orn];
         var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         var ctx = cv.getContext("2d");
@@ -1577,7 +1577,7 @@
       function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
       function showCardResult(cv){ var img = $("#cardResult"); if (!img) return; img.src = cv.toDataURL("image/png"); img.classList.add("on"); var h = $("#cardHint"); if (h) h.classList.add("on"); setTimeout(function(){ img.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, 60); }
       async function shareCardImage(){
-        var cv = await renderCardCanvas(); showCardResult(cv);
+        var cv; try { cv = await renderCardCanvas(); } catch(e){ toast("تعذّر تجهيز الصورة"); return; } showCardResult(cv);
         cv.toBlob(async function(blob){
           var file = new File([blob], cardFileName(), { type:"image/png" });
           if (navigator.canShare && navigator.canShare({ files:[file] })){
@@ -1588,7 +1588,7 @@
       }
       function downloadCard(blob){
         if (blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = cardFileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
-        renderCardCanvas().then(function(cv){ showCardResult(cv); cv.toBlob(function(b){ downloadCard(b); }, "image/png"); });
+        renderCardCanvas().then(function(cv){ showCardResult(cv); cv.toBlob(function(b){ downloadCard(b); }, "image/png"); }).catch(function(){ toast("تعذّر تجهيز الصورة"); });
       }
     
 document.addEventListener("click", function(e){
@@ -1597,8 +1597,8 @@ document.addEventListener("click", function(e){
         var oc = e.target.closest("#cardOrns .orn-chip");
         if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
-        if (e.target.closest("#cardDlBtn")){ downloadCard(null); return; }
-        if (e.target.closest("#cardShareBtn")){ shareCardImage(); return; }
+        if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
+        if (e.target.closest("#cardShareBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); shareCardImage(); return; }
         if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = t.body + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
       });
       })();
