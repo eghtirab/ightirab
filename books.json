@@ -129,6 +129,15 @@
    "cover": "books/covers/cover-mxdokudd.jpg",
    "file": "books/book-mxdokudd.pdf",
    "category": "waaz"
+  },
+  {
+   "id": "b1796678919349",
+   "title": "المساكين",
+   "author": "مصطفى صادق الرافعي",
+   "desc": "",
+   "cover": "books/covers/cover-mxds867b.jpg",
+   "file": "books/book-mxds867b.pdf",
+   "category": "adab"
   }
  ]
 }
