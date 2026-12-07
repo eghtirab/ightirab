@@ -760,7 +760,7 @@
     <div class="privacy-overlay" id="privacyOverlay" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
       <div class="privacy-box">
         <h3 id="privacyTitle">الخصوصية في اغتراب</h3>
-        <p>هذه النسخة الأولى من اغتراب صفحة عامة للقراءة: لا حسابات ولا تتبّع ولا جمع لبيانات الزوّار. النصوص التي تحفظها في «المفضلة» تبقى في ذاكرة متصفحك أثناء زيارتك فقط، ولا تغادر جهازك أبدًا.</p>
+        <p>هذه النسخة الأولى من اغتراب صفحة عامة للقراءة: لا حسابات ولا تتبّع ولا جمع لبيانات الزوّار. النصوص التي تحفظها في «المفضلة» تبقى محفوظة في متصفح جهازك حتى بعد إغلاق الصفحة، ولا تغادر جهازك أبدًا.</p>
         <p>النصوص المنشورة هنا هي محتوى المنصّة الأصلي، وتُنسب كلّ كلمة إلى صاحبها عند توفر المصدر.</p>
         <div style="text-align:center; margin-top:1rem">
           <button class="btn btn-gold" type="button" id="privacyClose">حسنًا</button>
@@ -799,6 +799,7 @@
 
       /* ================= state ================= */
       var favs = new Set();
+      try { (JSON.parse(localStorage.getItem("ightirab_favs") || "[]")).forEach(function(i){ favs.add(i); }); } catch(e){}
       var state = { view:"home", door:"all", topic:"all", author:"all", ownOnly:false, query:"", readerFrom:"home" };
       var readerFont = 1.22;
 
@@ -846,6 +847,7 @@
       function toggleFav(id){
         if (favs.has(id)){ favs.delete(id); toast("أُزيل من المفضلة"); }
         else { favs.add(id); toast("حُفظ في مفضلتك ♡"); }
+        try { localStorage.setItem("ightirab_favs", JSON.stringify(Array.from(favs))); } catch(e){}
         syncFavUI();
       }
       function syncFavUI(){
