@@ -1685,17 +1685,25 @@
           .then(function(j){ return j ? j.sha : null; });
       }
       function ghPut(path, base64Content, message){
-        return ghGetSha(path).then(function(sha){
-          var body = { message: message, content: base64Content, branch: GH.branch };
-          if (sha) body.sha = sha;
-          return fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) })
-            .then(function(r){
-              if (r.ok) return r.json();
-              return r.json().catch(function(){ return {}; }).then(function(j){
-                var err = new Error((j && j.message) ? j.message : ("HTTP " + r.status)); err.status = r.status; throw err;
+        function attempt(n){
+          return ghGetSha(path).then(function(sha){
+            var body = { message: message, content: base64Content, branch: GH.branch };
+            if (sha) body.sha = sha;
+            return fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) })
+              .then(function(r){
+                if (r.ok) return r.json();
+                return r.json().catch(function(){ return {}; }).then(function(j){
+                  var err = new Error((j && j.message) ? j.message : ("HTTP " + r.status)); err.status = r.status; throw err;
+                });
               });
-            });
-        });
+          }).catch(function(err){
+            if (n < 3 && (err.status === 409 || /does not match/i.test(err.message || ""))){
+              return new Promise(function(res){ setTimeout(res, 1200); }).then(function(){ return attempt(n + 1); });
+            }
+            throw err;
+          });
+        }
+        return attempt(1);
       }
       function buildDataObject(){
         TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
