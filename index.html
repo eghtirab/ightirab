@@ -422,7 +422,7 @@
       .card-hint{ display:none; text-align:center; color:var(--ink-soft); font-size:.8rem; margin:.5rem 0 0; font-family:var(--font-ui); }
       .card-hint.on{ display:block; }
     
-      /* ===== feeling music (shawq) ===== */
+      /* ===== feeling music ===== */
       #feelMuteBtn{ position:fixed; bottom:86px; inset-inline-end:14px; z-index:80; width:42px; height:42px; border-radius:50%; border:1px solid rgba(198,161,91,.8); background:rgba(8,28,43,.87); color:#E9B63F; display:none; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.38); padding:0; }
       #feelMuteBtn.on{ display:flex; }
       #feelMuteBtn svg{ width:21px; height:21px; display:block; }
@@ -787,6 +787,7 @@
     
     <!-- feeling music: shawq -->
     <audio id="feelAudio" src="feel-shawq.mp3" loop preload="none"></audio>
+    <audio id="feelAudio2" src="feel-hanin.mp3" loop preload="none"></audio>
     <button type="button" id="feelMuteBtn" aria-label="كتم الموسيقى" title="كتم الموسيقى">
       <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
       <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -1074,44 +1075,56 @@
       }
 
 
-      /* ================= feeling music (shawq only) ================= */
-      var feelMuted = false, feelFadeTimer = null;
-      function feelEl(){ return document.getElementById("feelAudio"); }
+      /* ================= feeling music (shawq + hanin) ================= */
+      var FEEL_MUSIC = { "\u0627\u0644\u0634\u0648\u0642": "feelAudio", "\u0627\u0644\u062d\u0646\u064a\u0646": "feelAudio2" };
+      var feelMuted = false;
       function feelBtn(){ return document.getElementById("feelMuteBtn"); }
-      function feelShouldPlay(){ return (state.view === "library" || state.view === "reader") && state.topic === "\u0627\u0644\u0634\u0648\u0642"; }
-      function feelFade(target, done){
-        var a = feelEl(); if (!a) { if (done) done(); return; }
-        if (feelFadeTimer) clearInterval(feelFadeTimer);
-        feelFadeTimer = setInterval(function(){
-          var d = target - a.volume;
-          if (Math.abs(d) <= 0.06){ a.volume = target; clearInterval(feelFadeTimer); feelFadeTimer = null; if (done) done(); return; }
-          a.volume = Math.max(0, Math.min(1, a.volume + (d > 0 ? 0.06 : -0.06)));
+      function feelActiveId(){
+        if ((state.view === "library" || state.view === "reader") && FEEL_MUSIC[state.topic]) return FEEL_MUSIC[state.topic];
+        return null;
+      }
+      function feelFade(a, target, ms, done){
+        if (!a){ if (done) done(); return; }
+        if (a._ft) clearInterval(a._ft);
+        var steps = Math.max(1, Math.round(ms / 60)), i = 0, from = a.volume;
+        a._ft = setInterval(function(){
+          i++;
+          a.volume = Math.max(0, Math.min(1, from + (target - from) * (i / steps)));
+          if (i >= steps){ clearInterval(a._ft); a._ft = null; if (done) done(); }
         }, 60);
       }
       function feelBtnSync(){
         var b = feelBtn(); if (!b) return;
-        b.classList.toggle("on", feelShouldPlay());
+        b.classList.toggle("on", !!feelActiveId());
         b.classList.toggle("muted", feelMuted);
-        b.setAttribute("aria-label", feelMuted ? "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649" : "\u0643\u062a\u0645 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649");
-        b.title = feelMuted ? "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649" : "\u0643\u062a\u0645 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649";
+        var lbl = feelMuted ? "\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649" : "\u0643\u062a\u0645 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649";
+        b.setAttribute("aria-label", lbl); b.title = lbl;
       }
       function syncFeelMusic(){
-        var a = feelEl(); if (!a) return;
-        if (feelShouldPlay()){
-          if (!feelMuted && a.paused){ a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function(){}); feelFade(0.55); }
-        } else {
-          feelMuted = false;
-          if (!a.paused){ feelFade(0, function(){ var x = feelEl(); if (x && !feelShouldPlay()) x.pause(); }); }
-        }
+        var activeId = feelActiveId();
+        ["feelAudio", "feelAudio2"].forEach(function(id){
+          var a = document.getElementById(id); if (!a) return;
+          if (id === activeId){
+            if (!feelMuted){
+              if (a.paused){ a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function(){}); feelFade(a, 0.55, 3000); }
+              else if (a.volume < 0.5){ feelFade(a, 0.55, 1200); }
+            }
+          } else if (!a.paused){
+            feelFade(a, 0, 700, function(){ if (feelActiveId() !== id) a.pause(); });
+          }
+        });
+        if (!activeId) feelMuted = false;
         feelBtnSync();
       }
       (function(){
         var b = feelBtn(); if (!b) return;
         b.addEventListener("click", function(){
           feelMuted = !feelMuted;
-          var a = feelEl();
-          if (feelMuted){ if (a && !a.paused){ feelFade(0, function(){ var x = feelEl(); if (x) x.pause(); }); } }
-          else if (a && feelShouldPlay()){ a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function(){}); feelFade(0.55); }
+          var id = feelActiveId(), a = id ? document.getElementById(id) : null;
+          if (a){
+            if (feelMuted){ if (!a.paused) feelFade(a, 0, 700, function(){ if (feelMuted) a.pause(); }); }
+            else if (a.paused){ a.volume = 0; var p = a.play(); if (p && p.catch) p.catch(function(){}); feelFade(a, 0.55, 3000); }
+          }
           feelBtnSync();
         });
       })();
