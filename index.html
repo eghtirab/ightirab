@@ -1008,7 +1008,7 @@
         var rd = e.target.closest("[data-read]");
         if (rd){ e.preventDefault(); openReader(+rd.getAttribute("data-read")); return; }
         var df = e.target.closest("[data-doorfilter]");
-        if (df){ state.door = df.getAttribute("data-doorfilter"); renderLibrary(); return; }
+        if (df){ state.door = df.getAttribute("data-doorfilter"); state.ownOnly = false; renderLibrary(); return; }
         var act = e.target.closest("[data-act]");
         if (act){
           var t = byId(+act.getAttribute("data-id")); if (!t) return;
@@ -1025,8 +1025,8 @@
       var homeSearchDeb;
       $("#homeSearchInput").addEventListener("input", function(e){ clearTimeout(homeSearchDeb); homeSearchDeb = setTimeout(function(){ runHomeSearch(e.target.value); }, 350); });
       $("#libSearch").addEventListener("input", function(e){ state.query = e.target.value; renderLibrarySoft(); });
-      $("#libAuthor").addEventListener("change", function(e){ state.author = e.target.value; renderLibrary(); });
-      $("#libTopic").addEventListener("change", function(e){ state.topic = e.target.value; renderLibrary(); });
+      $("#libAuthor").addEventListener("change", function(e){ state.author = e.target.value; state.ownOnly = false; renderLibrary(); });
+      $("#libTopic").addEventListener("change", function(e){ state.topic = e.target.value; state.ownOnly = false; renderLibrary(); });
       $("#ownToggle").addEventListener("click", function(){ state.ownOnly = !state.ownOnly; renderLibrary(); });
       $("#resetFilters").addEventListener("click", function(){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=false; state.query=""; renderLibrary(); });
       function renderLibrarySoft(){
