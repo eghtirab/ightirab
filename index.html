@@ -465,6 +465,12 @@
       .card-author{ position:relative; font-family:var(--font-lit); font-size:1rem; }
       .card-ctl{ margin-top:.9rem; }
       .card-hint2{ text-align:center; color:var(--ink-soft); font-size:.88rem; margin:.6rem 0 0; }
+      .card-tabs{ display:flex; gap:.35rem; margin-top:.95rem; border-bottom:1px solid var(--line); }
+      .card-tabs button{ flex:1; background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; color:var(--ink-soft); font-family:var(--font-ui); font-size:.84rem; padding:.55rem .05rem; cursor:pointer; }
+      .card-tabs button.on{ color:var(--gold-w); border-bottom-color:var(--gold); font-weight:700; }
+      .card-panel{ display:none; }
+      .card-panel.on{ display:block; }
+      .card-edit-author{ flex:1; min-width:0; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; color:var(--ink); font-family:var(--font-ui); font-size:.9rem; padding:.45rem .6rem; }
       .fit-row{ display:flex; align-items:center; gap:.6rem; margin:.5rem 0; } .fit-row input[type="range"]{ flex:1; accent-color:var(--gold); }
       .card-ctl h4{ margin:.4rem 0 .45rem; font-size:.85rem; color:var(--ink-soft); font-family:var(--font-ui); }
       .swatches{ display:flex; flex-wrap:wrap; gap:.5rem .35rem; }
@@ -974,22 +980,36 @@
           <div class="card-author" id="cardAuthor"></div>
           <div id="cardPlaced"></div>
         </div>
-        <p class="card-hint2">اسحب النص بيدك لتحريكه داخل البطاقة، وبإصبعيك كبّر الخط أو صغّره بسلاسة.</p>
+        <p class="card-hint2">اسحب النص بيدك لتحريكه داخل البطاقة، وبإصبعيك كبّر الخط أو صغّره — ولمس أي زخرفة حرّة بإصبعيك معًا يكبّرها أو يصغّرها.</p>
+        <div class="card-tabs" role="tablist" aria-label="أقسام الاستوديو">
+          <button type="button" data-ctab="colors" class="on">الألوان</button>
+          <button type="button" data-ctab="fonts">الخطوط</button>
+          <button type="button" data-ctab="fixed">زخارف ثابتة</button>
+          <button type="button" data-ctab="free">زخارف متحركة</button>
+        </div>
+        <div class="card-panel on" data-panel="colors">
         <div class="card-ctl"><h4>لون البطاقة</h4><div class="swatches" id="cardSwatches"></div></div>
         <div class="card-ctl"><h4>لون النص</h4><div class="swatches" id="cardTextColors"></div></div>
-        <div class="card-ctl"><h4>الخط</h4><div class="font-grid" id="cardFonts"></div></div>
-        <div class="card-ctl"><h4>نص البطاقة — يمكنك تعديله قبل التنزيل أو المشاركة</h4><textarea class="card-edit" id="cardEditText" rows="5" aria-label="نص البطاقة"></textarea><div class="fit-row"><button type="button" class="orn-chip" id="cfEditReset">استرجاع النص الأصلي</button></div></div>
-        <div class="card-ctl"><h4>حجم الخط</h4><div class="fit-row"><span>حجم الخط</span><input type="range" id="cfSize" min="50" max="160" step="1" value="100" aria-label="حجم الخط" /><span id="cfSizeVal">١٠٠٪</span></div></div>
-        <div class="card-ctl"><h4>الزخرفة الجاهزة (٦٩ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
-        <div class="card-ctl"><h4>الإطار</h4><div class="font-grid" id="cardFrames"></div></div>
-        <div class="card-ctl"><h4>زخارف حرّة — اضغط زخرفة لإضافتها، ثم اسحبها على البطاقة وغيّر حجمها</h4><div class="orn-grid" id="cardPlaceGrid"></div>
-          <div class="fit-row" id="ornCtlRow" hidden><span>حجم الزخرفة المحددة</span><input type="range" id="ornSize" min="40" max="240" step="2" value="100" aria-label="حجم الزخرفة المحددة" /><button type="button" class="orn-chip" id="ornDel">حذف الزخرفة</button></div>
-          <div class="fit-row"><button type="button" class="orn-chip" id="ornNone">بدون زخارف نهائيًا</button></div>
         </div>
+        <div class="card-panel" data-panel="fonts">
+        <div class="card-ctl"><h4>الخط</h4><div class="font-grid" id="cardFonts"></div></div>
+        <div class="card-ctl"><h4>نص البطاقة — يمكنك تعديله قبل التنزيل أو المشاركة</h4><textarea class="card-edit" id="cardEditText" rows="5" aria-label="نص البطاقة"></textarea><div class="fit-row"><button type="button" class="orn-chip" id="cfEditReset">استرجاع النص الأصلي</button></div><div class="fit-row"><span>اسم الكاتب</span><input type="text" class="card-edit-author" id="cardEditAuthor" aria-label="اسم الكاتب" placeholder="اتركه فارغًا لإخفاء الاسم من البطاقة" /></div></div>
+        <div class="card-ctl"><h4>حجم الخط</h4><div class="fit-row"><span>حجم الخط</span><input type="range" id="cfSize" min="50" max="160" step="1" value="100" aria-label="حجم الخط" /><span id="cfSizeVal">١٠٠٪</span></div></div>
         <div class="card-ctl" id="cardFitCtl" hidden>
           <h4>النص الطويل</h4>
           <div class="fit-row"><span>بداية الاقتباس</span><input type="range" id="cfPos" min="0" max="100" step="1" value="0" aria-label="بداية الاقتباس" /></div>
           <div class="fit-row"><button type="button" class="orn-chip" id="cfReset">النص كاملًا من البداية</button></div>
+        </div>
+        </div>
+        <div class="card-panel" data-panel="fixed">
+        <div class="card-ctl"><h4>الزخرفة الجاهزة (٦٩ تصميمًا)</h4><div class="fit-row"><button type="button" class="orn-chip" id="ornPresetNone">بدون زخرفة ثابتة</button></div><div class="orn-grid" id="cardOrns"></div></div>
+        <div class="card-ctl"><h4>الإطار</h4><div class="font-grid" id="cardFrames"></div></div>
+        </div>
+        <div class="card-panel" data-panel="free">
+        <div class="card-ctl"><h4>زخارف حرّة — اضغط زخرفة لإضافتها، اسحبها على البطاقة، وكبّرها أو صغّرها بإصبعيك معًا أو بالمنزلق</h4><div class="orn-grid" id="cardPlaceGrid"></div>
+          <div class="fit-row" id="ornCtlRow" hidden><span>حجم الزخرفة المحددة</span><input type="range" id="ornSize" min="40" max="240" step="2" value="100" aria-label="حجم الزخرفة المحددة" /><button type="button" class="orn-chip" id="ornDel">حذف الزخرفة</button></div>
+          <div class="fit-row"><button type="button" class="orn-chip" id="ornNone">بدون زخارف نهائيًا</button></div>
+        </div>
         </div>
         <div class="card-btns">
           <button type="button" class="btn btn-luxe" id="cardShareBtn">مشاركة الرابط</button>
@@ -1834,6 +1854,14 @@
         }
         document.addEventListener("pointerup", endPtr);
         document.addEventListener("pointercancel", endPtr);
+        var ornPtrs = {}, ornPinch = null;
+        function ornDist(pi){ var ks = Object.keys(ornPtrs).filter(function(k){ return ornPtrs[k].pi === pi; }); if (ks.length < 2) return 0; var a = ornPtrs[ks[0]], b = ornPtrs[ks[1]]; var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+        function ornApplySize(pi){
+          var p = cardState.placed[pi]; if (!p) return;
+          var el = document.querySelector("#cardPlaced .card-placed[data-pi='" + pi + "']");
+          if (el){ el.style.width = Math.round((p.kind === "c" ? 88 : 230) * p.s) + "px"; var gl = el.querySelector(".pl-glyph"); if (gl) gl.style.fontSize = Math.round((p.kind === "c" ? 46 : 30) * p.s) + "px"; }
+          var os = $("#ornSize"); if (os) os.value = Math.round(p.s * 100);
+        }
         document.addEventListener("pointerdown", function(e){
           var el = (e.target && e.target.closest) ? e.target.closest("#cardPlaced .card-placed") : null;
           if (!el) return;
@@ -1841,11 +1869,19 @@
           var pi = +el.getAttribute("data-pi");
           cardState.selOrn = pi;
           renderCardPreview();
+          ornPtrs[e.pointerId] = { x:e.clientX, y:e.clientY, pi:pi };
+          var same = Object.keys(ornPtrs).filter(function(k){ return ornPtrs[k].pi === pi; });
+          if (same.length >= 2){
+            var p0 = cardState.placed[pi]; if (!p0) return;
+            ornPinch = { pi:pi, d0:ornDist(pi), s0:p0.s };
+            return;
+          }
           el = document.querySelector("#cardPlaced .card-placed[data-pi='" + pi + "']");
           if (!el) return;
           var st = $("#cardStage"); if (!st) return;
           var r = st.getBoundingClientRect();
           function mv(ev){
+            if (ornPinch) return;
             var p = cardState.placed[pi]; if (!p) return;
             p.x = Math.max(0.02, Math.min(0.98, (ev.clientX - r.left) / r.width));
             p.y = Math.max(0.02, Math.min(0.98, (ev.clientY - r.top) / r.height));
@@ -1856,13 +1892,39 @@
           document.addEventListener("pointerup", up);
           document.addEventListener("pointercancel", up);
         });
+        document.addEventListener("pointermove", function(e){
+          if (!ornPtrs[e.pointerId]) return;
+          ornPtrs[e.pointerId].x = e.clientX; ornPtrs[e.pointerId].y = e.clientY;
+          if (ornPinch && ornPtrs[e.pointerId].pi === ornPinch.pi){
+            var d = ornDist(ornPinch.pi), p = cardState.placed[ornPinch.pi];
+            if (d > 0 && ornPinch.d0 > 0 && p){ p.s = Math.max(0.4, Math.min(2.4, ornPinch.s0 * d / ornPinch.d0)); ornApplySize(ornPinch.pi); }
+          }
+        });
+        function ornPtrEnd(e){
+          if (ornPtrs[e.pointerId]) delete ornPtrs[e.pointerId];
+          if (ornPinch && Object.keys(ornPtrs).filter(function(k){ return ornPtrs[k].pi === ornPinch.pi; }).length < 2){ ornPinch = null; renderPlaced(); }
+        }
+        document.addEventListener("pointerup", ornPtrEnd);
+        document.addEventListener("pointercancel", ornPtrEnd);
       })();
       document.addEventListener("input", function(e){
         if (!e.target) return;
         if (e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); }
         else if (e.target.id === "cfSize"){ cardState.fpct = +e.target.value; var cts = $("#cardText"); if (cts) cts.style.fontSize = (1.18 * cardState.fpct / 100).toFixed(3) + "rem"; syncFitUI(); fitCardPreview(); }
         else if (e.target.id === "cardEditText"){ cardState.text = e.target.value; renderCardPreview(); }
+        else if (e.target.id === "cardEditAuthor"){ cardState.authorTxt = e.target.value; renderCardPreview(); }
         else if (e.target.id === "ornSize"){ var p = cardState.placed[cardState.selOrn]; if (p){ p.s = +e.target.value / 100; var el = document.querySelector("#cardPlaced .card-placed[data-pi='" + cardState.selOrn + "']"); if (el){ el.style.width = Math.round((p.kind === "c" ? 88 : 230) * p.s) + "px"; var gl = el.querySelector(".pl-glyph"); if (gl) gl.style.fontSize = Math.round((p.kind === "c" ? 46 : 30) * p.s) + "px"; } } }
+      });
+      /* card studio tabs + clear fixed ornament */
+      document.addEventListener("click", function(e){
+        var tb = (e.target && e.target.closest) ? e.target.closest("[data-ctab]") : null;
+        if (tb){
+          var nm = tb.getAttribute("data-ctab");
+          $$(".card-tabs [data-ctab]").forEach(function(b){ b.classList.toggle("on", b === tb); });
+          $$(".card-panel").forEach(function(pn){ pn.classList.toggle("on", pn.getAttribute("data-panel") === nm); });
+          return;
+        }
+        if (e.target && e.target.id === "ornPresetNone"){ cardState.orn = -1; renderCardPreview(); toast("أُزيلت الزخرفة الثابتة"); }
       });
       /* atlas press glow: light a feeling box in its own colour while pressed */
       document.addEventListener("pointerdown", function(e){
@@ -2430,7 +2492,7 @@
         );
         return out;
       })();
-      var cardState = { t:null, color:0, orn:0, off:0, fpct:100, text:null, ink:"", font:0, tx:0, ty:0, frame:null, placed:[], selOrn:-1 };
+      var cardState = { t:null, color:0, orn:0, off:0, fpct:100, text:null, authorTxt:null, ink:"", font:0, tx:0, ty:0, frame:null, placed:[], selOrn:-1 };
       var ORN_NONE = { f:"none", c:"none", d:"none", p:"none" };
       function effOrn(){ var base = cardState.orn < 0 ? ORN_NONE : ORN_PRESETS[cardState.orn]; if (cardState.frame == null) return base; return { f:cardState.frame, c:base.c, d:base.d, p:base.p }; }
       var CARD_TEXTCOLORS = [
@@ -2523,6 +2585,7 @@
         return b;
       }
       function cardAttrib(t){ return t.own ? "اغتراب" : t.author; }
+      function cardAuthorShown(){ return cardState.authorTxt != null ? cardState.authorTxt : (cardState.t ? cardAttrib(cardState.t) : ""); }
       function ornDividerGlyph(d){ return d==="dia" ? "❖ ✦ ❖" : d==="stars" ? "✦ ✦ ✦" : d==="brackets" ? "﴾ ✦ ﴿" : d==="rule" ? "──────" : ""; }
       function ornCornerGlyph(c){ return c==="arab" ? "❧" : c==="star" ? "✦" : c==="dia" ? "❖" : c==="leaf" ? "❦" : ""; }
       function ornCornerHTML(c, sub){
@@ -2706,7 +2769,7 @@
         var tr = "translate(" + (cardState.tx || 0) + "px," + (cardState.ty || 0) + "px)";
         ct.style.transform = tr;
         var dv = $("#cardDivider"); ornSetDivider(dv, O.d, C.sub); dv.style.transform = tr; dv.style.fontFamily = cardFontCSS();
-        var au = $("#cardAuthor"); var caTxt = cardAttrib(cardState.t); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub; au.style.fontFamily = cardFontCSS(); au.style.transform = tr;
+        var au = $("#cardAuthor"); var caTxt = cardAuthorShown(); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub; au.style.fontFamily = cardFontCSS(); au.style.transform = tr;
         $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color); });
         $$("#cardTextColors .swatch").forEach(function(el,i){ el.classList.toggle("on", !!CARD_TEXTCOLORS[i] && CARD_TEXTCOLORS[i].v === (cardState.ink || "")); });
         $$("#cardFonts .font-chip").forEach(function(el,i){ el.classList.toggle("on", i===cardState.font); });
@@ -2735,13 +2798,16 @@
       }
       function openCardStudio(t){
         cardState.t = t; cardState.color = 0; cardState.orn = 0; cardState.off = 0; cardState.fpct = 100;
-        cardState.text = null; cardState.ink = ""; cardState.font = 0; cardState.tx = 0; cardState.ty = 0; cardState.frame = null; cardState.placed = []; cardState.selOrn = -1;
+        cardState.text = null; cardState.authorTxt = cardAttrib(t); cardState.ink = ""; cardState.font = 0; cardState.tx = 0; cardState.ty = 0; cardState.frame = null; cardState.placed = []; cardState.selOrn = -1;
         $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'"><span class="sw-dot" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
         $("#cardTextColors").innerHTML = CARD_TEXTCOLORS.map(function(c,i){ return '<button type="button" class="swatch" data-tci="'+i+'" title="'+esc(c.n)+'"><span class="tc-dot" style="background:'+(c.v || "linear-gradient(135deg,#F3EBD9 50%,#023549 50%)")+'"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
         $("#cardFonts").innerHTML = CARD_FONTS.map(function(f,i){ return '<button type="button" class="font-chip" data-fi="'+i+'" style="font-family:\''+f.f+'\',serif">'+esc(f.n)+'</button>'; }).join("");
         $("#cardFrames").innerHTML = ['<button type="button" class="font-chip" data-frv="">حسب الزخرفة</button>'].concat(ORN_FRAMES.map(function(f){ var lb = {none:"بلا إطار", thin:"رفيع", double:"مزدوج", dashed:"متقطّع", geo:"هندسي", mihrab:"محراب", mashrabiya:"مشربية"}[f] || f; return '<button type="button" class="font-chip" data-frv="'+f+'">'+lb+'</button>'; })).join("");
         $("#cardOrns").innerHTML = ORN_PRESETS.map(function(o,i){ return ornThumbHTML(o, i); }).join("");
         var etx = $("#cardEditText"); if (etx) etx.value = cardBodyText(t);
+        var eax = $("#cardEditAuthor"); if (eax) eax.value = cardAttrib(t) || "";
+        $$(".card-tabs [data-ctab]").forEach(function(b, bi){ b.classList.toggle("on", bi === 0); });
+        $$(".card-panel").forEach(function(pn, pi){ pn.classList.toggle("on", pi === 0); });
         var fctl = $("#cardFitCtl"); if (fctl) fctl.hidden = !(cardBodyText(t).length > 330);
         var rpos = $("#cfPos"); if (rpos) rpos.value = 0; syncFitUI();
         renderCardPreview();
@@ -2877,7 +2943,7 @@
         var stg = $("#cardStage"); var csc = stg && stg.clientWidth ? W / stg.clientWidth : 2.7;
         var ox = (cardState.tx || 0) * csc, oy = (cardState.ty || 0) * csc;
         var lh = size * 1.95, total = lines.length * lh;
-        var auth = cardAttrib(cardState.t);
+        var auth = cardAuthorShown();
         var y = (H - total)/2 - 30 + oy;
         lines.forEach(function(l){ ctx.fillText(l, W/2 + ox, y); y += lh; });
         var dv = ornDividerGlyph(O.d);
