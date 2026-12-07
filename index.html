@@ -1275,7 +1275,9 @@
             fetch("hero-sea.m4a").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
               return actx.decodeAudioData(buf);
             }).then(function(audio){
-              seaBuf = audio; requestState();
+              seaBuf = audio;
+              if (unlocked && appliedState === true){ if (actx.state === "suspended" && actx.resume) actx.resume(); startSeaSrc(); }
+              requestState();
             }).catch(function(){});
           } catch(e){}
         }
