@@ -231,6 +231,7 @@
       /* latest — editorial */
       .latest-grid{ display:grid; grid-template-columns:1fr; gap:1.1rem; }
       @media (min-width:860px){ .latest-grid{ grid-template-columns:1.25fr 1fr; } .feat-card{ grid-row:span 2; } }
+      .tcard{content-visibility:auto;contain-intrinsic-size:auto 340px}
       .tcard{ background:var(--card); border:1px solid var(--line-soft); border-radius:16px; padding:1.4rem 1.5rem; box-shadow:0 8px 26px rgba(0,0,0,.12); display:flex; flex-direction:column; gap:.55rem; }
       /* door & feeling card themes (library grid only) */
       #libGrid.door-nathr .tcard{ background:linear-gradient(120deg,#EFE6D2,#F7F1E2 55%,#E7DCC2); color:#2E2417; border-color:#C6A15B; }
@@ -585,6 +586,7 @@
         </div>
         <p class="lib-count" id="libCount"></p>
         <div class="lib-grid" id="libGrid"></div>
+        <div id="libSentinel" aria-hidden="true" style="height:1px"></div>
       </div>
     </main>
 
@@ -996,6 +998,15 @@
           return true;
         }).sort(function(a,b){ return b.date.localeCompare(a.date); });
       }
+      var libList = [], libShown = 0;
+      function libAppendMore(){
+        if (libShown >= libList.length) return;
+        var next = libList.slice(libShown, libShown + 60);
+        libShown += next.length;
+        $("#libGrid").insertAdjacentHTML("beforeend", next.map(function(t){ return cardHTML(t,false); }).join(""));
+        syncFavUI();
+      }
+      var libObs = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){ if (es[0] && es[0].isIntersecting) libAppendMore(); }, { rootMargin: "700px" }) : null;
       function renderLibrary(){
         fillFilters();
         var list = filteredTexts();
@@ -1013,9 +1024,11 @@
         if (state.topic!=="all" && FEEL_COLORS[state.topic]){ grid.classList.add("feel-mode"); grid.style.setProperty("--feel", FEEL_COLORS[state.topic]); view.classList.add("bg-feel"); view.style.setProperty("--feel", FEEL_COLORS[state.topic]); }
         else if (state.door!=="all" && DOORS[state.door]){ grid.classList.add(DOORS[state.door].cls); view.classList.add("bg-"+state.door); }
         $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
-        $("#libGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
+        libList = list; libShown = Math.min(60, list.length);
+        $("#libGrid").innerHTML = list.length ? libList.slice(0, libShown).map(function(t){ return cardHTML(t,false); }).join("")
           : '<p class="empty-note" style="grid-column:1/-1">لا نصوص بهذه التصفية بعد — وسّع البحث أو أعد تعيين المرشّحات.</p>';
         syncFavUI();
+        if (libObs){ libObs.disconnect(); var snt = $("#libSentinel"); if (snt) libObs.observe(snt); }
       }
       function renderFavorites(){
         var list = TEXTS.filter(function(t){ return favs.has(t.id); });
