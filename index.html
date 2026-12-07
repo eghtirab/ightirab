@@ -193,7 +193,7 @@
       @media (min-width:900px){ .qalami-grid{ grid-template-columns:.9fr 1.1fr; } }
       .qalami-photo{ position:relative; }
       .qalami-photo img{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:180px 180px 14px 14px; border:1px solid var(--line); box-shadow:var(--shadow); display:block; }
-      .qalami-photo::after{ content:"من قلمي"; position:absolute; bottom:16px; inset-inline-start:16px; background:var(--gold-w); color:#241A04; font-family:var(--font-art); padding:.2rem 1rem .45rem; border-radius:999px; font-size:1rem; box-shadow:0 8px 20px rgba(0,0,0,.3); }
+      .qalami-photo::after{ content:"بقلمي"; position:absolute; bottom:16px; inset-inline-start:16px; background:var(--gold-w); color:#241A04; font-family:var(--font-art); padding:.2rem 1rem .45rem; border-radius:999px; font-size:1rem; box-shadow:0 8px 20px rgba(0,0,0,.3); }
       .mini-list{ display:flex; flex-direction:column; }
       .mini-item{ display:flex; gap:1rem; align-items:baseline; padding:1rem .2rem; border-bottom:1px solid var(--line-soft); text-decoration:none; transition:background .2s; border-radius:8px; }
       .mini-item:hover{ background:color-mix(in srgb, var(--gold) 7%, transparent); }
@@ -425,7 +425,7 @@
         <nav class="mainnav" aria-label="التنقل الرئيسي">
           <a href="#" class="navlink active" data-nav="home">الرئيسية</a>
           <a href="#" class="navlink" data-nav="library">المكتبة</a>
-          <a href="#" class="navlink" data-nav="qalami">من قلمي</a>
+          <a href="#" class="navlink" data-nav="qalami">بقلمي</a>
           <a href="#" class="navlink" data-nav="search">البحث</a>
           <button type="button" class="linklike" data-nav="favorites">المفضلة</button>
           <span class="iconwrap">
@@ -491,7 +491,7 @@
             </div>
             <div class="rise">
               <span class="kicker">الكتابات الأصلية لصاحب اغتراب</span>
-              <h2 style="font-family:var(--font-art); font-size:clamp(2rem,7vw,3rem); margin:.3rem 0 .5rem; line-height:1.5">من قلمي</h2>
+              <h2 style="font-family:var(--font-art); font-size:clamp(2rem,7vw,3rem); margin:.3rem 0 .5rem; line-height:1.5">بقلمي</h2>
               <p style="color:var(--ink-soft); margin:0 0 .6rem; font-family:var(--font-lit); font-size:1.08rem; line-height:2.05">
                 قسمٌ مخصّص للكتابات الأصلية لصاحب اغتراب، بهوية مستوحاة من البحر والمعطف الأصفر في صورته. تُعرض هنا كتابات صاحب اغتراب الأصلية كما ينشرها.
               </p>
@@ -579,7 +579,7 @@
             <input class="lib-search" type="search" id="libSearch" placeholder="ابحث داخل المكتبة…" aria-label="بحث داخل المكتبة" />
             <select id="libAuthor" aria-label="التصفية حسب الكاتب"></select>
             <select id="libTopic" aria-label="التصفية حسب الموضوع"></select>
-            <button type="button" class="toggle-btn" id="ownToggle" aria-pressed="false">✎ من قلمي فقط</button>
+            <button type="button" class="toggle-btn" id="ownToggle" aria-pressed="false">✎ بقلمي فقط</button>
             <button type="button" class="toggle-btn" id="resetFilters">إعادة تعيين</button>
           </div>
         </div>
@@ -703,8 +703,8 @@
               <input class="admin-input" type="text" id="fTopics" />
             </div>
           </div>
-          <label class="admin-label">نص من قلمي؟</label>
-          <button type="button" class="toggle-btn" id="fOwn" aria-pressed="false">✎ من قلمي</button>
+          <label class="admin-label">نص بقلمي؟</label>
+          <button type="button" class="toggle-btn" id="fOwn" aria-pressed="false">✎ بقلمي</button>
           <label class="admin-label" for="fImage">صورة اختيارية — رابط مباشر</label>
           <input class="admin-input" type="url" id="fImage" placeholder="https://… أو images/اسم-الصورة.jpg بعد الرفع" dir="ltr" style="text-align:left" />
           <label class="admin-label" for="fImageFile">أو ارفع صورة من جهازك (تُرفع إلى مجلد images في المستودع عند النشر)</label>
@@ -879,7 +879,7 @@
       function cardHTML(t, feat){
         return '<article class="tcard'+(feat?' feat-card':'')+'">'
           + '<div><span class="door-tag">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
-          + (t.own ? '<span class="own-badge">من قلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
+          + (t.own ? '<span class="own-badge">بقلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
           + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
           + '<h3>'+esc(t.title)+'</h3>'
           + '<p class="ex">'+esc(excerpt(t, feat?340:170))+'</p>'
@@ -951,7 +951,7 @@
       }
       function resultHTML(t){
         return '<button type="button" class="sres" data-read="'+t.id+'">'
-          + '<span class="st">'+esc(t.title)+'</span> '+(t.own?'<span class="own-badge">من قلمي</span>':'')+' '+demoChip(t)
+          + '<span class="st">'+esc(t.title)+'</span> '+(t.own?'<span class="own-badge">بقلمي</span>':'')+' '+demoChip(t)
           + '<span class="sx" style="display:block">'+esc(excerpt(t,150))+'</span>'
           + '<span class="sm" style="display:block">'+esc(dispAuthor(t))+' · '+esc(DOORS[t.door].short)+' · '+esc(t.topics.join("، "))+'</span></button>';
       }
@@ -1001,7 +1001,7 @@
         var list = filteredTexts();
         var title = "المكتبة الأدبية", kicker = "كلّ النصوص في مكان واحد";
         if (state.door!=="all"){ title = DOORS[state.door].name; kicker = "بابٌ من أبواب اغتراب"; }
-        if (state.ownOnly){ title = "من قلمي"; kicker = "قسم كتابات صاحب اغتراب"; }
+        if (state.ownOnly){ title = "بقلمي"; kicker = "قسم كتابات صاحب اغتراب"; }
         if (state.topic!=="all"){ title = "موضوع: "+state.topic; kicker = "من أطلس المشاعر"; }
         $("#libTitle").textContent = title; $("#libKicker").textContent = kicker; $("#libTitle").style.color = (state.topic!=="all" && FEEL_COLORS[state.topic]) ? FEEL_COLORS[state.topic] : "";
         var grid = $("#libGrid");
@@ -1032,7 +1032,7 @@
         var rel = TEXTS.filter(function(x){ return x.door===t.door && x.id!==t.id; }).slice(0,3);
         $("#readerCard").innerHTML =
           '<div style="text-align:center; position:relative; z-index:2"><span class="door-tag" style="font-size:.8rem; font-weight:700; color:var(--teal)">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
-          + (t.own?'<span class="own-badge">من قلمي</span> ':'') + demoChip(t) + '</div>'
+          + (t.own?'<span class="own-badge">بقلمي</span> ':'') + demoChip(t) + '</div>'
           + '<h2>'+esc(t.title)+'</h2>'
           + '<p class="reader-meta">'+esc(dispAuthor(t))+(t.source?' · '+esc(t.source):'')+'<br />نُشر في '+fmtDate(t.date)+'</p>'
           + '<div class="divider" aria-hidden="true"><span>✦</span></div>'
@@ -1218,7 +1218,7 @@
       function renderAdminTexts(){
         var chips = [{k:"all", n:"الكل", c:TEXTS.length}].concat(DOOR_ORDER.map(function(k){
           return {k:k, n:(DOORS[k] || {}).name || k, c:TEXTS.filter(function(x){ return x.door === k; }).length};
-        })).concat([{k:"own", n:"من قلمي", c:TEXTS.filter(function(x){ return x.own; }).length}]);
+        })).concat([{k:"own", n:"بقلمي", c:TEXTS.filter(function(x){ return x.own; }).length}]);
         $("#admChips").innerHTML = chips.map(function(c){
           return '<button type="button" class="adm-chip' + (admDoor === c.k ? " on" : "") + '" data-adm-door="' + c.k + '">' + esc(c.n) + " · " + c.c + "</button>";
         }).join("");
@@ -1226,7 +1226,7 @@
         $("#admCount").textContent = "يظهر " + Math.min(admShown, list.length) + " من " + list.length + " نصًا";
         $("#adminTextList").innerHTML = list.slice(0, admShown).map(function(t){
           return '<div class="admin-item">'
-            + '<span><span class="ai-t">' + esc(t.title) + '</span>' + (t.id === DAILY_ID ? ' <span class="own-badge">مختارة اليوم</span>' : "") + (t.own ? ' <span class="own-badge">من قلمي</span>' : "")
+            + '<span><span class="ai-t">' + esc(t.title) + '</span>' + (t.id === DAILY_ID ? ' <span class="own-badge">مختارة اليوم</span>' : "") + (t.own ? ' <span class="own-badge">بقلمي</span>' : "")
             + '<br /><span class="ai-m">' + esc(t.author) + " · " + esc((DOORS[t.door] || {}).name || t.door) + " · " + fmtDate(t.date) + "</span></span>"
             + '<span class="ai-btns">'
             + '<button type="button" class="mini-act" data-text-edit="' + t.id + '">تعديل</button>'
