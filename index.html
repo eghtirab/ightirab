@@ -232,6 +232,16 @@
       .latest-grid{ display:grid; grid-template-columns:1fr; gap:1.1rem; }
       @media (min-width:860px){ .latest-grid{ grid-template-columns:1.25fr 1fr; } .feat-card{ grid-row:span 2; } }
       .tcard{ background:var(--card); border:1px solid var(--line-soft); border-radius:16px; padding:1.4rem 1.5rem; box-shadow:0 8px 26px rgba(0,0,0,.12); display:flex; flex-direction:column; gap:.55rem; }
+      /* door & feeling card themes (library grid only) */
+      #libGrid.door-nathr .tcard{ background:linear-gradient(120deg,#EFE6D2,#F7F1E2 55%,#E7DCC2); color:#2E2417; border-color:#C6A15B; }
+      #libGrid.door-nathr .tcard .ex{ color:#4A3A24; }
+      #libGrid.door-nathr .tcard .meta{ color:#7A6748; }
+      #libGrid.door-nathr .tcard .door-tag{ color:#8A6D2F; }
+      #libGrid.door-nathr .tcard .mini-act{ color:#5C4520; border-color:#B99B5F; }
+      #libGrid.door-shiir .tcard{ background:linear-gradient(120deg,#081C2B,#0B3050 60%,#073B50); border-color:#36B8B8; }
+      #libGrid.door-mawris .tcard{ background:linear-gradient(120deg,#0C2B23,#164A40 65%,#1B5A4C); border-color:#3E9B7F; }
+      #libGrid.feel-mode .tcard{ background:#0B2637; background:color-mix(in srgb, var(--feel) 16%, #0B2637); border-color:var(--feel); }
+      #libGrid.feel-mode .tcard .door-tag{ color:var(--feel); }
       .tcard .door-tag{ font-size:.75rem; font-weight:700; color:var(--teal-l); }
       .tcard h3{ font-family:var(--font-lit); font-size:1.35rem; margin:0; line-height:1.7; }
       .feat-card h3{ font-size:1.8rem; }
@@ -987,6 +997,11 @@
         if (state.ownOnly){ title = "من قلمي"; kicker = "قسم كتابات صاحب اغتراب"; }
         if (state.topic!=="all"){ title = "موضوع: "+state.topic; kicker = "من أطلس المشاعر"; }
         $("#libTitle").textContent = title; $("#libKicker").textContent = kicker; $("#libTitle").style.color = (state.topic!=="all" && FEEL_COLORS[state.topic]) ? FEEL_COLORS[state.topic] : "";
+        var grid = $("#libGrid");
+        grid.classList.remove("door-nathr","door-shiir","door-mawris","feel-mode");
+        grid.style.removeProperty("--feel");
+        if (state.topic!=="all" && FEEL_COLORS[state.topic]){ grid.classList.add("feel-mode"); grid.style.setProperty("--feel", FEEL_COLORS[state.topic]); }
+        else if (state.door!=="all" && DOORS[state.door]){ grid.classList.add(DOORS[state.door].cls); }
         $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
         $("#libGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
           : '<p class="empty-note" style="grid-column:1/-1">لا نصوص بهذه التصفية بعد — وسّع البحث أو أعد تعيين المرشّحات.</p>';
