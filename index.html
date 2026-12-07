@@ -444,6 +444,8 @@
       .book-author{ color:var(--gold); font-size:.85rem; }
       .book-desc{ color:var(--ink-soft); font-size:.85rem; line-height:1.75; flex:1; margin:0; }
       .book-frame{ width:100%; height:60vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+      .reader-cover{ display:block; margin:0 auto 1.1rem; height:200px; width:auto; max-width:72%; object-fit:cover; border-radius:10px; border:1px solid var(--gold); box-shadow:0 10px 30px rgba(0,0,0,.35); }
+      .reader-cover[hidden]{ display:none; }
       #view-bookreader .wrap{ padding-bottom:7.5rem; }
       .books-empty{ text-align:center; padding:3rem 1rem 3.4rem; color:var(--ink-soft); }
       .books-empty .orn{ font-size:1.7rem; color:var(--gold); margin-bottom:.7rem; }
@@ -679,6 +681,7 @@
           <h2 id="bookReaderTitle">كتاب</h2>
           <p id="bookReaderAuthor"></p>
         </div>
+        <img class="reader-cover" id="bookReaderCover" alt="غلاف الكتاب" hidden />
         <div class="admin-row" style="justify-content:center; margin:0 0 1rem">
           <a class="btn btn-gold" id="bookOpenFull" href="#" target="_blank" rel="noopener">فتح الكتاب بملء الشاشة</a>
           <a class="btn btn-line" id="bookDownload" href="#" download>تنزيل الكتاب</a>
@@ -1338,6 +1341,8 @@
         if (!b) return;
         $("#bookReaderTitle").textContent = b.title;
         $("#bookReaderAuthor").textContent = b.author || "";
+        var rc = $("#bookReaderCover");
+        if (rc){ if (b.cover){ rc.src = b.cover; rc.hidden = false; } else { rc.hidden = true; rc.removeAttribute("src"); } }
         $("#bookFrame").src = b.file;
         $("#bookOpenFull").href = b.file;
         $("#bookDownload").href = b.file;
