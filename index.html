@@ -389,7 +389,7 @@
       .card-overlay.on{ display:flex; }
       .card-sheet{ background:var(--surface); border:1px solid var(--line); border-radius:20px; max-width:440px; width:100%; padding:1.1rem; }
       .card-sheet h3{ margin:.1rem 0 .8rem; text-align:center; color:var(--gold-w); font-family:var(--font-lit); }
-      .card-stage{ position:relative; aspect-ratio:4/5; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 1.6rem; box-sizing:border-box; }
+      .card-stage{ touch-action:none; position:relative; aspect-ratio:4/5; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 1.6rem; box-sizing:border-box; }
       .card-pattern{ position:absolute; inset:0; pointer-events:none; }
       .card-frame{ position:absolute; inset:12px; border-radius:8px; pointer-events:none; }
       .card-corner{ position:absolute; font-size:1.5rem; line-height:1; pointer-events:none; }
@@ -399,6 +399,7 @@
       .card-divider{ position:relative; margin:.9rem 0 .5rem; font-size:.95rem; }
       .card-author{ position:relative; font-family:var(--font-lit); font-size:1rem; }
       .card-ctl{ margin-top:.9rem; }
+      .card-hint2{ text-align:center; color:var(--ink-soft); font-size:.88rem; margin:.6rem 0 0; }
       .fit-row{ display:flex; align-items:center; gap:.6rem; margin:.5rem 0; } .fit-row input[type="range"]{ flex:1; accent-color:var(--gold); }
       .card-ctl h4{ margin:.4rem 0 .45rem; font-size:.85rem; color:var(--ink-soft); font-family:var(--font-ui); }
       .swatches{ display:flex; flex-wrap:wrap; gap:.45rem; }
@@ -735,11 +736,12 @@
           <div class="card-divider" id="cardDivider"></div>
           <div class="card-author" id="cardAuthor"></div>
         </div>
+        <p class="card-hint2">بإصبعيك فوق البطاقة: قرّبهما لتصغير الخط، وباعدهما لتكبيره.</p>
         <div class="card-ctl"><h4>اللون</h4><div class="swatches" id="cardSwatches"></div></div>
         <div class="card-ctl"><h4>الزخرفة (٥٤ تصميمًا)</h4><div class="orn-grid" id="cardOrns"></div></div>
         <div class="card-ctl" id="cardFitCtl" hidden>
           <h4>النص الطويل</h4>
-          <div class="fit-row"><span>حجم الخط</span><button type="button" class="orn-chip" id="cfMinus">أصغر −</button><span id="cfVal">100٪</span><button type="button" class="orn-chip" id="cfPlus">أكبر +</button></div>
+          <div class="fit-row"><span>قرّب إصبعيك أو باعدهما فوق البطاقة لتصغير الخط أو تكبيره</span></div>
           <div class="fit-row"><span>بداية الاقتباس</span><input type="range" id="cfPos" min="0" max="100" step="1" value="0" aria-label="بداية الاقتباس" /></div>
           <div class="fit-row"><button type="button" class="orn-chip" id="cfReset">النص كاملًا من البداية</button></div>
         </div>
@@ -1102,6 +1104,15 @@
       setTimeout(function(){ $$(".rise").forEach(function(el){ el.classList.add("in"); }); }, 2200);
 
       /* ================= events ================= */
+            (function(){
+        var ptrs = {}, startDist = 0, startFpct = 100;
+        function pdist(){ var ks = Object.keys(ptrs); if (ks.length < 2) return 0; var a = ptrs[ks[0]], b = ptrs[ks[1]]; var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx*dx + dy*dy); }
+        document.addEventListener("pointerdown", function(e){ if (!e.target.closest || !e.target.closest("#cardStage")) return; ptrs[e.pointerId] = { x:e.clientX, y:e.clientY }; if (Object.keys(ptrs).length === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; } });
+        document.addEventListener("pointermove", function(e){ if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = { x:e.clientX, y:e.clientY }; if (Object.keys(ptrs).length === 2 && startDist > 0){ var d = pdist(); if (d > 0){ cardState.fpct = Math.max(60, Math.min(140, Math.round(startFpct * d / startDist))); var ct = $("#cardText"); if (ct) ct.style.fontSize = (1.18 * cardState.fpct / 100).toFixed(3) + "rem"; } } });
+        function endPtr(e){ if (ptrs[e.pointerId]){ delete ptrs[e.pointerId]; if (Object.keys(ptrs).length < 2) renderCardPreview(); } }
+        document.addEventListener("pointerup", endPtr);
+        document.addEventListener("pointercancel", endPtr);
+      })();
       document.addEventListener("input", function(e){ if (e.target && e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); } });
       document.addEventListener("click", function(e){
         var nav = e.target.closest("[data-nav]");
@@ -1678,8 +1689,6 @@ document.addEventListener("click", function(e){
         if (sw){ cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
         var oc = e.target.closest("#cardOrns .orn-chip");
         if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
-        if (e.target.closest("#cfMinus")){ cardState.fpct = Math.max(60, (cardState.fpct || 100) - 10); syncFitUI(); renderCardPreview(); return; }
-        if (e.target.closest("#cfPlus")){ cardState.fpct = Math.min(140, (cardState.fpct || 100) + 10); syncFitUI(); renderCardPreview(); return; }
         if (e.target.closest("#cfReset")){ cardState.off = 0; cardState.fpct = 100; var rp2 = $("#cfPos"); if (rp2) rp2.value = 0; syncFitUI(); renderCardPreview(); return; }
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
         if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
