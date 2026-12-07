@@ -1261,7 +1261,7 @@
         if (!hv) return;
         var heroEl = document.querySelector(".hero");
         var homeEl = document.getElementById("view-home");
-        var heroOnScreen = true, unlocked = false;
+        var heroOnScreen = true, unlocked = false, gestured = false;
         var seaAudio = null;
         try {
           seaAudio = new Audio();
@@ -1270,6 +1270,7 @@
           seaAudio.preload = "auto";
           seaAudio.volume = 0.7;
         } catch(e){}
+        if (seaAudio) seaAudio.addEventListener("playing", function(){ unlocked = true; });
         function playSea(){
           if (!seaAudio) return;
           var pr = seaAudio.play();
@@ -1286,7 +1287,7 @@
           appliedState = on;
           if (on){
             hv.classList.add("on"); playHero(); everShown = true;
-            if (unlocked) playSea();
+            if (gestured) playSea();
           } else {
             hv.pause(); if (!everShown) hv.classList.remove("on");
             if (seaAudio && !seaAudio.paused) seaAudio.pause();
@@ -1308,12 +1309,14 @@
           }, d ? 250 : 550);
         }
         function unlockSea(){
-          if (unlocked) return;
-          unlocked = true;
-          playSea();
-          if (wantPlay()){ if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; } doApply(true); }
-          else { if (seaAudio && !seaAudio.paused) seaAudio.pause(); requestState(); }
-        }
+  gestured = true;
+          if (wantPlay()){
+                if (seaAudio && seaAudio.paused) playSea();
+                if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; }
+                doApply(true);
+          } else { requestState(); }
+        
+          }
         document.addEventListener("pointerdown", unlockSea);
         document.addEventListener("click", unlockSea);
         document.addEventListener("touchend", unlockSea);
@@ -1330,8 +1333,8 @@
         }
         setInterval(function(){
           requestState();
-          if (unlocked && seaAudio){
-            if (appliedState === true && seaAudio.paused) playSea();
+          if (seaAudio){
+            if (appliedState === true && seaAudio.paused && gestured) playSea();
             else if (appliedState !== true && !seaAudio.paused) seaAudio.pause();
           }
         }, 1000);
