@@ -282,6 +282,9 @@
       .bottomnav button{ background:none; border:0; color:var(--ink-soft); display:flex; flex-direction:column; align-items:center; gap:.1rem; font-size:.68rem; padding:.35rem .8rem; border-radius:12px; min-height:3rem; min-width:3.6rem; }
       .bottomnav button .ic{ font-size:1.2rem; line-height:1; }
       .bottomnav button.active{ color:var(--gold-w); }
+      .bottomnav #refreshBtn{ color:#35b5a5; }
+      .bottomnav #refreshBtn.spin .ic{ display:inline-block; animation:spinOnce .7s ease; }
+      @keyframes spinOnce{ from{ transform:rotate(0deg); } to{ transform:rotate(360deg); } }
       @media (max-width:820px){ .bottomnav{ display:block; } body{ padding-bottom:0; } }
 
       /* library */
@@ -720,6 +723,7 @@
         <button type="button" data-nav="library"><span class="ic">▦</span>المكتبة</button>
         <button type="button" data-nav="search"><span class="ic">⌕</span>البحث</button>
         <button type="button" data-nav="favorites"><span class="ic">♡</span>المفضلة</button>
+        <button type="button" id="refreshBtn"><span class="ic">↻</span>تحديث</button>
       </nav>
     </div>
 
@@ -1494,6 +1498,14 @@
             .catch(function(){});
         } catch(e){}
       }
+      function refreshData(btn){
+        if (!window.fetch){ location.reload(); return; }
+        if (btn){ btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin"); }
+        fetch("data.json", { cache: "no-store" })
+          .then(function(r){ if (!r.ok) throw new Error("no data"); return r.json(); })
+          .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); if (state.view === "favorites") renderFavorites(); syncFavUI(); toast("تم التحديث ✓"); } })
+          .catch(function(){ toast("تعذّر التحديث، حاول مجددًا"); });
+      }
           /* ===== Share card studio ===== */
       var CARD_COLORS = [
         {n:"ليلي", g:["#081C2B","#073B50","#0A4A5E"], ink:"#F5F0E6", sub:"#E9B63F"},
@@ -1692,6 +1704,7 @@ document.addEventListener("click", function(e){
         var oc = e.target.closest("#cardOrns .orn-chip");
         if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
         if (e.target.closest("#cfReset")){ cardState.off = 0; cardState.fpct = 100; var rp2 = $("#cfPos"); if (rp2) rp2.value = 0; syncFitUI(); renderCardPreview(); return; }
+        var rfb = e.target.closest("#refreshBtn"); if (rfb){ refreshData(rfb); return; }
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
         if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
         if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
