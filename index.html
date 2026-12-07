@@ -1256,8 +1256,18 @@
       (function(){
         var hv = document.querySelector(".bgimg video");
         if (hv){
+          var heroEl = document.querySelector(".hero");
           hv.addEventListener("canplay", function(){ hv.classList.add("on"); });
-          var pr = hv.play(); if (pr && pr.catch) pr.catch(function(){});
+          function playHero(){ var pr = hv.play(); if (pr && pr.catch) pr.catch(function(){}); }
+          if ("IntersectionObserver" in window && heroEl){
+            var io = new IntersectionObserver(function(es){
+              es.forEach(function(e){
+                if (e.isIntersecting){ hv.classList.add("on"); playHero(); }
+                else { hv.pause(); hv.classList.remove("on"); }
+              });
+            }, { threshold: 0.05 });
+            io.observe(heroEl);
+          } else { playHero(); }
         }
       })();
       function renderAdmin(){
