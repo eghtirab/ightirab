@@ -1259,6 +1259,13 @@
           var heroEl = document.querySelector(".hero");
           hv.addEventListener("canplay", function(){ hv.classList.add("on"); });
           function playHero(){ var pr = hv.play(); if (pr && pr.catch) pr.catch(function(){}); }
+          function unmute(){
+            hv.muted = false; try { hv.volume = 0.7; } catch(e){}
+            document.removeEventListener("pointerdown", unmute);
+            document.removeEventListener("keydown", unmute);
+          }
+          document.addEventListener("pointerdown", unmute);
+          document.addEventListener("keydown", unmute);
           if ("IntersectionObserver" in window && heroEl){
             var io = new IntersectionObserver(function(es){
               es.forEach(function(e){
