@@ -431,6 +431,21 @@
       #feelMuteBtn.muted .ic-on{ display:none; }
       #feelMuteBtn.muted .ic-off{ display:block; }
       @media (min-width:861px){ #feelMuteBtn{ bottom:26px; } }
+
+      /* ===== books (كتبٌ قيّمة) ===== */
+      .books-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:1.1rem; padding-bottom:1rem; }
+      @media (min-width:760px){ .books-grid{ grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); } }
+      .book-card{ border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; background:color-mix(in srgb, var(--teal) 5%, transparent); }
+      .book-cover{ aspect-ratio:3/4; background:linear-gradient(150deg, #0B3050, #081C2B); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+      .book-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .book-cover .bk-fallback{ font-family:var(--font-lit); color:var(--gold); font-size:2.2rem; }
+      .book-info{ padding:.8rem .9rem 1rem; display:flex; flex-direction:column; gap:.35rem; flex:1; }
+      .book-info h3{ margin:0; font-size:1.02rem; line-height:1.6; }
+      .book-author{ color:var(--gold); font-size:.85rem; }
+      .book-desc{ color:var(--ink-soft); font-size:.85rem; line-height:1.75; flex:1; margin:0; }
+      .book-frame{ width:100%; height:72vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+      .books-empty{ text-align:center; padding:3rem 1rem 3.4rem; color:var(--ink-soft); }
+      .books-empty .orn{ font-size:1.7rem; color:var(--gold); margin-bottom:.7rem; }
 </style>
   </head>
   <body>
@@ -445,6 +460,7 @@
         <nav class="mainnav" aria-label="التنقل الرئيسي">
           <a href="#" class="navlink active" data-nav="home">الرئيسية</a>
           <a href="#" class="navlink" data-nav="library">المكتبة</a>
+          <a href="#" class="navlink" data-nav="books">كتبٌ قيّمة</a>
           <a href="#" class="navlink" data-nav="qalami">بقلمي</a>
           <a href="#" class="navlink" data-nav="search">البحث</a>
           <button type="button" class="linklike" data-nav="favorites">المفضلة</button>
@@ -555,6 +571,7 @@
           <a href="https://www.instagram.com/eghtirab.1" target="_blank" rel="noopener">إنستغرام اغتراب ‏@eghtirab.1</a>
           <a href="https://t.me/eghtirab1" target="_blank" rel="noopener">تيليجرام اغتراب ‏@eghtirab1</a>
           <a href="#" data-nav="library">المكتبة</a>
+          <a href="#" data-nav="books">كتبٌ قيّمة</a>
           <a href="#" data-nav="favorites">المفضلة</a>
           <button type="button" id="privacyBtn">الخصوصية</button>
           <button type="button" id="adminBtn" style="display:none">دخول المدير</button>
@@ -611,6 +628,33 @@
 
 
     <!-- ======= ADMIN ======= -->
+    <main class="view" id="view-books">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker">مكتبة اغتراب</span>
+          <h2>كتبٌ قيّمة</h2>
+          <p>كتبٌ مختارة بعناية لقرّاء اغتراب — تُفتح وتُقرأ هنا داخل الموقع، ولا يُنزَّل أيّ كتابٍ إلا حين تختاره.</p>
+        </div>
+        <div id="booksBox"><p class="empty-note">جارٍ تحميل الكتب…</p></div>
+      </div>
+    </main>
+
+    <main class="view" id="view-bookreader">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker">تقرأ الآن</span>
+          <h2 id="bookReaderTitle">كتاب</h2>
+          <p id="bookReaderAuthor"></p>
+        </div>
+        <iframe class="book-frame" id="bookFrame" title="عارض الكتاب" loading="lazy"></iframe>
+        <div class="admin-row" style="justify-content:center; margin-top:1rem">
+          <a class="btn btn-gold" id="bookOpenFull" href="#" target="_blank" rel="noopener">فتح الكتاب بملء الشاشة</a>
+          <a class="btn btn-line" id="bookDownload" href="#" download>تنزيل الكتاب</a>
+        </div>
+        <p class="hint" style="text-align:center">إن لم يظهر الكتاب داخل العارض في متصفحك، استخدم «فتح الكتاب بملء الشاشة».</p>
+      </div>
+    </main>
+
     <main class="view" id="view-admin">
       <div class="wrap admin-wrap">
         <div class="page-head">
@@ -718,6 +762,27 @@
           <p class="hint">«حفظ النص في القائمة» يثبّت التعديل داخل اللوحة فقط؛ النشر الفعلي على الموقع يكون بزر «حفظ ونشر إلى GitHub» في الأسفل.</p>
         </section>
 
+        <section class="admin-card" aria-labelledby="admBooksH">
+          <h3 id="admBooksH">كتبٌ قيّمة</h3>
+          <p class="hint">أضف كتابًا برابط ملفه (PDF) ورابط غلافه. ملفات الكتب نفسها تُرفع إلى مجلد books في المستودع — أرسلها لي إن أردت أن أرفعها لك — ثم ضع رابطها هنا. الحفظ من هذا القسم ينشر قائمة الكتب مباشرة إلى books.json.</p>
+          <div id="adminBookList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="bkTitle">عنوان الكتاب</label>
+          <input class="admin-input" type="text" id="bkTitle" />
+          <label class="admin-label" for="bkAuthor">المؤلف</label>
+          <input class="admin-input" type="text" id="bkAuthor" />
+          <label class="admin-label" for="bkDesc">وصف قصير</label>
+          <textarea class="admin-textarea" id="bkDesc" style="min-height:4rem"></textarea>
+          <label class="admin-label" for="bkCover">رابط الغلاف (اختياري)</label>
+          <input class="admin-input" type="url" id="bkCover" dir="ltr" style="text-align:left" placeholder="books/cover.jpg أو https://…" />
+          <label class="admin-label" for="bkFile">رابط الكتاب (PDF)</label>
+          <input class="admin-input" type="url" id="bkFile" dir="ltr" style="text-align:left" placeholder="books/اسم-الكتاب.pdf أو https://…" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="bkAddBtn" style="min-height:2.6rem">＋ إضافة الكتاب ونشر القائمة</button>
+          </div>
+          <div class="admin-status" id="booksStatus" role="status"></div>
+        </section>
+
         <div class="admin-publish">
           <div class="admin-row" style="margin-top:0">
             <button type="button" class="btn btn-gold" id="publishBtn">حفظ ونشر إلى GitHub</button>
@@ -735,6 +800,7 @@
         <button type="button" data-nav="library"><span class="ic">▦</span>المكتبة</button>
         <button type="button" data-nav="search"><span class="ic">⌕</span>البحث</button>
         <button type="button" data-nav="favorites"><span class="ic">♡</span>المفضلة</button>
+        <button type="button" data-nav="books"><span class="ic">📖</span>الكتب</button>
         <button type="button" id="refreshBtn"><span class="ic">↻</span>تحديث</button>
       </nav>
     </div>
@@ -1131,6 +1197,83 @@
         });
       })();
 
+      /* ================= books (كتبٌ قيّمة) ================= */
+      var BOOKS = null, booksLoading = false;
+      function loadBooks(){
+        if (BOOKS){ renderBooks(); renderAdminBooks(); return; }
+        if (booksLoading) return;
+        booksLoading = true;
+        fetch("books.json", { cache: "no-cache" })
+          .then(function(r){ return r.ok ? r.json() : { books: [] }; })
+          .catch(function(){ return { books: [] }; })
+          .then(function(j){ BOOKS = (j && j.books) || []; booksLoading = false; renderBooks(); renderAdminBooks(); });
+      }
+      function bookCardHTML(b){
+        var cover = b.cover ? '<img src="' + esc(b.cover) + '" alt="" loading="lazy" />' : '<span class="bk-fallback">✦</span>';
+        return '<article class="book-card"><div class="book-cover">' + cover + '</div><div class="book-info"><h3>' + esc(b.title) + '</h3>'
+          + (b.author ? '<div class="book-author">' + esc(b.author) + '</div>' : '')
+          + (b.desc ? '<p class="book-desc">' + esc(b.desc) + '</p>' : '')
+          + '<button type="button" class="btn btn-gold" data-book="' + esc(b.id) + '" style="min-height:2.5rem">قراءة الكتاب</button></div></article>';
+      }
+      function renderBooks(){
+        var box = $("#booksBox"); if (!box) return;
+        if (!BOOKS){ box.innerHTML = '<p class="empty-note">جارٍ تحميل الكتب…</p>'; return; }
+        if (!BOOKS.length){
+          box.innerHTML = '<div class="books-empty"><div class="orn">✦</div><p>قريبًا تُرفع أول الكتب هنا — كتبٌ مختارة تستحق القراءة، تُفتح وتُقرأ من داخل اغتراب.</p></div>';
+          return;
+        }
+        box.innerHTML = '<div class="books-grid">' + BOOKS.map(bookCardHTML).join("") + '</div>';
+      }
+      function openBook(id){
+        var b = null;
+        (BOOKS || []).forEach(function(x){ if (String(x.id) === String(id)) b = x; });
+        if (!b) return;
+        $("#bookReaderTitle").textContent = b.title;
+        $("#bookReaderAuthor").textContent = b.author || "";
+        $("#bookFrame").src = b.file;
+        $("#bookOpenFull").href = b.file;
+        $("#bookDownload").href = b.file;
+        showView("bookreader");
+      }
+      function renderAdminBooks(){
+        var box = $("#adminBookList"); if (!box) return;
+        if (!BOOKS){ box.innerHTML = '<p class="hint">جارٍ تحميل قائمة الكتب…</p>'; return; }
+        if (!BOOKS.length){ box.innerHTML = '<p class="hint">لا كتب في القائمة بعد — أضف أول كتاب من النموذج بالأسفل.</p>'; return; }
+        box.innerHTML = BOOKS.map(function(b, i){
+          return '<div class="admin-row" style="justify-content:space-between; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0"><span>' + esc(b.title) + (b.author ? ' — ' + esc(b.author) : '') + '</span><button type="button" class="btn btn-line" data-delbook="' + i + '" style="min-height:2.2rem">حذف</button></div>';
+        }).join("");
+      }
+      function saveBooksToGitHub(msg){
+        return ghPut("books.json", utf8ToBase64(JSON.stringify({ books: BOOKS || [] }, null, 1)), msg);
+      }
+      (function(){
+        document.addEventListener("click", function(e){
+          var bk = e.target.closest("[data-book]");
+          if (bk){ openBook(bk.getAttribute("data-book")); return; }
+          var del = e.target.closest("[data-delbook]");
+          if (del && BOOKS){
+            var gone = BOOKS.splice(+del.getAttribute("data-delbook"), 1)[0];
+            adminStatus("booksStatus", "جارٍ نشر القائمة بعد الحذف…", "busy");
+            saveBooksToGitHub("Remove book: " + (gone ? gone.title : "")).then(function(){
+              adminStatus("booksStatus", "تم حذف الكتاب ونشر القائمة.", "ok"); renderAdminBooks(); renderBooks();
+            }).catch(function(err){ adminStatus("booksStatus", "تعذّر النشر: " + err.message, "err"); });
+          }
+        });
+        var add = $("#bkAddBtn");
+        if (add) add.addEventListener("click", function(){
+          var title = $("#bkTitle").value.trim(), file = $("#bkFile").value.trim();
+          if (!title || !file){ adminStatus("booksStatus", "اكتب عنوان الكتاب ورابط ملفه أولًا.", "err"); return; }
+          if (!BOOKS) BOOKS = [];
+          BOOKS.push({ id: "b" + Date.now(), title: title, author: $("#bkAuthor").value.trim(), desc: $("#bkDesc").value.trim(), cover: $("#bkCover").value.trim(), file: file });
+          adminStatus("booksStatus", "جارٍ نشر قائمة الكتب…", "busy");
+          saveBooksToGitHub("Add book: " + title).then(function(){
+            adminStatus("booksStatus", "تم — أُضيف الكتاب ونُشرت القائمة.", "ok");
+            ["bkTitle", "bkAuthor", "bkDesc", "bkCover", "bkFile"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
+            renderAdminBooks(); renderBooks();
+          }).catch(function(err){ adminStatus("booksStatus", "تعذّر النشر: " + err.message, "err"); });
+        });
+      })();
+
       /* ================= navigation ================= */
       function showViewCore(v){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
@@ -1139,11 +1282,12 @@
         $$(".view").forEach(function(el){ el.classList.remove("on"); });
         var ve = $("#view-"+v); if (ve) ve.classList.add("on");
         $$("[data-nav]").forEach(function(a){
-          if (a.classList.contains("navlink")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="reader" && a.getAttribute("data-nav")==="library"));
-          if (a.closest(".bottomnav")) a.classList.toggle("active", a.getAttribute("data-nav")===v);
+          if (a.classList.contains("navlink")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="reader" && a.getAttribute("data-nav")==="library") || (v==="bookreader" && a.getAttribute("data-nav")==="books"));
+          if (a.closest(".bottomnav")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="bookreader" && a.getAttribute("data-nav")==="books"));
         });
         window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
         if (v==="library") renderLibrary();
+        if (v==="books") loadBooks();
         if (v==="favorites") renderFavorites();
         if (v==="admin") renderAdmin();
         observeRise();
@@ -1383,6 +1527,7 @@
         requestState();
       })();
       function renderAdmin(){
+        loadBooks(); renderAdminBooks();
         var has = !!getToken();
         var ts = $("#tokenState");
         ts.textContent = has ? "المفتاح محفوظ في هذا الجهاز — يمكنك النشر." : "لا يوجد مفتاح محفوظ في هذا الجهاز بعد.";
