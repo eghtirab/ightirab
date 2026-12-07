@@ -240,8 +240,12 @@
       #libGrid.door-nathr .tcard .mini-act{ color:#5C4520; border-color:#B99B5F; }
       #libGrid.door-shiir .tcard{ background:linear-gradient(120deg,#081C2B,#0B3050 60%,#073B50); border-color:#36B8B8; }
       #libGrid.door-mawris .tcard{ background:linear-gradient(120deg,#0C2B23,#164A40 65%,#1B5A4C); border-color:#3E9B7F; }
-      #libGrid.feel-mode .tcard{ background:#0B2637; background:linear-gradient(120deg, color-mix(in srgb, var(--feel) 30%, #0B2637), color-mix(in srgb, var(--feel) 12%, #0B2637) 60%, color-mix(in srgb, var(--feel) 22%, #0B2637)); border-color:var(--feel); }
+      #libGrid.feel-mode .tcard{ background:#3A231C; background:linear-gradient(120deg, color-mix(in srgb, var(--feel) 36%, black), color-mix(in srgb, var(--feel) 55%, black) 55%, color-mix(in srgb, var(--feel) 33%, black)); border-color:var(--feel); }
       #libGrid.feel-mode .tcard .door-tag{ color:var(--feel); }
+      #view-library.bg-nathr{ background:linear-gradient(160deg,#2A2013,#191207); }
+      #view-library.bg-shiir{ background:linear-gradient(160deg,#050F18,#03090F); }
+      #view-library.bg-mawris{ background:linear-gradient(160deg,#07120E,#040B08); }
+      #view-library.bg-feel{ background:#160B08; background:linear-gradient(160deg, color-mix(in srgb, var(--feel) 24%, black), color-mix(in srgb, var(--feel) 11%, black)); }
       .tcard .door-tag{ font-size:.75rem; font-weight:700; color:var(--teal-l); }
       .tcard h3{ font-family:var(--font-lit); font-size:1.35rem; margin:0; line-height:1.7; }
       .feat-card h3{ font-size:1.8rem; }
@@ -1000,8 +1004,11 @@
         var grid = $("#libGrid");
         grid.classList.remove("door-nathr","door-shiir","door-mawris","feel-mode");
         grid.style.removeProperty("--feel");
-        if (state.topic!=="all" && FEEL_COLORS[state.topic]){ grid.classList.add("feel-mode"); grid.style.setProperty("--feel", FEEL_COLORS[state.topic]); }
-        else if (state.door!=="all" && DOORS[state.door]){ grid.classList.add(DOORS[state.door].cls); }
+        var view = $("#view-library");
+        view.classList.remove("bg-nathr","bg-shiir","bg-mawris","bg-feel");
+        view.style.removeProperty("--feel");
+        if (state.topic!=="all" && FEEL_COLORS[state.topic]){ grid.classList.add("feel-mode"); grid.style.setProperty("--feel", FEEL_COLORS[state.topic]); view.classList.add("bg-feel"); view.style.setProperty("--feel", FEEL_COLORS[state.topic]); }
+        else if (state.door!=="all" && DOORS[state.door]){ grid.classList.add(DOORS[state.door].cls); view.classList.add("bg-"+state.door); }
         $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
         $("#libGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
           : '<p class="empty-note" style="grid-column:1/-1">لا نصوص بهذه التصفية بعد — وسّع البحث أو أعد تعيين المرشّحات.</p>';
