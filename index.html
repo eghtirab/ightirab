@@ -391,6 +391,10 @@
       .orn-chip.on{ background:var(--teal); border-color:var(--teal); color:#fff; font-weight:700; }
       .card-btns{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; }
       .card-btns button{ flex:1; min-width:100px; }
+      .card-result{ width:100%; border-radius:12px; margin-top:.9rem; display:none; }
+      .card-result.on{ display:block; }
+      .card-hint{ display:none; text-align:center; color:var(--ink-soft); font-size:.8rem; margin:.5rem 0 0; font-family:var(--font-ui); }
+      .card-hint.on{ display:block; }
     </style>
   </head>
   <body>
@@ -740,6 +744,8 @@
           <button type="button" class="btn" id="cardTextBtn">مشاركة النص</button>
           <button type="button" class="btn" id="cardCloseBtn">إغلاق</button>
         </div>
+        <img class="card-result" id="cardResult" alt="صورة البطاقة الجاهزة" />
+        <p class="card-hint" id="cardHint">إن لم يبدأ التنزيل أو المشاركة، اضغط مطوّلًا على الصورة لحفظها أو مشاركتها.</p>
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -801,7 +807,8 @@
       }
       function byId(id){ for (var i=0;i<TEXTS.length;i++) if (TEXTS[i].id===id) return TEXTS[i]; return null; }
       function demoChip(t){ return ''; }
-      function attrib(t){ return t.author + " | اغتراب" + (t.own ? " " : ""); }
+      function attrib(t){ if (t.own) return "اغتراب"; if (!t.author) return ""; return t.author + " | اغتراب"; }
+      function dispAuthor(t){ return t.own ? "اغتراب" : (t.author || ""); }
       function excerpt(t, n){ var b = t.body.replace(/\n+/g," "); return b.length>n ? b.slice(0,n)+"…" : b; }
       function fmtDate(d){ try { return new Date(d+"T00:00:00").toLocaleDateString("ar-EG",{ year:"numeric", month:"long", day:"numeric" }); } catch(e){ return d; } }
       var toastTimer = null;
@@ -822,7 +829,7 @@
         }
       }
       function shareText(t){
-        var payload = t.body + "\n\n— " + attrib(t);
+        var payload = t.body + (attrib(t) ? "\n\n— " + attrib(t) : "");
         if (navigator.share){
           navigator.share({ title: t.title + " | اغتراب", text: payload }).catch(function(){});
         } else {
@@ -860,7 +867,7 @@
           + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
           + '<h3>'+esc(t.title)+'</h3>'
           + '<p class="ex">'+esc(excerpt(t, feat?340:170))+'</p>'
-          + '<div class="meta"><span>'+esc(t.author)+'</span><span>·</span><span>'+fmtDate(t.date)+'</span></div>'
+          + '<div class="meta">'+(dispAuthor(t)?'<span>'+esc(dispAuthor(t))+'</span><span>·</span>':'')+'<span>'+fmtDate(t.date)+'</span></div>'
           + '<div class="row">'+actionRow(t,false)+'</div>'
           + '</article>';
       }
@@ -877,7 +884,7 @@
           + '<h3 style="font-family:var(--font-art); text-align:center; font-size:clamp(1.5rem,5vw,2.1rem); margin:.5rem 0 1rem; position:relative; z-index:2">'+esc(t.title)+'</h3>'
           + (t.image ? '<img class="daily-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
           + '<div class="daily-body" style="position:relative; z-index:2">'+esc(t.body)+'</div>'
-          + '<div class="daily-meta"><span class="who">'+esc(t.author)+'</span>'
+          + '<div class="daily-meta"><span class="who">'+esc(dispAuthor(t))+'</span>'
           + (t.source ? '<br />'+esc(t.source) : '') + ' · '+esc(DOORS[t.door].short)+' · '+fmtDate(t.date)+'</div>'
           + '<div class="actions">'+actionRow(t,true)+'</div>';
       }
@@ -930,7 +937,7 @@
         return '<button type="button" class="sres" data-read="'+t.id+'">'
           + '<span class="st">'+esc(t.title)+'</span> '+(t.own?'<span class="own-badge">من قلمي</span>':'')+' '+demoChip(t)
           + '<span class="sx" style="display:block">'+esc(excerpt(t,150))+'</span>'
-          + '<span class="sm" style="display:block">'+esc(t.author)+' · '+esc(DOORS[t.door].short)+' · '+esc(t.topics.join("، "))+'</span></button>';
+          + '<span class="sm" style="display:block">'+esc(dispAuthor(t))+' · '+esc(DOORS[t.door].short)+' · '+esc(t.topics.join("، "))+'</span></button>';
       }
       function runHomeSearch(q){
         var box = $("#homeSearchResults");
@@ -951,7 +958,7 @@
             }).join("");
         var authors = []; TEXTS.forEach(function(t){ if (authors.indexOf(t.author)<0) authors.push(t.author); });
         $("#libAuthor").innerHTML = '<option value="all">كلّ الكتّاب</option>' + authors.map(function(a){
-          return '<option value="'+esc(a)+'"'+(state.author===a?" selected":"")+'>'+esc(a)+'</option>'; }).join("");
+          return '<option value="'+esc(a)+'"'+(state.author===a?" selected":"")+'>'+esc(a===OWNER ? "اغتراب" : a)+'</option>'; }).join("");
         $("#libTopic").innerHTML = '<option value="all">كلّ الموضوعات</option>' + TOPICS.map(function(tp){
           return '<option value="'+esc(tp)+'"'+(state.topic===tp?" selected":"")+'>'+esc(tp)+'</option>'; }).join("");
         $("#ownToggle").classList.toggle("on", state.ownOnly);
@@ -1003,7 +1010,7 @@
           '<div style="text-align:center; position:relative; z-index:2"><span class="door-tag" style="font-size:.8rem; font-weight:700; color:var(--teal)">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
           + (t.own?'<span class="own-badge">من قلمي</span> ':'') + demoChip(t) + '</div>'
           + '<h2>'+esc(t.title)+'</h2>'
-          + '<p class="reader-meta">'+esc(t.author)+(t.source?' · '+esc(t.source):'')+'<br />نُشر في '+fmtDate(t.date)+'</p>'
+          + '<p class="reader-meta">'+esc(dispAuthor(t))+(t.source?' · '+esc(t.source):'')+'<br />نُشر في '+fmtDate(t.date)+'</p>'
           + '<div class="divider" aria-hidden="true"><span>✦</span></div>'
           + (t.image ? '<img class="reader-img" src="'+esc(t.image)+'" alt="" />' : '')
           + '<div class="reader-body'+(t.door==="shiir"?' poem':'')+'" id="readerBody" style="font-size:'+readerFont+'rem">'+esc(t.body)+'</div>'
@@ -1063,7 +1070,7 @@
           var t = byId(+act.getAttribute("data-id")); if (!t) return;
           var a = act.getAttribute("data-act");
           if (a==="read") openReader(t.id);
-          else if (a==="copy") copyText(t.body + "\n\n— " + attrib(t));
+          else if (a==="copy") copyText(t.body + (attrib(t) ? "\n\n— " + attrib(t) : ""));
           else if (a==="share") openCardStudio(t);
           else if (a==="fav"){ toggleFav(t.id); if (state.view==="favorites") renderFavorites(); }
           return;
@@ -1221,7 +1228,7 @@
         $("#fTitle").value = t ? t.title : "";
         $("#fDoor").value = t ? t.door : DOOR_ORDER[0];
         $("#fType").value = t ? t.type : "";
-        $("#fAuthor").value = t ? t.author : OWNER;
+        $("#fAuthor").value = t ? t.author : "";
         $("#fSource").value = t ? (t.source || "") : "";
         $("#fDate").value = t ? t.date : new Date().toISOString().slice(0, 10);
         $("#fTopics").value = t ? t.topics.join("، ") : "";
@@ -1246,7 +1253,7 @@
         topics.forEach(function(tp){ if (TOPICS.indexOf(tp) < 0){ TOPICS.push(tp); FEEL_SIZES.push(2); } });
         var data = {
           title: title, door: $("#fDoor").value, type: $("#fType").value.trim() || "نص",
-          author: $("#fAuthor").value.trim() || OWNER, source: $("#fSource").value.trim(),
+          author: $("#fAuthor").value.trim(), source: $("#fSource").value.trim(),
           date: $("#fDate").value || new Date().toISOString().slice(0, 10),
           topics: topics, own: $("#fOwn").classList.contains("on"),
           image: $("#fImage").value.trim(), body: body
@@ -1494,7 +1501,7 @@
         $$("#cardStage [data-corner]").forEach(function(el){ el.textContent = cg; el.style.color = C.sub; });
         $("#cardText").textContent = cardBodyText(cardState.t);
         var dv = $("#cardDivider"); dv.textContent = ornDividerGlyph(O.d); dv.style.color = C.sub;
-        var au = $("#cardAuthor"); au.textContent = "— " + cardAttrib(cardState.t); au.style.color = C.sub;
+        var au = $("#cardAuthor"); var caTxt = cardAttrib(cardState.t); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub;
         $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color); });
         $$("#cardOrns .orn-chip").forEach(function(el,i){ el.classList.toggle("on", i===cardState.orn); });
       }
@@ -1503,6 +1510,7 @@
         $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></button>'; }).join("");
         $("#cardOrns").innerHTML = ORN_PRESETS.map(function(o,i){ return '<button type="button" class="orn-chip" data-oi="'+i+'">زخرفة '+(i+1)+'</button>'; }).join("");
         renderCardPreview();
+        var cri = $("#cardResult"); if (cri) cri.classList.remove("on"); var chh = $("#cardHint"); if (chh) chh.classList.remove("on");
         $("#cardOverlay").classList.add("on");
       }
       function closeCardStudio(){ $("#cardOverlay").classList.remove("on"); }
@@ -1558,18 +1566,18 @@
         var body = cardBodyText(cardState.t), size = 57, lines = [];
         while (size > 30){ ctx.font = "700 " + size + "px Amiri, serif"; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460) break; size -= 3; }
         var lh = size * 1.95, total = lines.length * lh;
-        var auth = "— " + cardAttrib(cardState.t);
+        var auth = cardAttrib(cardState.t);
         var y = (H - total)/2 - 30;
         lines.forEach(function(l){ ctx.fillText(l, W/2, y); y += lh; });
         var dv = ornDividerGlyph(O.d);
-        if (dv){ ctx.font = "34px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2, y + 26); y += 74; }
-        ctx.font = "400 42px Amiri, serif"; ctx.fillStyle = C.sub;
-        ctx.fillText(auth, W/2, y + 44);
+        if (dv && auth){ ctx.font = "34px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2, y + 26); y += 74; }
+        if (auth){ ctx.font = "400 42px Amiri, serif"; ctx.fillStyle = C.sub; ctx.fillText("— " + auth, W/2, y + 44); }
         return cv;
       }
       function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
+      function showCardResult(cv){ var img = $("#cardResult"); if (!img) return; img.src = cv.toDataURL("image/png"); img.classList.add("on"); var h = $("#cardHint"); if (h) h.classList.add("on"); setTimeout(function(){ img.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, 60); }
       async function shareCardImage(){
-        var cv = await renderCardCanvas();
+        var cv = await renderCardCanvas(); showCardResult(cv);
         cv.toBlob(async function(blob){
           var file = new File([blob], cardFileName(), { type:"image/png" });
           if (navigator.canShare && navigator.canShare({ files:[file] })){
@@ -1580,7 +1588,7 @@
       }
       function downloadCard(blob){
         if (blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = cardFileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
-        renderCardCanvas().then(function(cv){ cv.toBlob(function(b){ downloadCard(b); }, "image/png"); });
+        renderCardCanvas().then(function(cv){ showCardResult(cv); cv.toBlob(function(b){ downloadCard(b); }, "image/png"); });
       }
     
 document.addEventListener("click", function(e){
@@ -1591,7 +1599,7 @@ document.addEventListener("click", function(e){
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
         if (e.target.closest("#cardDlBtn")){ downloadCard(null); return; }
         if (e.target.closest("#cardShareBtn")){ shareCardImage(); return; }
-        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var p = t.body + "\n\n— " + t.author + " | اغتراب"; if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
+        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = t.body + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
       });
       })();
 </script>
