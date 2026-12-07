@@ -120,6 +120,15 @@
    "cover": "books/covers/cover-mxdocbzo.jpg",
    "file": "books/book-mxdocbzo.pdf",
    "category": "lugha"
+  },
+  {
+   "id": "b1796672781163",
+   "title": "من مواعظ وأقوال الصالحين والصالحات",
+   "author": "هاني الحاج",
+   "desc": "",
+   "cover": "books/covers/cover-mxdokudd.jpg",
+   "file": "books/book-mxdokudd.pdf",
+   "category": "waaz"
   }
  ]
 }
