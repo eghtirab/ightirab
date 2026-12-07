@@ -1261,6 +1261,7 @@
         var heroOnScreen = true, unlocked = false;
         var actx = null, seaBuf = null, seaSrc = null;
         var appliedState = null, pendingState = null, pendingTimer = null;
+        var everShown = false;
         function homeActive(){ return !homeEl || homeEl.classList.contains("on"); }
         function wantPlay(){ return homeActive() && heroOnScreen && !document.hidden; }
         function playHero(){ var pr = hv.play(); if (pr && pr.catch) pr.catch(function(){}); }
@@ -1293,13 +1294,13 @@
         function doApply(on){
           appliedState = on;
           if (on){
-            hv.classList.add("on"); playHero();
+            hv.classList.add("on"); playHero(); everShown = true;
             if (actx && unlocked){
               if (actx.state === "suspended" && actx.resume) actx.resume();
               startSeaSrc();
             }
           } else {
-            hv.pause(); hv.classList.remove("on");
+            hv.pause(); if (!everShown) hv.classList.remove("on");
             if (actx && actx.state === "running" && actx.suspend) actx.suspend();
           }
         }
@@ -1316,7 +1317,7 @@
             pendingTimer = null;
             var dd = pendingState; pendingState = null;
             if (dd !== null && dd !== appliedState) doApply(dd);
-          }, 550);
+          }, d ? 250 : 550);
         }
         function unlockSea(){
           if (!unlocked){
