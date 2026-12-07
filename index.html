@@ -514,7 +514,7 @@
           <a href="#" data-nav="library">المكتبة</a>
           <a href="#" data-nav="favorites">المفضلة</a>
           <button type="button" id="privacyBtn">الخصوصية</button>
-          <button type="button" id="adminBtn">دخول المدير</button>
+          <button type="button" id="adminBtn" style="display:none">دخول المدير</button>
         </div>
         <p class="fsmall">اغتراب © ٢٠٢٦ — تُحفظ النصوص لأصحابها، وتُنسب الكلمات إلى قائليها.</p>
       </footer>
@@ -1051,7 +1051,7 @@
       var pendingImage = null; /* {name, base64} waiting to upload on publish */
       var editingId = null;
       function getToken(){ try { return localStorage.getItem(TOKEN_KEY) || ""; } catch(e){ return ""; } }
-      function setToken(v){ try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch(e){} }
+      function setToken(v){ try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch(e){} try { revealAdminBtn(); } catch(e){} }
       function adminStatus(id, msg, kind){
         var el = document.getElementById(id); if (!el) return;
         el.textContent = msg; el.className = "admin-status show " + (kind || "busy");
@@ -1357,6 +1357,9 @@
       $("#publishBtn").addEventListener("click", publishToGitHub);
       $("#adminBackBtn").addEventListener("click", function(){ showView("home"); });
       $("#adminBtn").addEventListener("click", function(){ showView("admin"); });
+        function revealAdminBtn(){ try { var tk = localStorage.getItem(TOKEN_KEY); var b = $("#adminBtn"); if (b) b.style.display = tk ? "" : "none"; } catch(e){} }
+        revealAdminBtn();
+        if (location.hash === "#admin"){ showView("admin"); }
 
 
       /* ================= init ================= */
