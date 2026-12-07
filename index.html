@@ -1267,19 +1267,26 @@
         function playHero(){ var pr = hv.play(); if (pr && pr.catch) pr.catch(function(){}); }
         hv.addEventListener("canplay", function(){ if (appliedState === true) hv.classList.add("on"); });
         hv.addEventListener("pause", function(){ if (appliedState === true) playHero(); });
+        var seaLoading = false;
+        function loadSea(){
+          if (!actx || seaBuf || seaLoading) return;
+          seaLoading = true;
+          fetch("hero-sea.m4a?v=1").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
+            return actx.decodeAudioData(buf);
+          }).then(function(audio){
+            seaLoading = false;
+            seaBuf = audio;
+            if (unlocked && appliedState === true){ if (actx.state === "suspended" && actx.resume) actx.resume(); startSeaSrc(); }
+            requestState();
+          }).catch(function(){ seaLoading = false; });
+        }
         function initSea(){
           if (actx) return;
           try {
             var AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return;
             actx = new AC();
-            fetch("hero-sea.m4a?v=1").then(function(r){ return r.arrayBuffer(); }).then(function(buf){
-              return actx.decodeAudioData(buf);
-            }).then(function(audio){
-              seaBuf = audio;
-              if (unlocked && appliedState === true){ if (actx.state === "suspended" && actx.resume) actx.resume(); startSeaSrc(); }
-              requestState();
-            }).catch(function(){});
+            loadSea();
           } catch(e){}
         }
         function startSeaSrc(){
@@ -1323,8 +1330,16 @@
           if (!unlocked){
             unlocked = true;
             initSea();
-            if (actx && actx.state === "suspended" && actx.resume) actx.resume();
-            startSeaSrc();
+            if (actx){
+              if (!seaBuf) loadSea();
+              if (actx.state === "suspended" && actx.resume){
+                var rp = actx.resume();
+                if (rp && rp.then) rp.then(function(){
+                  if (actx.state === "running" && wantPlay()) startSeaSrc();
+                });
+              }
+              startSeaSrc();
+            }
             if (wantPlay()){ if (pendingTimer){ clearTimeout(pendingTimer); pendingTimer = null; pendingState = null; } doApply(true); }
             else requestState();
           } else if (actx && actx.state === "suspended" && appliedState === true && actx.resume){
@@ -1345,7 +1360,16 @@
         if (homeEl && "MutationObserver" in window){
           new MutationObserver(function(){ requestState(); }).observe(homeEl, { attributes: true, attributeFilter: ["class"] });
         }
-        setInterval(requestState, 1000);
+        setInterval(function(){
+          requestState();
+          if (unlocked && appliedState === true && actx){
+            if (!seaBuf) loadSea();
+            else if (!seaSrc){
+              if (actx.state === "suspended" && actx.resume) actx.resume();
+              startSeaSrc();
+            }
+          }
+        }, 1000);
         initSea();
         requestState();
       })();
