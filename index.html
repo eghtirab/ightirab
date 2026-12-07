@@ -1073,6 +1073,7 @@
       /* ================= back button ================= */
       var navStack = [];
       var navBusy = false;
+      var navReset = false;
       function snapshotPlace(){
         return { view: state.view, y: window.scrollY || 0, lib: { door: state.door, topic: state.topic, author: state.author, ownOnly: state.ownOnly, query: state.query } };
       }
@@ -1082,7 +1083,8 @@
       }
       function showView(v){
         var target = (v === "search") ? "home" : (v === "qalami" ? "library" : v);
-        if (!navBusy && target !== state.view){ navStack.push(snapshotPlace()); if (navStack.length > 30) navStack.shift(); }
+        if (navReset){ navStack.length = 0; navReset = false; }
+        else if (!navBusy && target !== state.view){ navStack.push(snapshotPlace()); if (navStack.length > 30) navStack.shift(); }
         showViewCore(v);
         updateBackBtn();
       }
@@ -1121,7 +1123,7 @@
       document.addEventListener("input", function(e){ if (e.target && e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); } });
       document.addEventListener("click", function(e){
         var nav = e.target.closest("[data-nav]");
-        if (nav){ e.preventDefault(); showView(nav.getAttribute("data-nav")); return; }
+        if (nav){ e.preventDefault(); if (nav.getAttribute("data-nav") === "home") navReset = true; showView(nav.getAttribute("data-nav")); return; }
         var door = e.target.closest("[data-door]");
         if (door){ e.preventDefault(); state.door = door.getAttribute("data-door"); state.ownOnly=false; state.topic="all"; state.author="all"; state.query=""; showView("library"); return; }
         var tp = e.target.closest("[data-topic]");
