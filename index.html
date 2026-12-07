@@ -1423,8 +1423,7 @@
             .catch(function(){});
         } catch(e){}
       }
-    })();
-      /* ===== Share card studio ===== */
+          /* ===== Share card studio ===== */
       var CARD_COLORS = [
         {n:"ليلي", g:["#081C2B","#073B50","#0A4A5E"], ink:"#F5F0E6", sub:"#E9B63F"},
         {n:"غروب", g:["#F59E0B","#E75480","#7B2D8B"], ink:"#FFF7EA", sub:"#FFE9B8"},
@@ -1582,9 +1581,8 @@
         if (blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = cardFileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
         renderCardCanvas().then(function(cv){ cv.toBlob(function(b){ downloadCard(b); }, "image/png"); });
       }
-    </script>
-  <script>
-      document.addEventListener("click", function(e){
+    
+document.addEventListener("click", function(e){
         var sw = e.target.closest("#cardSwatches .swatch");
         if (sw){ cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
         var oc = e.target.closest("#cardOrns .orn-chip");
@@ -1594,6 +1592,8 @@
         if (e.target.closest("#cardShareBtn")){ shareCardImage(); return; }
         if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var p = t.body + "\n\n— " + t.author + " | اغتراب"; if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
       });
+      })();
 </script>
+  
   </body>
 </html>
