@@ -147,6 +147,15 @@
    "cover": "books/covers/cover-mxdwccx1.jpg",
    "file": "books/book-mxdwccx1.pdf",
    "category": "adab"
+  },
+  {
+   "id": "b1796689389903",
+   "title": "جدد حياتك",
+   "author": "محمد الغزالي",
+   "desc": "",
+   "cover": "books/covers/cover-mxdygwfk.jpg",
+   "file": "books/book-mxdygwfk.pdf",
+   "category": "waaz"
   }
  ]
 }
