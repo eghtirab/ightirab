@@ -451,6 +451,82 @@
       /* ===== Share card studio ===== */
       .card-overlay{ position:fixed; inset:0; background:rgba(0, 9, 15, .78); z-index:200; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:1rem .8rem 2rem; }
       .card-overlay.on{ display:flex; }
+      /* ---------- word book: دع الكلمات تختارك ---------- */
+      .wb-home-wrap{ text-align:center; padding:.2rem 1rem 2.4rem; }
+      .wb-home-btn{ display:inline-flex; align-items:center; gap:.55rem; }
+      .wb-home-btn svg{ width:1.35em; height:1.35em; flex:none; }
+      .wb-overlay{ position:fixed; inset:0; z-index:205; background:rgba(1, 10, 18, .88); display:none; align-items:center; justify-content:center; overflow-y:auto; overflow-x:clip; padding:1.4rem .8rem 2.2rem; }
+      .wb-overlay.on{ display:flex; }
+      .wb-tools{ position:absolute; top:.8rem; inset-inline-start:.8rem; display:flex; gap:.5rem; z-index:8; }
+      .wb-tool{ width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:rgba(6, 37, 60, .78); color:var(--ivory); display:inline-flex; align-items:center; justify-content:center; font-size:1.02rem; cursor:pointer; padding:0; }
+      .wb-tool svg{ width:21px; height:21px; }
+      .wb-tool.muted{ color:var(--gold-w); border-color:var(--gold); }
+      .wb-stage{ position:relative; display:grid; width:min(94vw, 620px); }
+      .wb-stage > *{ grid-area:1 / 1; }
+      .wb-closed{ align-self:start; display:flex; flex-direction:column; align-items:center; padding-top:.3rem; transition:opacity .35s ease, visibility 0s linear .35s; }
+      .wb-closed.gone{ opacity:0; visibility:hidden; pointer-events:none; }
+      .wb-booklet{ position:relative; width:min(74vw, 300px); aspect-ratio:3 / 4.25; perspective:1300px; cursor:pointer; animation:wbFloat 5.5s ease-in-out infinite; }
+      .wb-cshadow{ width:60%; height:16px; margin:16px auto 0; background:radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.55), transparent 70%); filter:blur(2px); animation:wbShadow 5.5s ease-in-out infinite; }
+      @keyframes wbFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+      @keyframes wbShadow{ 0%,100%{ transform:scaleX(1); opacity:.85; } 50%{ transform:scaleX(.87); opacity:.55; } }
+      .wb-cover3d{ position:relative; width:100%; height:100%; transform-style:preserve-3d; transform-origin:right center; transition:transform .85s cubic-bezier(.3,.65,.3,1); will-change:transform; }
+      .wb-cover3d.flip{ transform:rotateY(180deg); }
+      .wb-cface{ position:absolute; inset:0; border-radius:12px 4px 4px 12px; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 24px 48px rgba(0,0,0,.5); }
+      .wb-cfront{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"), radial-gradient(120% 90% at 30% 0%, rgba(255,220,160,.15), transparent 55%), linear-gradient(155deg, #671A2A, #4A0E1B 55%, #2E060D); background-blend-mode:soft-light, normal, normal; }
+      .wb-cback{ transform:rotateY(180deg); background:linear-gradient(155deg, #3D0A15, #2A060E 60%, #1D040A); display:flex; align-items:center; justify-content:center; }
+      .wb-spine{ position:absolute; top:0; bottom:0; right:0; width:36px; background:linear-gradient(90deg, rgba(0,0,0,.32), rgba(255,235,200,.07) 45%, rgba(0,0,0,.4)); border-left:2px solid rgba(216,164,65,.85); }
+      .wb-spine::before{ content:""; position:absolute; top:0; bottom:0; left:6px; width:1px; background:rgba(216,164,65,.5); }
+      .wb-frame{ position:absolute; inset:12px; border:1.5px solid rgba(216,164,65,.9); border-radius:8px 3px 3px 8px; pointer-events:none; }
+      .wb-frame::after{ content:""; position:absolute; inset:5px; border:1px solid rgba(216,164,65,.45); border-radius:6px 2px 2px 6px; }
+      .wb-cover-mid{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.05rem; padding:1rem 3.2rem 1rem 1.2rem; text-align:center; }
+      .wb-ctitle{ font-family:var(--font-art); font-size:clamp(1.75rem, 8vw, 2.35rem); line-height:2; color:#F6D789; text-shadow:0 2px 14px rgba(0,0,0,.45); }
+      .wb-cback-word{ font-family:var(--font-art); font-size:1.7rem; color:rgba(246,215,137,.75); }
+      .wb-dia{ width:15px; height:15px; transform:rotate(45deg); border:2px solid var(--gold); position:relative; flex:none; }
+      .wb-dia::after{ content:""; position:absolute; inset:4.5px; background:var(--gold); border-radius:50%; }
+      .wb-dia.big{ width:19px; height:19px; }
+      .wb-dia.paper{ border-color:#A87F2D; }
+      .wb-dia.paper::after{ background:#A87F2D; }
+      .wb-hint{ text-align:center; color:var(--ink-soft); font-size:.92rem; margin:1rem 0 0; }
+      .wb-book{ align-self:start; width:100%; opacity:0; visibility:hidden; transform:scale(.965); pointer-events:none; transition:opacity .45s ease, transform .45s ease, visibility 0s linear .45s; }
+      .wb-book.on{ opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .45s ease, transform .45s ease; }
+      .wb-spread{ position:relative; border-radius:14px; padding:11px 11px 15px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"), linear-gradient(155deg, #671A2A, #4A0E1B 55%, #2E060D); background-blend-mode:soft-light, normal; box-shadow:0 30px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,225,170,.18); }
+      .wb-pages{ position:relative; display:flex; aspect-ratio:1.62; border-radius:5px; overflow:hidden; background:#F5EACB; box-shadow:0 3px 0 -1px #E4D3A6, 0 6px 0 -2px #D8C08D, 0 12px 22px rgba(0,0,0,.35); }
+      @media (max-width:560px){ .wb-pages{ aspect-ratio:1.24; } }
+      .wb-page{ flex:1 1 50%; min-width:0; position:relative; }
+      .wb-pface{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:1.05rem 1.1rem; }
+      .wb-page-r{ background:linear-gradient(90deg, #EDDCB2, #FAF3DC 32%, #FCF5E0); }
+      .wb-page-l{ background:linear-gradient(270deg, #EDDCB2, #F6EBCC 32%, #F1E3BE); }
+      .wb-ornface{ align-items:center; justify-content:center; text-align:center; gap:.65rem; }
+      .wb-page-r::after{ content:""; position:absolute; bottom:0; right:0; width:27px; height:27px; background:linear-gradient(315deg, transparent 47%, #E9D8AB 50%, #FFFDF4 90%); filter:drop-shadow(-2px -2px 2px rgba(90,64,20,.22)); pointer-events:none; }
+      .wb-gutter{ position:absolute; top:0; bottom:0; left:50%; width:64px; transform:translateX(-50%); background:linear-gradient(90deg, transparent, rgba(110,80,34,.16) 35%, rgba(74,50,16,.30) 50%, rgba(110,80,34,.16) 65%, transparent); pointer-events:none; z-index:2; }
+      .wb-cast{ position:absolute; top:0; bottom:0; left:0; width:50%; z-index:3; pointer-events:none; opacity:0; background:linear-gradient(270deg, rgba(74,50,16,.34), transparent 65%); }
+      .wb-book.turning .wb-cast{ animation:wbCast .7s ease; }
+      @keyframes wbCast{ 0%{ opacity:0; } 40%{ opacity:.85; } 100%{ opacity:0; } }
+      .wb-sweep{ position:absolute; inset:0; z-index:4; pointer-events:none; opacity:0; background:linear-gradient(100deg, transparent 32%, rgba(24,12,0,.30) 50%, transparent 68%); background-size:260% 100%; background-position:130% 0; }
+      .wb-book.opening .wb-sweep{ animation:wbSweep .85s ease; }
+      @keyframes wbSweep{ 0%{ opacity:0; background-position:130% 0; } 25%{ opacity:1; } 100%{ opacity:0; background-position:-30% 0; } }
+      .wb-leaf{ position:absolute; top:0; bottom:0; right:0; width:50%; z-index:5; transform-origin:left center; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.35,.55,.3,1); will-change:transform; }
+      .wb-leaf.turn{ transform:rotateY(-180deg); }
+      .wb-face{ position:absolute; inset:0; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+      .wb-face.wb-front{ background:linear-gradient(90deg, #EDDCB2, #FAF3DC 32%, #FCF5E0); }
+      .wb-face.wb-front::before{ content:""; position:absolute; top:0; bottom:0; left:0; width:22px; background:linear-gradient(90deg, rgba(110,80,34,.20), transparent); pointer-events:none; z-index:1; }
+      .wb-face.wb-back{ transform:rotateY(180deg); background:linear-gradient(270deg, #EDDCB2, #F6EBCC 32%, #F1E3BE); }
+      .wb-leaf.turn .wb-front{ animation:wbLeafShade .7s ease; }
+      @keyframes wbLeafShade{ 0%{ filter:brightness(1); } 45%{ filter:brightness(.84); } 100%{ filter:brightness(1); } }
+      .wb-word{ font-family:var(--font-art); font-size:1.85rem; line-height:1.7; color:#6E4F16; }
+      .wb-tag{ font-family:var(--font-lit); font-size:.84rem; color:#8A6D35; }
+      .wb-eye{ font-family:var(--font-ui); font-weight:700; font-size:.72rem; color:#A07C2C; text-align:center; margin-bottom:.45rem; }
+      .wb-qwrap{ flex:1; min-height:0; overflow-y:auto; display:flex; scrollbar-width:none; }
+      .wb-qwrap::-webkit-scrollbar{ display:none; }
+      .wb-qtext{ margin:auto; width:100%; font-family:var(--font-lit); color:#33270F; line-height:2.05; white-space:pre-line; }
+      .wb-qtext.poem{ text-align:center; line-height:2; }
+      .wb-pdia{ display:flex; justify-content:center; margin:.55rem 0 .3rem; }
+      .wb-author{ font-family:var(--font-art); font-size:1.22rem; line-height:1.6; color:#8A6420; text-align:center; }
+      .wb-ribbon{ position:absolute; left:50%; bottom:-21px; transform:translateX(-50%); width:22px; height:36px; background:linear-gradient(180deg, #821626, #4A0E1B); clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); box-shadow:0 4px 8px rgba(0,0,0,.35); z-index:3; }
+      .wb-actions{ display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:2.1rem; }
+      .wb-act{ border:1px solid var(--line); color:var(--ivory); background:rgba(6, 37, 60, .55); }
+      .wb-actions .btn[disabled]{ opacity:.55; pointer-events:none; }
+
       .card-sheet{ background:var(--surface); border:1px solid var(--line); border-radius:20px; max-width:440px; width:100%; padding:1.1rem; }
       .card-sheet h3{ margin:.1rem 0 .8rem; text-align:center; color:var(--gold-w); font-family:var(--font-lit); }
       .card-stage{ touch-action:none; position:relative; aspect-ratio:4/5; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 1.6rem; box-sizing:border-box; }
@@ -776,6 +852,14 @@
           </div>
         </div>
       </section>
+
+      <!-- word book -->
+      <div class="wb-home-wrap">
+        <button type="button" class="btn btn-gold wb-home-btn" id="wbOpenBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.6-4.2-2.2-8-2.2v14.4c3.8 0 6.2.6 8 2.2 1.8-1.6 4.2-2.2 8-2.2V3.8c-3.8 0-6.2.6-8 2.2z"/><path d="M12 6v14.4"/></svg>
+          دع الكلمات تختارك
+        </button>
+      </div>
 
       <!-- closing -->
       <footer class="closing">
@@ -1128,6 +1212,68 @@
         </div>
         <img class="card-result" id="cardResult" alt="صورة البطاقة الجاهزة" />
         <p class="card-hint" id="cardHint">إن لم يبدأ التنزيل أو المشاركة، اضغط مطوّلًا على الصورة لحفظها أو مشاركتها.</p>
+      </div>
+    </div>
+    <div class="wb-overlay" id="wbOverlay" role="dialog" aria-modal="true" aria-label="دع الكلمات تختارك">
+      <div class="wb-tools">
+        <button type="button" class="wb-tool" id="wbClose" aria-label="إغلاق الكتاب">✕</button>
+        <button type="button" class="wb-tool" id="wbMute" aria-label="صوت الكتاب" aria-pressed="false">
+          <svg id="wbIcoSndOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+          <svg id="wbIcoSndOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M16 9l6 6M22 9l-6 6"/></svg>
+        </button>
+      </div>
+      <div class="wb-stage">
+        <div class="wb-closed" id="wbClosed">
+          <div class="wb-booklet" id="wbBooklet" role="button" tabindex="0" aria-label="افتح الكتاب">
+            <div class="wb-cover3d" id="wbCover3d">
+              <div class="wb-cface wb-cfront">
+                <div class="wb-spine"></div>
+                <div class="wb-frame"></div>
+                <div class="wb-cover-mid">
+                  <div class="wb-dia big" aria-hidden="true"></div>
+                  <div class="wb-ctitle">دع الكلمات<br />تختارك</div>
+                </div>
+              </div>
+              <div class="wb-cface wb-cback">
+                <div style="text-align:center">
+                  <div class="wb-dia" aria-hidden="true" style="margin:0 auto .8rem"></div>
+                  <div class="wb-cback-word">اغتراب</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wb-cshadow" aria-hidden="true"></div>
+          <p class="wb-hint">اضغط على الكتاب لفتحه</p>
+        </div>
+        <div class="wb-book" id="wbBook">
+          <div class="wb-spread">
+            <div class="wb-pages">
+              <div class="wb-page wb-page-r wb-pface" id="wbPageR"></div>
+              <div class="wb-page wb-page-l wb-pface wb-ornface">
+                <div class="wb-dia paper" aria-hidden="true"></div>
+                <div class="wb-word">اغتراب</div>
+                <div class="wb-tag">كلامٌ منثورٌ وشِعرٌ مَرصوفٌ</div>
+              </div>
+              <div class="wb-gutter" aria-hidden="true"></div>
+              <div class="wb-cast" aria-hidden="true"></div>
+              <div class="wb-sweep" aria-hidden="true"></div>
+              <div class="wb-leaf" id="wbLeaf" hidden>
+                <div class="wb-face wb-front wb-pface" id="wbLeafFront"></div>
+                <div class="wb-face wb-back wb-pface wb-ornface">
+                  <div class="wb-dia paper" aria-hidden="true"></div>
+                  <div class="wb-word">اغتراب</div>
+                  <div class="wb-tag">كلامٌ منثورٌ وشِعرٌ مَرصوفٌ</div>
+                </div>
+              </div>
+            </div>
+            <div class="wb-ribbon" aria-hidden="true"></div>
+          </div>
+          <div class="wb-actions">
+            <button type="button" class="btn btn-gold" id="wbNext">اقتباس آخر</button>
+            <button type="button" class="btn wb-act" id="wbRead">قراءة النص كاملاً</button>
+            <button type="button" class="btn wb-act" id="wbShare">مشاركة</button>
+          </div>
+        </div>
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3174,6 +3320,121 @@
         $("#cardOverlay").classList.add("on");
       }
       function closeCardStudio(){ $("#cardOverlay").classList.remove("on"); }
+      /* ================= word book: دع الكلمات تختارك ================= */
+      var wbState = { cur: null, lastId: null, flipping: false, opened: false, sounds: null, muted: false };
+      try { wbState.muted = localStorage.getItem("ightirab_book_sound") === "off"; } catch (e) {}
+      function wbPool(){ return TEXTS.filter(function (t) { return t && t.body && String(t.body).trim(); }); }
+      function wbPick(){
+        var pool = wbPool(); if (!pool.length) return null;
+        var t = pool[Math.floor(Math.random() * pool.length)], guard = 0;
+        while (pool.length > 1 && wbState.lastId != null && t.id === wbState.lastId && guard < 15) { t = pool[Math.floor(Math.random() * pool.length)]; guard++; }
+        if (pool.length > 1 && wbState.lastId != null && t.id === wbState.lastId) t = pool[(pool.indexOf(t) + 1) % pool.length];
+        return t;
+      }
+      function wbFitSize(len){ return len <= 120 ? "1.55rem" : len <= 260 ? "1.3rem" : len <= 450 ? "1.12rem" : len <= 800 ? "0.98rem" : "0.9rem"; }
+      function wbQuoteHTML(t){
+        var poem = isPoem(t);
+        var body = poem ? String(t.body).replace(/\n\s*\n/g, "\n") : String(t.body);
+        var au = dispAuthor(t);
+        return '<div class="wb-eye">' + esc((DOORS[t.door] || {}).name || "") + '</div>'
+          + '<div class="wb-qwrap"><div class="wb-qtext' + (poem ? " poem" : "") + '" style="font-size:' + wbFitSize(String(t.body).length) + '">' + esc(body) + '</div></div>'
+          + '<div class="wb-pdia"><span class="wb-dia paper" aria-hidden="true"></span></div>'
+          + (au ? '<div class="wb-author">' + esc(au) + '</div>' : "");
+      }
+      function wbSetPage(t){
+        var pg = $("#wbPageR"); pg.innerHTML = wbQuoteHTML(t);
+        var qw = pg.querySelector(".wb-qwrap"); if (qw) qw.scrollTop = 0;
+      }
+      function wbInitSounds(){
+        if (wbState.sounds) return;
+        try {
+          var o = new Audio("sounds/book-open.mp3"), p = new Audio("sounds/page-turn.mp3");
+          o.preload = "auto"; p.preload = "auto";
+          wbState.sounds = { open: o, turn: p };
+        } catch (e) { wbState.sounds = null; }
+      }
+      function wbPlay(kind){
+        if (wbState.muted || !wbState.sounds) return;
+        try {
+          var a = wbState.sounds[kind]; if (!a) return;
+          a.pause(); try { a.currentTime = 0; } catch (e) {}
+          var pr = a.play(); if (pr && pr.catch) pr.catch(function () {});
+        } catch (e) {}
+      }
+      function wbSyncMute(){
+        var b = $("#wbMute"); if (!b) return;
+        b.classList.toggle("muted", wbState.muted);
+        b.setAttribute("aria-pressed", wbState.muted ? "true" : "false");
+        var on = $("#wbIcoSndOn"), off = $("#wbIcoSndOff");
+        if (on) on.style.display = wbState.muted ? "none" : "";
+        if (off) off.style.display = wbState.muted ? "" : "none";
+      }
+      function wbReset(){
+        var leaf = $("#wbLeaf");
+        leaf.hidden = true; leaf.classList.remove("turn");
+        $("#wbCover3d").classList.remove("flip");
+        $("#wbClosed").classList.remove("gone");
+        $("#wbBook").classList.remove("on", "opening", "turning");
+        var nb = $("#wbNext"); if (nb) nb.disabled = false;
+        wbState.flipping = false; wbState.opened = false;
+      }
+      function openWordBook(){
+        if (!wbPool().length) { toast("جارٍ تحميل المكتبة… لحظة"); return; }
+        wbInitSounds(); wbSyncMute(); wbReset();
+        var first = wbPick(); if (!first) return;
+        wbState.cur = first; wbState.lastId = first.id;
+        wbSetPage(first);
+        $("#wbOverlay").classList.add("on");
+      }
+      function closeWordBook(){
+        $("#wbOverlay").classList.remove("on");
+        wbReset();
+      }
+      function wbOpenBook(){
+        if (wbState.opened || wbState.flipping) return;
+        wbState.flipping = true;
+        wbPlay("open");
+        var book = $("#wbBook"), closed = $("#wbClosed");
+        book.classList.add("on", "opening");
+        $("#wbCover3d").classList.add("flip");
+        setTimeout(function () { closed.classList.add("gone"); }, 430);
+        setTimeout(function () { book.classList.remove("opening"); wbState.opened = true; wbState.flipping = false; }, 900);
+      }
+      function wbTurn(){
+        if (!wbState.opened || wbState.flipping) return;
+        var next = wbPick(); if (!next || !wbState.cur) return;
+        wbState.flipping = true;
+        var nb = $("#wbNext"); nb.disabled = true;
+        wbPlay("turn");
+        var leaf = $("#wbLeaf"), book = $("#wbBook");
+        $("#wbLeafFront").innerHTML = wbQuoteHTML(wbState.cur);
+        var lf = leaf.querySelector(".wb-qwrap"); if (lf) lf.scrollTop = 0;
+        wbSetPage(next);
+        leaf.hidden = false;
+        void leaf.offsetWidth;
+        book.classList.add("turning");
+        leaf.classList.add("turn");
+        setTimeout(function () {
+          leaf.hidden = true; leaf.classList.remove("turn");
+          book.classList.remove("turning");
+          wbState.cur = next; wbState.lastId = next.id;
+          wbState.flipping = false; nb.disabled = false;
+        }, 740);
+      }
+      $("#wbOpenBtn").addEventListener("click", openWordBook);
+      $("#wbBooklet").addEventListener("click", wbOpenBook);
+      $("#wbBooklet").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wbOpenBook(); } });
+      $("#wbNext").addEventListener("click", wbTurn);
+      $("#wbRead").addEventListener("click", function () { var t = wbState.cur; closeWordBook(); if (t) openReader(t.id); });
+      $("#wbShare").addEventListener("click", function () { var t = wbState.cur; closeWordBook(); if (t) openCardStudio(t); });
+      $("#wbClose").addEventListener("click", closeWordBook);
+      $("#wbMute").addEventListener("click", function () {
+        wbState.muted = !wbState.muted;
+        try { localStorage.setItem("ightirab_book_sound", wbState.muted ? "off" : "on"); } catch (e) {}
+        wbSyncMute();
+      });
+      $("#wbOverlay").addEventListener("click", function (e) { if (e.target === this) closeWordBook(); });
+
       function wrapLines(ctx, text, maxW){
         var out = [];
         text.split("\n").forEach(function(para){
