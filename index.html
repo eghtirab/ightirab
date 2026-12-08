@@ -126,8 +126,9 @@
         transition:transform .2s ease, box-shadow .2s ease, background .2s ease; min-height:2.9rem;
       }
       .btn:active{ transform:scale(.97); }
-      .btn-gold{ background:linear-gradient(90deg, #8A6420, #D0A148, #F6D789, #D0A148, #8A6420); color:#221701; box-shadow:0 12px 30px rgba(249, 186, 38, .28); }
+      .btn-gold{ background:linear-gradient(90deg, #8A6420, #D0A148, #F6D789, #D0A148, #8A6420); color:#221701; box-shadow:0 12px 30px rgba(249, 186, 38, .28); transition:box-shadow .25s ease, filter .25s ease, transform .15s ease; }
       .btn-gold:hover{ transform:translateY(-2px); box-shadow:0 16px 36px rgba(249, 186, 38, .36); }
+      .btn-gold:active{ box-shadow:0 0 0 2px rgba(246, 215, 137, .55), 0 0 22px 4px rgba(249, 186, 38, .55), 0 0 54px 12px rgba(208, 161, 72, .35), inset 0 0 14px rgba(255, 242, 205, .5); filter:brightness(1.12) saturate(1.06); transform:scale(.98); }
       .btn-ghost{ background:rgba(4, 25, 40, .35); color:#F3EBD9; border-color:rgba(243, 235, 217, .45); backdrop-filter:blur(6px); }
       .btn-ghost:hover{ border-color:var(--gold); transform:translateY(-2px); }
       .btn-teal{ background:linear-gradient(135deg, var(--teal-l), var(--teal)); color:#011F27; }
@@ -617,7 +618,8 @@
       .np-perf{ color:#C9B8F2; font-size:.76rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .np-btn{ flex:0 0 auto; width:2.4rem; height:2.4rem; border-radius:50%; border:1px solid rgba(208,161,72,.55); background:rgba(208,161,72,.1); color:var(--gold-w); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
       .np-btn svg{ width:1.1rem; height:1.1rem; }
-      .np-btn.main{ width:2.8rem; height:2.8rem; background:linear-gradient(90deg, #8A6420, #D0A148, #F6D789, #D0A148, #8A6420); color:#241203; border-color:var(--gold); }
+      .np-btn.main{ width:2.8rem; height:2.8rem; background:linear-gradient(90deg, #8A6420, #D0A148, #F6D789, #D0A148, #8A6420); color:#241203; border-color:var(--gold); transition:box-shadow .25s ease, filter .25s ease, transform .15s ease; }
+      .np-btn.main:active{ box-shadow:0 0 0 2px rgba(246, 215, 137, .55), 0 0 22px 4px rgba(249, 186, 38, .55), 0 0 54px 12px rgba(208, 161, 72, .35), inset 0 0 14px rgba(255, 242, 205, .5); filter:brightness(1.12) saturate(1.06); transform:scale(.97); }
       .np-btn.main svg{ width:1.3rem; height:1.3rem; }
       .np-seek{ flex:1; display:flex; align-items:center; gap:.5rem; min-width:0; }
       .np-seek span{ color:var(--ink-soft); font-size:.74rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
