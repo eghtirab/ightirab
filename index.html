@@ -532,16 +532,12 @@
       .wb-word{ font-family:var(--font-art); font-size:1.85rem; line-height:1.7; color:#6E4F16; }
       .wb-tag{ font-family:var(--font-lit); font-size:.84rem; color:#8A6D35; }
       .wb-eye{ font-family:var(--font-ui); font-weight:700; font-size:.72rem; color:#A07C2C; text-align:center; margin-bottom:.45rem; }
-      .wb-qwrap{ flex:1; min-height:0; overflow-y:auto; display:flex; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+      .wb-qwrap{ flex:1; min-height:0; overflow-y:auto; display:flex; scrollbar-width:none; -webkit-overflow-scrolling:touch; touch-action:pan-y; -webkit-user-select:none; user-select:none; }
       .wb-qwrap::-webkit-scrollbar{ display:none; }
       .wb-qwrap.scroll{ justify-content:flex-start; touch-action:pan-y; -webkit-mask-image:linear-gradient(180deg, #000 84%, transparent 99%); mask-image:linear-gradient(180deg, #000 84%, transparent 99%); }
       .wb-qwrap.scroll .wb-qtext{ margin:0; padding-bottom:.4rem; }
       .wb-qtext{ margin:auto; width:100%; font-family:var(--font-art); font-size:1.14rem; color:#232A35; line-height:2.1; white-space:pre-line; text-align:start; }
       .wb-qtext.poem{ text-align:center; }
-      .wb-w{ transition:opacity .8s ease-out, filter .8s ease-out; }
-      .wb-qtext.writing .wb-w{ opacity:0; filter:blur(3px); }
-      .wb-qtext.writing.soft .wb-w{ filter:blur(1.4px); }
-      .wb-qtext.writing .wb-w.ink{ opacity:1; filter:blur(0); }
       .wb-ribbon{ position:absolute; left:50%; bottom:-21px; transform:translateX(-50%); width:22px; height:36px; background:linear-gradient(180deg, #821626, #4A0E1B); clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); box-shadow:0 4px 8px rgba(0,0,0,.35); z-index:3; }
       .wb-actions{ display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:2.1rem; }
       .wb-act{ border:1px solid var(--line); color:var(--ivory); background:rgba(6, 37, 60, .55); }
@@ -3344,9 +3340,9 @@
         $("#cardOverlay").classList.add("on");
       }
       function closeCardStudio(){ $("#cardOverlay").classList.remove("on"); }      /* ================= word book: دع الكلمات تختارك ================= */
-      var wbState = { cur: null, lastId: null, flipping: false, opened: false, sounds: null, muted: false, scalePct: 100, revealTimers: [], revealPage: null };
+      var wbState = { cur: null, lastId: null, flipping: false, opened: false, sounds: null, muted: false, scalePct: 100, base: 0, leafBase: 0, panX: 0, panY: 0, fading: false, fadeTimer: null, lastTapT: 0 };
       try { wbState.muted = localStorage.getItem("ightirab_book_sound") === "off"; } catch (e) {}
-      try { var wbFsSaved = parseInt(localStorage.getItem("ightirab_book_fontscale"), 10); if (wbFsSaved >= 80 && wbFsSaved <= 140) wbState.scalePct = wbFsSaved; } catch (e) {}
+      try { var wbFsSaved = parseInt(localStorage.getItem("ightirab_book_fontscale"), 10); if (wbFsSaved >= 80 && wbFsSaved <= 200) wbState.scalePct = wbFsSaved; } catch (e) {}
       function wbPool(){ return TEXTS.filter(function (t) { return t && t.body && String(t.body).trim(); }); }
       function wbPick(){
         var pool = wbPool(); if (!pool.length) return null;
@@ -3360,7 +3356,12 @@
       function wbTier(len){ return len <= 120 ? 1.32 : len <= 260 ? 1.14 : len <= 450 ? 1.0 : len <= 800 ? 0.9 : 0.84; }
       function wbLineH(size){ return size < 0.78 ? 1.8 : size < 0.92 ? 1.95 : 2.1; }
       function wbApplySize(qt, size){ qt.style.fontSize = size.toFixed(2) + "rem"; qt.style.lineHeight = wbLineH(size); }
-      function wbFit(container){
+      /* The fit runs ONCE per quote, at 100%: it derives the quote's BASE size,
+         which wbSetPage stores in wbState.base. The displayed size is ALWAYS
+         base x user scale, computed in wbRenderQuote; scaling never re-runs the
+         fit. (The old code re-measured on every button press, and the measured
+         base drifted with font/layout state, so + could jump wildly or shrink.) */
+      function wbMeasureBase(container){
         var qw = container.querySelector(".wb-qwrap"), qt = container.querySelector(".wb-qtext");
         if (!qw || !qt) return 0;
         qw.classList.remove("scroll"); qt.style.margin = "";
@@ -3371,10 +3372,40 @@
           size = Math.max(WB_FLOOR, Math.round((size - 0.04) * 100) / 100);
           wbApplySize(qt, size); guard++;
         }
-        var sc = (wbState.scalePct || 100) / 100;
-        if (sc !== 1) wbApplySize(qt, Math.round(size * sc * 100) / 100);
         if (qt.offsetHeight > qw.clientHeight + 1) { qw.classList.add("scroll"); qt.style.margin = "0"; qw.scrollTop = 0; }
         return size;
+      }
+      function wbRenderQuote(){
+        var pg = $("#wbPageR"); if (!pg || !wbState.base) return;
+        var qw = pg.querySelector(".wb-qwrap"), qt = pg.querySelector(".wb-qtext");
+        if (!qw || !qt) return;
+        var eff = Math.round(wbState.base * (wbState.scalePct / 100) * 100) / 100;
+        wbApplySize(qt, eff);
+        qt.style.transform = "";
+        var isScroll = qw.classList.contains("scroll"), need;
+        if (isScroll) { need = qw.scrollHeight > qw.clientHeight + 1; }
+        else {
+          qt.style.margin = "0";
+          need = qw.scrollHeight > qw.clientHeight + 1;
+          if (!need) qt.style.margin = "";
+        }
+        if (need && !isScroll) { qw.classList.add("scroll"); qt.style.margin = "0"; qw.scrollTop = 0; }
+        if (!need && isScroll) { qw.classList.remove("scroll"); qt.style.margin = ""; }
+        qt.style.transform = (wbState.panX || wbState.panY) ? "translate(" + wbState.panX + "px, " + wbState.panY + "px)" : "";
+        var leaf = $("#wbLeaf");
+        if (leaf && !leaf.hidden && wbState.leafBase) {
+          var lq = leaf.querySelector(".wb-qtext");
+          if (lq) wbApplySize(lq, Math.round(wbState.leafBase * (wbState.scalePct / 100) * 100) / 100);
+        }
+      }
+      function wbApplyLeafSize(base){
+        var leaf = $("#wbLeaf"); if (!leaf || !base) return;
+        var qw = leaf.querySelector(".wb-qwrap"), qt = leaf.querySelector(".wb-qtext");
+        if (!qw || !qt) return;
+        qw.classList.remove("scroll"); qt.style.margin = "";
+        wbApplySize(qt, Math.round(base * (wbState.scalePct / 100) * 100) / 100);
+        if (qt.offsetHeight > qw.clientHeight + 1) { qw.classList.add("scroll"); qt.style.margin = "0"; }
+        qw.scrollTop = 0;
       }
       function wbBookBody(t){
         var body = String(t.body || "");
@@ -3397,11 +3428,13 @@
         return '<div class="wb-eye">' + esc((DOORS[t.door] || {}).name || "") + '</div>'
           + '<div class="wb-qwrap"><div class="wb-qtext' + (poem ? " poem" : "") + '">' + esc(body) + '</div></div>';
       }
-      function wbSetPage(t, reveal){
+      function wbSetPage(t, fade){
         var pg = $("#wbPageR"); pg.innerHTML = wbQuoteHTML(t);
         var qw = pg.querySelector(".wb-qwrap"); if (qw) qw.scrollTop = 0;
-        wbFit(pg);
-        if (reveal) wbPrepareReveal(pg);
+        wbState.panX = 0; wbState.panY = 0;
+        wbState.base = wbMeasureBase(pg);
+        wbRenderQuote();
+        if (fade) wbPrepFade(pg);
       }
       /* ---- sounds: dedicated elements, preloaded at overlay open; no pause() before play() ---- */
       function wbInitSounds(){
@@ -3439,109 +3472,79 @@
         if (on) on.style.display = wbState.muted ? "none" : "";
         if (off) off.style.display = wbState.muted ? "" : "none";
       }
-      /* ---- book text size: 80%..140% of the auto-fitted size, persisted on the device ---- */
+      /* ---- book text size: ONE user scale (80%..200%) over the stored base.
+         Buttons, pinch and double-tap all read/write wbState.scalePct, persisted
+         on the device; the rendered size is always base x scale, so + always
+         grows and - always shrinks, by exactly the step. Overflow at any scale
+         is answered by the touch-scroll mode, never by shrinking the size. ---- */
+      var wbPtrs = new Map(), wbGesture = null;
       function wbSyncFs(){
         var v = $("#wbFsVal"); if (v) v.textContent = wbState.scalePct + "٪";
         var mn = $("#wbFsMinus"), pl = $("#wbFsPlus");
         if (mn) mn.classList.toggle("off", wbState.scalePct <= 80);
-        if (pl) pl.classList.toggle("off", wbState.scalePct >= 140);
+        if (pl) pl.classList.toggle("off", wbState.scalePct >= 200);
       }
       function wbSetScale(pct){
-        pct = Math.max(80, Math.min(140, pct));
-        if (pct === wbState.scalePct) { wbSyncFs(); return; }
+        pct = Math.max(80, Math.min(200, Math.round(pct)));
+        if (pct === wbState.scalePct) { wbSyncFs(); wbRenderQuote(); return; }
         wbState.scalePct = pct;
         try { localStorage.setItem("ightirab_book_fontscale", String(pct)); } catch (e) {}
         wbSyncFs();
-        var pg = $("#wbPageR"); if (!pg) return;
-        var qt = pg.querySelector(".wb-qtext"); if (!qt) return;
-        if (qt.classList.contains("writing")) wbFinishReveal();
-        wbFit(pg);
+        wbFinishFade();
+        wbRenderQuote();
       }
-      /* ---- handwriting reveal: the text is written onto the page line by line ---- */
-      function wbClearRevealTimers(){
-        for (var i = 0; i < wbState.revealTimers.length; i++) clearTimeout(wbState.revealTimers[i]);
-        wbState.revealTimers = [];
+      function wbResetZoom(){
+        wbState.panX = 0; wbState.panY = 0;
+        wbSetScale(100);
+        wbRenderQuote();
       }
-      function wbSplitWords(qt){
-        var poem = qt.classList.contains("poem");
-        var text = qt.textContent, verse = 0;
-        qt.textContent = "";
-        var parts = text.split(/(\s+)/);
-        for (var i = 0; i < parts.length; i++) {
-          var part = parts[i]; if (!part) continue;
-          if (/^\s+$/.test(part)) {
-            qt.appendChild(document.createTextNode(part));
-            if (poem) { var m = part.match(/\n/g); if (m) verse += m.length; }
-          } else {
-            var s = document.createElement("span");
-            s.className = "wb-w"; s.textContent = part;
-            if (poem) s.setAttribute("data-v", String(verse));
-            qt.appendChild(s);
-          }
-        }
-      }
-      function wbPrepareReveal(pg){
+      /* ---- fade-in: the WHOLE quote block fades in as ONE continuous opacity
+         transition — no lines, no words, no steps, no blur. The text is fully
+         laid out and fitted while invisible (opacity 0, layout identical), then
+         a single 1.4s ease takes it 0 -> 1, the same duration for every text.
+         The door eyebrow is a printed header and is never faded. Any failure
+         path leaves the text fully visible. ---- */
+      function wbFadeQt(){ var pg = $("#wbPageR"); return pg ? pg.querySelector(".wb-qtext") : null; }
+      function wbPrepFade(pg){
         try {
-          var qt = pg.querySelector(".wb-qtext"); if (!qt) return false;
-          wbSplitWords(qt);
-          var spans = qt.querySelectorAll(".wb-w");
-          if (!spans.length) return false;
-          if (spans.length > 150) qt.classList.add("soft");
-          qt.classList.add("writing");
-          wbState.revealPage = pg;
-          return true;
-        } catch (e) {
-          try {
-            var q2 = pg.querySelector(".wb-qtext"); if (q2) q2.classList.remove("writing");
-          } catch (e2) {}
-          return false;
-        }
-      }
-      function wbStartReveal(pg){
-        if (!pg) return;
-        var qt = pg.querySelector(".wb-qtext");
-        if (!qt || !qt.classList.contains("writing")) { return; }
-        var spans = [].slice.call(qt.querySelectorAll(".wb-w"));
-        if (!spans.length) { qt.classList.remove("writing"); return; }
-        var poem = qt.classList.contains("poem");
-        var groups = [], map = {}, top0 = 0;
-        try { top0 = qt.getBoundingClientRect().top; } catch (e) {}
-        spans.forEach(function (s) {
-          var key;
-          if (poem) key = "v" + (s.getAttribute("data-v") || "0");
-          else { try { key = "y" + Math.round((s.getBoundingClientRect().top - top0) / 3); } catch (e) { key = "y0"; } }
-          if (!map[key]) { map[key] = []; groups.push(map[key]); }
-          map[key].push(s);
-        });
-        var delay = 150;
-        wbClearRevealTimers();
-        groups.forEach(function (g, i) {
-          var tm = setTimeout(function () {
-            g.forEach(function (s) { s.classList.add("ink"); });
-            if (i === groups.length - 1) {
-              var tm2 = setTimeout(function () {
-                qt.classList.remove("writing");
-                if (wbState.revealPage === pg) wbState.revealPage = null;
-              }, 140);
-              wbState.revealTimers.push(tm2);
-            }
-          }, 120 + i * delay);
-          wbState.revealTimers.push(tm);
-        });
-      }
-      function wbFinishReveal(){
-        wbClearRevealTimers();
-        var pg = wbState.revealPage; if (!pg) return;
-        try {
-          var spans = pg.querySelectorAll(".wb-w");
-          for (var i = 0; i < spans.length; i++) spans[i].classList.add("ink");
-          var qt = pg.querySelector(".wb-qtext"); if (qt) qt.classList.remove("writing");
+          var qt = pg.querySelector(".wb-qtext"); if (!qt) return;
+          qt.style.transition = "none"; qt.style.opacity = "0";
         } catch (e) {}
-        wbState.revealPage = null;
+      }
+      function wbStartFade(){
+        var qt = wbFadeQt(); if (!qt) return;
+        try {
+          if (wbState.fadeTimer) { clearTimeout(wbState.fadeTimer); wbState.fadeTimer = null; }
+          void qt.offsetWidth;
+          qt.style.transition = "opacity 1.4s ease"; qt.style.opacity = "1";
+          wbState.fading = true;
+          wbState.fadeTimer = setTimeout(function () {
+            wbState.fadeTimer = null; wbState.fading = false;
+            try { qt.style.opacity = "1"; qt.style.transition = ""; } catch (e) {}
+          }, 1500);
+        } catch (e) {
+          try { qt.style.transition = ""; qt.style.opacity = "1"; } catch (e2) {}
+          wbState.fading = false;
+        }
+      }
+      function wbFinishFade(){
+        if (wbState.fadeTimer) { clearTimeout(wbState.fadeTimer); wbState.fadeTimer = null; }
+        wbState.fading = false;
+        var qt = wbFadeQt(); if (!qt) return;
+        try {
+          /* snap on the COMPUTED opacity: during the fade the inline target is
+             already "1" while the rendered value is still mid-flight */
+          if (parseFloat(getComputedStyle(qt).opacity) < 0.999) {
+            qt.style.transition = "none"; qt.style.opacity = "1";
+            void qt.offsetWidth; qt.style.transition = "";
+          }
+        } catch (e) {}
       }
       /* ---- open / close / turn ---- */
       function wbReset(){
-        wbClearRevealTimers(); wbState.revealPage = null;
+        if (wbState.fadeTimer) { clearTimeout(wbState.fadeTimer); wbState.fadeTimer = null; }
+        wbState.fading = false; wbState.leafBase = 0;
+        wbPtrs.clear(); wbGesture = null;
         var leaf = $("#wbLeaf");
         leaf.hidden = true; leaf.classList.remove("turn");
         $("#wbCover3d").classList.remove("flip");
@@ -3570,20 +3573,20 @@
         book.classList.add("on", "opening");
         $("#wbCover3d").classList.add("flip");
         setTimeout(function () { closed.classList.add("gone"); }, 430);
-        setTimeout(function () { book.classList.remove("opening"); wbState.opened = true; wbState.flipping = false; wbStartReveal($("#wbPageR")); }, 900);
+        setTimeout(function () { book.classList.remove("opening"); wbState.opened = true; wbState.flipping = false; wbStartFade(); }, 900);
       }
       function wbTurn(){
         if (!wbState.opened || wbState.flipping) return;
-        wbFinishReveal();
+        wbFinishFade();
         var next = wbPick(); if (!next || !wbState.cur) return;
         wbState.flipping = true;
         var nb = $("#wbNext"); nb.disabled = true;
         wbPlay("turn");
         var leaf = $("#wbLeaf"), book = $("#wbBook");
+        wbState.leafBase = wbState.base;
         $("#wbLeafFront").innerHTML = wbQuoteHTML(wbState.cur) + '<div class="wb-lshade" aria-hidden="true"></div>';
         leaf.hidden = false;
-        wbFit(leaf);
-        var lf = leaf.querySelector(".wb-qwrap"); if (lf) lf.scrollTop = 0;
+        wbApplyLeafSize(wbState.leafBase);
         wbSetPage(next, true);
         void leaf.offsetWidth;
         book.classList.add("turning");
@@ -3593,7 +3596,8 @@
           book.classList.remove("turning");
           wbState.cur = next; wbState.lastId = next.id;
           wbState.flipping = false; nb.disabled = false;
-          wbStartReveal($("#wbPageR"));
+          wbState.leafBase = 0;
+          wbStartFade();
         }, 940);
       }
       $("#wbOpenBtn").addEventListener("click", openWordBook);
@@ -3610,8 +3614,64 @@
       });
       $("#wbFsMinus").addEventListener("click", function () { wbSetScale(wbState.scalePct - 10); });
       $("#wbFsPlus").addEventListener("click", function () { wbSetScale(wbState.scalePct + 10); });
+      /* ---- quote gestures: pinch to scale, drag to move, double-tap to reset.
+         Pointer Events with capture on the static right page; events from the
+         quote area bubble up to it. .wb-qwrap has touch-action:pan-y, so the
+         browser keeps native vertical scrolling: horizontal drags pan the text
+         block, vertical drags pan ONLY when the quote fits without scrolling;
+         in scroll mode a vertical drag scrolls natively (the browser cancels
+         the pointer) — scrolling can never be broken by the pan. A pinch is
+         not a browser-handled gesture under pan-y, so both pointers keep
+         reporting moves to us. Offsets clamp to +/-35% of the page and reset
+         on every new quote; the scale persists on the device. ---- */
+      $("#wbPageR").addEventListener("pointerdown", function (e) {
+        if (!wbState.opened || wbState.flipping) return;
+        if (!e.target || !e.target.closest || !e.target.closest(".wb-qwrap")) return;
+        try { $("#wbPageR").setPointerCapture(e.pointerId); } catch (err) {}
+        wbPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (wbPtrs.size === 2) {
+          var pts = Array.from(wbPtrs.values());
+          wbGesture = { mode: "pinch", startDist: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)), startPct: wbState.scalePct };
+        } else if (wbPtrs.size === 1) {
+          wbGesture = { mode: "drag", lastX: e.clientX, lastY: e.clientY, startX: e.clientX, startY: e.clientY, t: Date.now(), moved: false };
+        }
+      });
+      $("#wbPageR").addEventListener("pointermove", function (e) {
+        if (!wbGesture || !wbPtrs.has(e.pointerId)) return;
+        wbPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (wbGesture.mode === "pinch" && wbPtrs.size === 2) {
+          var pts = Array.from(wbPtrs.values());
+          var d = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y));
+          var pct = Math.round(wbGesture.startPct * d / wbGesture.startDist);
+          if (pct !== wbState.scalePct) wbSetScale(pct);
+          if (e.cancelable) e.preventDefault();
+        } else if (wbGesture.mode === "drag" && wbPtrs.size === 1) {
+          var dx = e.clientX - wbGesture.lastX, dy = e.clientY - wbGesture.lastY;
+          wbGesture.lastX = e.clientX; wbGesture.lastY = e.clientY;
+          if (Math.abs(e.clientX - wbGesture.startX) + Math.abs(e.clientY - wbGesture.startY) > 8) wbGesture.moved = true;
+          var qw = $("#wbPageR .wb-qwrap"); if (!qw) return;
+          var limX = qw.clientWidth * 0.35, limY = qw.clientHeight * 0.35;
+          wbState.panX = Math.max(-limX, Math.min(limX, wbState.panX + dx));
+          if (!qw.classList.contains("scroll")) wbState.panY = Math.max(-limY, Math.min(limY, wbState.panY + dy));
+          wbRenderQuote();
+        }
+      });
+      function wbPtrEnd(e) {
+        var tap = false;
+        if (wbGesture && wbGesture.mode === "drag" && wbPtrs.size === 1 && wbPtrs.has(e.pointerId) && !wbGesture.moved && Date.now() - wbGesture.t < 300) tap = true;
+        wbPtrs.delete(e.pointerId);
+        if (wbPtrs.size === 0) wbGesture = null;
+        else if (wbGesture && wbGesture.mode === "pinch" && wbPtrs.size < 2) wbGesture = null;
+        if (tap && e.type === "pointerup") {
+          var now = Date.now();
+          if (wbState.lastTapT && now - wbState.lastTapT < 350) { wbState.lastTapT = 0; wbResetZoom(); }
+          else wbState.lastTapT = now;
+        }
+      }
+      $("#wbPageR").addEventListener("pointerup", wbPtrEnd);
+      $("#wbPageR").addEventListener("pointercancel", wbPtrEnd);
       $("#wbOverlay").addEventListener("click", function (e) { if (e.target === this) closeWordBook(); });
-      $(".wb-pages").addEventListener("click", function () { wbFinishReveal(); });
+      $(".wb-pages").addEventListener("click", function () { wbFinishFade(); });
 
       function wrapLines(ctx, text, maxW){
         var out = [];
