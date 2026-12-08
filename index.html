@@ -542,6 +542,24 @@
       .wb-actions{ display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:2.1rem; }
       .wb-act{ border:1px solid var(--line); color:var(--ivory); background:rgba(6, 37, 60, .55); }
       .wb-actions .btn[disabled]{ opacity:.55; pointer-events:none; }
+      .wb-custom-ico{ width:15px; height:15px; vertical-align:-2px; margin-inline-end:.3rem; }
+      .wb-sheet-bg{ position:absolute; inset:0; background:rgba(1, 8, 15, .45); opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s .3s; z-index:39; }
+      .wb-sheet-bg.on{ opacity:1; visibility:visible; transition:opacity .3s ease; }
+      .wb-sheet{ position:absolute; left:50%; bottom:0; width:min(600px, 100%); transform:translate(-50%, 112%); visibility:hidden; transition:transform .34s cubic-bezier(.32,.72,.24,1), visibility 0s .34s; background:var(--surface); border:1px solid var(--line); border-bottom:none; border-radius:20px 20px 0 0; padding:1rem 1.1rem 1.35rem; z-index:40; box-shadow:0 -18px 44px rgba(0,0,0,.45); box-sizing:border-box; }
+      .wb-sheet.on{ transform:translate(-50%, 0); visibility:visible; transition:transform .34s cubic-bezier(.32,.72,.24,1); }
+      .wb-sheet-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:.2rem; }
+      .wb-sheet-head span{ font-family:var(--font-lit); font-weight:700; color:var(--gold-w); font-size:1.05rem; }
+      .wb-sheet-x{ width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--ivory); cursor:pointer; font-size:.85rem; line-height:1; padding:0; }
+      .wb-sheet-group{ margin-top:.75rem; }
+      .wb-sheet-group h4{ margin:0 0 .5rem; font-family:var(--font-ui); font-size:.78rem; font-weight:700; color:var(--teal-l); }
+      .wb-font-row{ display:flex; gap:.45rem; overflow-x:auto; padding-bottom:.3rem; scrollbar-width:none; }
+      .wb-font-row::-webkit-scrollbar{ display:none; }
+      .wb-fchip{ flex:0 0 auto; border:1px solid var(--line-soft); background:rgba(243, 235, 217, .05); color:var(--ivory); border-radius:999px; padding:.3rem .85rem; font-size:1.02rem; line-height:1.55; cursor:pointer; }
+      .wb-fchip.sel{ border-color:var(--gold); color:var(--gold-w); box-shadow:0 0 0 1px var(--gold) inset, 0 4px 14px rgba(208, 161, 72, .25); }
+      .wb-ink-row{ display:flex; gap:.55rem; flex-wrap:wrap; }
+      .wb-swatch{ width:30px; height:30px; border-radius:50%; border:2px solid rgba(243, 235, 217, .25); cursor:pointer; padding:0; }
+      .wb-swatch.sel{ border-color:var(--gold-w); box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--gold); }
+      .wb-dl{ width:100%; }
 
       .card-sheet{ background:var(--surface); border:1px solid var(--line); border-radius:20px; max-width:440px; width:100%; padding:1.1rem; }
       .card-sheet h3{ margin:.1rem 0 .8rem; text-align:center; color:var(--gold-w); font-family:var(--font-lit); }
@@ -1292,7 +1310,26 @@
             <button type="button" class="btn btn-gold" id="wbNext">اقتباس آخر</button>
             <button type="button" class="btn wb-act" id="wbRead">قراءة النص كاملاً</button>
             <button type="button" class="btn wb-act" id="wbShare">مشاركة</button>
+            <button type="button" class="btn wb-act" id="wbCustomBtn" aria-haspopup="true" aria-expanded="false"><svg class="wb-custom-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>تخصيص</button>
           </div>
+        </div>
+      </div>
+      <div class="wb-sheet-bg" id="wbSheetBg"></div>
+      <div class="wb-sheet" id="wbSheet" role="dialog" aria-label="تخصيص الكتاب">
+        <div class="wb-sheet-head">
+          <span>تخصيص الكتاب</span>
+          <button type="button" class="wb-sheet-x" id="wbSheetClose" aria-label="إغلاق التخصيص">✕</button>
+        </div>
+        <div class="wb-sheet-group">
+          <h4>الخط</h4>
+          <div class="wb-font-row" id="wbFonts"></div>
+        </div>
+        <div class="wb-sheet-group">
+          <h4>لون الحبر</h4>
+          <div class="wb-ink-row" id="wbInks"></div>
+        </div>
+        <div class="wb-sheet-group">
+          <button type="button" class="btn btn-gold wb-dl" id="wbDlBtn">تنزيل الصورة</button>
         </div>
       </div>
     </div>
@@ -3340,9 +3377,38 @@
         $("#cardOverlay").classList.add("on");
       }
       function closeCardStudio(){ $("#cardOverlay").classList.remove("on"); }      /* ================= word book: دع الكلمات تختارك ================= */
-      var wbState = { cur: null, lastId: null, flipping: false, opened: false, sounds: null, muted: false, scalePct: 100, base: 0, leafBase: 0, panX: 0, panY: 0, fading: false, fadeTimer: null, lastTapT: 0 };
+      /* ---- customization: book fonts (a book-appropriate subset of the
+         share studio's CARD_FONTS, loaded through its own loadCardFont) and
+         pen-ink colours. Both choices persist on the device and apply to
+         every quote until changed; the default is the original look
+         (Aref Ruqaa, blue-black ink), so nothing changes for readers who
+         never open the bar. ci = index into CARD_FONTS. ---- */
+      var WB_FONTS = [
+        { key: "ruqaa", ci: 3 },        /* Aref Ruqaa — the default */
+        { key: "amiri", ci: 0 },        /* Amiri */
+        { key: "naskh", ci: 2 },        /* Noto Naskh Arabic */
+        { key: "scheherazade", ci: 1 }, /* Scheherazade New */
+        { key: "lateef", ci: 7 },       /* Lateef */
+        { key: "katibeh", ci: 8 },      /* Katibeh */
+        { key: "rakkas", ci: 10 }       /* Rakkas */
+      ];
+      var WB_FONT_BY_KEY = {};
+      WB_FONTS.forEach(function (e) { WB_FONT_BY_KEY[e.key] = e; });
+      var WB_INKS = [
+        { c: "#232A35", n: "حبر أزرق مسودّ" },
+        { c: "#2E2019", n: "أسود دافئ" },
+        { c: "#57182A", n: "عنّابي" },
+        { c: "#14352A", n: "أخضر قارورة" },
+        { c: "#1C2B4A", n: "كحلي غامق" },
+        { c: "#5A3A22", n: "بني سيبيا" },
+        { c: "#7C5A13", n: "ذهبي عتيق" },
+        { c: "#3A2340", n: "برقوقي غامق" }
+      ];
+      var wbState = { cur: null, lastId: null, flipping: false, opened: false, sounds: null, muted: false, scalePct: 100, base: 0, leafBase: 0, panX: 0, panY: 0, fading: false, fadeTimer: null, lastTapT: 0, fontKey: "ruqaa", ink: "#232A35" };
       try { wbState.muted = localStorage.getItem("ightirab_book_sound") === "off"; } catch (e) {}
       try { var wbFsSaved = parseInt(localStorage.getItem("ightirab_book_fontscale"), 10); if (wbFsSaved >= 80 && wbFsSaved <= 200) wbState.scalePct = wbFsSaved; } catch (e) {}
+      try { var wbFontSaved = localStorage.getItem("ightirab_book_font"); if (wbFontSaved && WB_FONT_BY_KEY[wbFontSaved]) wbState.fontKey = wbFontSaved; } catch (e) {}
+      try { var wbInkSaved = localStorage.getItem("ightirab_book_ink"); if (wbInkSaved) { for (var wbi = 0; wbi < WB_INKS.length; wbi++) { if (WB_INKS[wbi].c.toLowerCase() === String(wbInkSaved).toLowerCase()) { wbState.ink = WB_INKS[wbi].c; break; } } } } catch (e) {}
       function wbPool(){ return TEXTS.filter(function (t) { return t && t.body && String(t.body).trim(); }); }
       function wbPick(){
         var pool = wbPool(); if (!pool.length) return null;
@@ -3375,33 +3441,50 @@
         if (qt.offsetHeight > qw.clientHeight + 1) { qw.classList.add("scroll"); qt.style.margin = "0"; qw.scrollTop = 0; }
         return size;
       }
+      /* Mode-independent overflow test, used for EVERY mode decision after a
+         scale change. It measures in the NEUTRAL state — scroll class off,
+         margin back to the CSS auto, no transform — the same state
+         wbMeasureBase trusts at set time: there qt.offsetHeight is the true
+         content height. (The old scale-path test read qw.scrollHeight with
+         the margin forced to "0"; that state stretches the flex item to the
+         wrapper's height — its offsetHeight collapses to the wrapper's — and
+         whether scrollHeight still counts the content overflowing the
+         stretched item is engine-dependent: on the phone it read "no
+         overflow" at 120-130%, so scroll mode never engaged and the last
+         line stayed clipped with no way to scroll.) */
+      function wbNeedsScroll(qw, qt){
+        var had = qw.classList.contains("scroll");
+        if (had) qw.classList.remove("scroll");
+        var m = qt.style.margin, tr = qt.style.transform;
+        qt.style.margin = ""; qt.style.transform = "";
+        var need = qt.offsetHeight > qw.clientHeight + 1;
+        qt.style.margin = m; qt.style.transform = tr;
+        if (had) qw.classList.add("scroll");
+        return need;
+      }
       function wbRenderQuote(){
         var pg = $("#wbPageR"); if (!pg || !wbState.base) return;
         var qw = pg.querySelector(".wb-qwrap"), qt = pg.querySelector(".wb-qtext");
         if (!qw || !qt) return;
+        wbApplyFontInk(qt);
         var eff = Math.round(wbState.base * (wbState.scalePct / 100) * 100) / 100;
         wbApplySize(qt, eff);
-        qt.style.transform = "";
-        var isScroll = qw.classList.contains("scroll"), need;
-        if (isScroll) { need = qw.scrollHeight > qw.clientHeight + 1; }
-        else {
-          qt.style.margin = "0";
-          need = qw.scrollHeight > qw.clientHeight + 1;
-          if (!need) qt.style.margin = "";
-        }
+        var isScroll = qw.classList.contains("scroll");
+        var need = wbNeedsScroll(qw, qt);
         if (need && !isScroll) { qw.classList.add("scroll"); qt.style.margin = "0"; qw.scrollTop = 0; }
         if (!need && isScroll) { qw.classList.remove("scroll"); qt.style.margin = ""; }
         qt.style.transform = (wbState.panX || wbState.panY) ? "translate(" + wbState.panX + "px, " + wbState.panY + "px)" : "";
         var leaf = $("#wbLeaf");
         if (leaf && !leaf.hidden && wbState.leafBase) {
           var lq = leaf.querySelector(".wb-qtext");
-          if (lq) wbApplySize(lq, Math.round(wbState.leafBase * (wbState.scalePct / 100) * 100) / 100);
+          if (lq) { wbApplyFontInk(lq); wbApplySize(lq, Math.round(wbState.leafBase * (wbState.scalePct / 100) * 100) / 100); }
         }
       }
       function wbApplyLeafSize(base){
         var leaf = $("#wbLeaf"); if (!leaf || !base) return;
         var qw = leaf.querySelector(".wb-qwrap"), qt = leaf.querySelector(".wb-qtext");
         if (!qw || !qt) return;
+        wbApplyFontInk(qt);
         qw.classList.remove("scroll"); qt.style.margin = "";
         wbApplySize(qt, Math.round(base * (wbState.scalePct / 100) * 100) / 100);
         if (qt.offsetHeight > qw.clientHeight + 1) { qw.classList.add("scroll"); qt.style.margin = "0"; }
@@ -3430,6 +3513,7 @@
       }
       function wbSetPage(t, fade){
         var pg = $("#wbPageR"); pg.innerHTML = wbQuoteHTML(t);
+        var nqt = pg.querySelector(".wb-qtext"); if (nqt) wbApplyFontInk(nqt);
         var qw = pg.querySelector(".wb-qwrap"); if (qw) qw.scrollTop = 0;
         wbState.panX = 0; wbState.panY = 0;
         wbState.base = wbMeasureBase(pg);
@@ -3498,6 +3582,188 @@
         wbSetScale(100);
         wbRenderQuote();
       }
+      /* ---- customization bar: fonts, ink, spread download ----
+         The base size is per font+text: switching fonts re-runs the same
+         measure-and-fit (wbMeasureBase) and the mode-independent overflow
+         decision (wbRenderQuote), keeping the reader's scale. Ink is a pure
+         colour — no fit impact. Everything is lazy: no font loads and no
+         canvas work happen until the sheet is first opened / the download
+         is tapped (the one exception: a persisted non-default font is
+         loaded when the book opens so its metrics are true). ---- */
+      function wbFontEntry(key){ return WB_FONT_BY_KEY[key || wbState.fontKey] || WB_FONTS[0]; }
+      function wbFontFamily(){
+        var F = CARD_FONTS[wbFontEntry().ci] || CARD_FONTS[3];
+        return "'" + F.f + "', serif";
+      }
+      function wbApplyFontInk(qt){
+        if (!qt) return;
+        qt.style.fontFamily = wbFontFamily();
+        qt.style.color = wbState.ink;
+      }
+      function wbRemeasure(){
+        var pg = $("#wbPageR"); if (!pg || !wbState.cur) return;
+        var qt = pg.querySelector(".wb-qtext"); if (!qt) return;
+        wbApplyFontInk(qt);
+        wbState.base = wbMeasureBase(pg);
+        wbState.leafBase = wbState.base;
+        var leaf = $("#wbLeaf");
+        if (leaf && !leaf.hidden) wbApplyLeafSize(wbState.leafBase);
+        wbRenderQuote();
+      }
+      function wbSetFont(key){
+        var e = wbFontEntry(key); if (!e) return;
+        if (wbState.fontKey !== e.key) {
+          wbState.fontKey = e.key;
+          try { localStorage.setItem("ightirab_book_font", e.key); } catch (err) {}
+        }
+        wbSyncSheet();
+        wbRemeasure();
+        loadCardFont(e.ci).then(function () { wbRemeasure(); });
+      }
+      function wbSetInk(c){
+        var hit = null;
+        WB_INKS.forEach(function (x) { if (x.c.toLowerCase() === String(c).toLowerCase()) hit = x; });
+        if (!hit) return;
+        wbState.ink = hit.c;
+        try { localStorage.setItem("ightirab_book_ink", hit.c); } catch (err) {}
+        wbSyncSheet();
+        var pg = $("#wbPageR");
+        if (pg) { var qt = pg.querySelector(".wb-qtext"); if (qt) wbApplyFontInk(qt); }
+        var leaf = $("#wbLeaf");
+        if (leaf && !leaf.hidden) { var lq = leaf.querySelector(".wb-qtext"); if (lq) wbApplyFontInk(lq); }
+      }
+      function wbSyncSheet(){
+        $$("#wbFonts .wb-fchip").forEach(function (b) { b.classList.toggle("sel", b.getAttribute("data-fk") === wbState.fontKey); });
+        $$("#wbInks .wb-swatch").forEach(function (b) { b.classList.toggle("sel", (b.getAttribute("data-ink") || "").toLowerCase() === wbState.ink.toLowerCase()); });
+      }
+      var wbFontsKicked = false;
+      function wbBuildSheet(){
+        var fr = $("#wbFonts"), ir = $("#wbInks");
+        if (fr) fr.innerHTML = WB_FONTS.map(function (e) {
+          var F = CARD_FONTS[e.ci];
+          return '<button type="button" class="wb-fchip" data-fk="' + e.key + '" style="font-family:\'' + F.f + '\',serif">' + esc(F.n) + '</button>';
+        }).join("");
+        if (ir) ir.innerHTML = WB_INKS.map(function (x) {
+          return '<button type="button" class="wb-swatch" data-ink="' + x.c + '" style="background:' + x.c + '" aria-label="' + x.n + '" title="' + x.n + '"></button>';
+        }).join("");
+        wbSyncSheet();
+      }
+      function wbOpenSheet(){
+        var sh = $("#wbSheet"); if (!sh) return;
+        wbSyncSheet();
+        sh.classList.add("on");
+        var bg = $("#wbSheetBg"); if (bg) bg.classList.add("on");
+        var btn = $("#wbCustomBtn"); if (btn) btn.setAttribute("aria-expanded", "true");
+        if (!wbFontsKicked) {
+          wbFontsKicked = true;
+          WB_FONTS.forEach(function (e) { loadCardFont(e.ci); });
+        }
+      }
+      function wbCloseSheet(){
+        var sh = $("#wbSheet"); if (sh) sh.classList.remove("on");
+        var bg = $("#wbSheetBg"); if (bg) bg.classList.remove("on");
+        var btn = $("#wbCustomBtn"); if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+      /* Render the open spread to a PNG canvas: burgundy cover frame, two
+         ivory pages with the gutter shading, the ornament page on the left,
+         and on the right the eyebrow + the current quote fitted into the
+         page box (same fit logic against the canvas box — it only ever
+         steps DOWN from the reader's current size/scale, so the full quote
+         is always on the page, never clipped). */
+      function wbBookCanvas(){
+        var t = wbState.cur; if (!t) return Promise.reject(new Error("no quote"));
+        var fe = wbFontEntry();
+        var jobs = [loadCardFont(fe.ci), loadCardFont(0), loadCardFont(3)];
+        if (document.fonts && document.fonts.load) jobs.push(document.fonts.load("700 31px 'Tajawal'").catch(function () {}));
+        return Promise.all(jobs).then(function () {
+          var W = 1620, H = 1080;
+          var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+          var ctx = cv.getContext("2d");
+          var g = ctx.createLinearGradient(0, 0, W * 0.35, H);
+          g.addColorStop(0, "#74222F"); g.addColorStop(0.55, "#4E101E"); g.addColorStop(1, "#32060F");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          var pad = 46, px = pad, py = pad, pw = W - 2 * pad, ph = H - 2 * pad, mid = px + pw / 2;
+          function rr(x, y, w, h, r) {
+            ctx.beginPath(); ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+          }
+          ctx.fillStyle = "#D8C08D"; rr(px + 3, py + 10, pw, ph, 8); ctx.fill();
+          ctx.fillStyle = "#E4D3A6"; rr(px + 1.5, py + 5, pw, ph, 8); ctx.fill();
+          var gl = ctx.createLinearGradient(px, 0, mid, 0);
+          gl.addColorStop(0, "#EDDCB2"); gl.addColorStop(0.32, "#FAF3DC"); gl.addColorStop(1, "#FCF5E0");
+          ctx.fillStyle = gl; rr(mid, py, pw / 2, ph, 6); ctx.fill();
+          var gr2 = ctx.createLinearGradient(mid, 0, px + pw, 0);
+          gr2.addColorStop(0, "#EDDCB2"); gr2.addColorStop(0.32, "#F6EBCC"); gr2.addColorStop(1, "#F1E3BE");
+          ctx.fillStyle = gr2; rr(px, py, pw / 2, ph, 6); ctx.fill();
+          var gg = ctx.createLinearGradient(mid - 46, 0, mid + 46, 0);
+          gg.addColorStop(0, "rgba(110,80,34,0)"); gg.addColorStop(0.35, "rgba(110,80,34,.16)");
+          gg.addColorStop(0.5, "rgba(74,50,16,.30)"); gg.addColorStop(0.65, "rgba(110,80,34,.16)");
+          gg.addColorStop(1, "rgba(110,80,34,0)");
+          ctx.fillStyle = gg; ctx.fillRect(mid - 46, py, 92, ph);
+          ctx.fillStyle = "#821626";
+          var rw = 30, rh = 48, rx = mid - rw / 2, ry = py + ph - 14;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry); ctx.lineTo(rx + rw, ry + rh);
+          ctx.lineTo(rx + rw / 2, ry + rh * 0.72); ctx.lineTo(rx, ry + rh); ctx.closePath(); ctx.fill();
+          /* left page: ornament, wordmark, tagline — as on screen */
+          var cxL = px + pw / 4;
+          ctx.strokeStyle = "#A07C2C"; ctx.lineWidth = 3;
+          var dy = py + ph * 0.30;
+          ctx.beginPath(); ctx.moveTo(cxL, dy - 21); ctx.lineTo(cxL + 15, dy); ctx.lineTo(cxL, dy + 21); ctx.lineTo(cxL - 15, dy); ctx.closePath(); ctx.stroke();
+          ctx.fillStyle = "#A07C2C";
+          ctx.beginPath(); ctx.moveTo(cxL, dy - 7); ctx.lineTo(cxL + 5, dy); ctx.lineTo(cxL, dy + 7); ctx.lineTo(cxL - 5, dy); ctx.closePath(); ctx.fill();
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.direction = "rtl";
+          ctx.fillStyle = "#6E4F16"; ctx.font = "700 100px 'Aref Ruqaa', serif";
+          ctx.fillText("اغتراب", cxL, py + ph * 0.52);
+          ctx.fillStyle = "#8A6D35"; ctx.font = "36px 'Amiri', serif";
+          ctx.fillText("كلامٌ منثورٌ وشِعرٌ مَرصوفٌ", cxL, py + ph * 0.635);
+          /* right page: eyebrow + fitted quote */
+          var cxR = mid + pw / 4, rx0 = mid + 64, rw2 = pw / 2 - 128;
+          ctx.fillStyle = "#A07C2C"; ctx.font = "700 31px 'Tajawal', sans-serif";
+          ctx.fillText(((DOORS[t.door] || {}).name || ""), cxR, py + 58);
+          var poem = isPoem(t);
+          var raw = wbBookBody(t);
+          var body = poem ? raw.replace(/\n\s*\n/g, "\n") : raw;
+          var F = CARD_FONTS[fe.ci] || CARD_FONTS[3];
+          var qwEl = $("#wbPageR .wb-qwrap"), qtEl = $("#wbPageR .wb-qtext");
+          var K = rw2 / (qwEl && qwEl.clientWidth ? qwEl.clientWidth : 140);
+          var startPx = (qtEl ? parseFloat(getComputedStyle(qtEl).fontSize) : 16) * K;
+          if (!isFinite(startPx) || startPx <= 0) startPx = 64;
+          var qTop = py + 58 + 46, availH = (py + ph - 48) - qTop;
+          var size = startPx, lines = [], lhPx = 0, guard = 0;
+          while (guard < 220) {
+            ctx.font = size + "px '" + F.f + "', serif";
+            lines = wrapLines(ctx, body, rw2);
+            lhPx = size * wbLineH(size / (16 * K));
+            if (lines.length * lhPx <= availH || size <= 9) break;
+            size = Math.max(9, size * 0.96); guard++;
+          }
+          ctx.font = size + "px '" + F.f + "', serif";
+          ctx.fillStyle = wbState.ink; ctx.direction = "rtl";
+          ctx.textAlign = poem ? "center" : "right";
+          var yy = qTop + lhPx / 2;
+          lines.forEach(function (ln, i) {
+            ctx.fillText(ln, poem ? cxR : rx0 + rw2, yy + i * lhPx);
+          });
+          return cv;
+        });
+      }
+      /* Same save path as the share-card studio: the APK native bridge when
+         present, otherwise an anchor download of the PNG blob. */
+      function wbSaveCanvas(cv){
+        var name = "ightirab-book.png";
+        if (window.IghtirabNative && IghtirabNative.saveImage) {
+          try { IghtirabNative.saveImage(cv.toDataURL("image/png"), name); toast("تم تنزيل الصورة"); return; } catch (e) {}
+        }
+        cv.toBlob(function (b) {
+          if (!b) { toast("تعذّر تجهيز الصورة"); return; }
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(b); a.download = name;
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+          toast("تم تنزيل الصورة");
+        }, "image/png");
+      }
       /* ---- fade-in: the WHOLE quote block fades in as ONE continuous opacity
          transition — no lines, no words, no steps, no blur. The text is fully
          laid out and fitted while invisible (opacity 0, layout identical), then
@@ -3542,6 +3808,7 @@
       }
       /* ---- open / close / turn ---- */
       function wbReset(){
+        wbCloseSheet();
         if (wbState.fadeTimer) { clearTimeout(wbState.fadeTimer); wbState.fadeTimer = null; }
         wbState.fading = false; wbState.leafBase = 0;
         wbPtrs.clear(); wbGesture = null;
@@ -3560,6 +3827,11 @@
         wbState.cur = first; wbState.lastId = first.id;
         $("#wbOverlay").classList.add("on");
         wbSetPage(first, true);
+        /* A persisted non-default font may still be loading; when it lands,
+           re-measure the base with its true metrics (no-op for the two
+           families the page preloads). */
+        var fe0 = wbFontEntry(wbState.fontKey);
+        if (fe0) loadCardFont(fe0.ci).then(function () { wbRemeasure(); });
       }
       function closeWordBook(){
         $("#wbOverlay").classList.remove("on");
@@ -3614,6 +3886,25 @@
       });
       $("#wbFsMinus").addEventListener("click", function () { wbSetScale(wbState.scalePct - 10); });
       $("#wbFsPlus").addEventListener("click", function () { wbSetScale(wbState.scalePct + 10); });
+      $("#wbCustomBtn").addEventListener("click", function () {
+        var sh = $("#wbSheet");
+        if (sh && sh.classList.contains("on")) wbCloseSheet(); else wbOpenSheet();
+      });
+      $("#wbSheetClose").addEventListener("click", wbCloseSheet);
+      $("#wbSheetBg").addEventListener("click", wbCloseSheet);
+      $("#wbFonts").addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-fk]") : null;
+        if (b) wbSetFont(b.getAttribute("data-fk"));
+      });
+      $("#wbInks").addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-ink]") : null;
+        if (b) wbSetInk(b.getAttribute("data-ink"));
+      });
+      $("#wbDlBtn").addEventListener("click", function () {
+        if (!wbState.cur || !wbState.opened) { toast("افتح الكتاب أولاً"); return; }
+        wbBookCanvas().then(function (cv) { wbSaveCanvas(cv); }).catch(function () { toast("تعذّر تجهيز الصورة"); });
+      });
+      wbBuildSheet();
       /* ---- quote gestures: pinch to scale, drag to move, double-tap to reset.
          Pointer Events with capture on the static right page; events from the
          quote area bubble up to it. .wb-qwrap has touch-action:pan-y, so the
@@ -3627,7 +3918,14 @@
       $("#wbPageR").addEventListener("pointerdown", function (e) {
         if (!wbState.opened || wbState.flipping) return;
         if (!e.target || !e.target.closest || !e.target.closest(".wb-qwrap")) return;
-        try { $("#wbPageR").setPointerCapture(e.pointerId); } catch (err) {}
+        /* In scroll mode leave the touch stream uncaptured: the native
+           scroller must own the swipe outright (on engines where the app's
+           pointer handling can reroute the gesture, capture is what would
+           starve the scroll). Moves still bubble to #wbPageR, so pinch and
+           horizontal pan keep working. */
+        if (!e.target.closest(".wb-qwrap").classList.contains("scroll")) {
+          try { $("#wbPageR").setPointerCapture(e.pointerId); } catch (err) {}
+        }
         wbPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (wbPtrs.size === 2) {
           var pts = Array.from(wbPtrs.values());
@@ -3670,6 +3968,11 @@
       }
       $("#wbPageR").addEventListener("pointerup", wbPtrEnd);
       $("#wbPageR").addEventListener("pointercancel", wbPtrEnd);
+      /* Window-level end cleanup (idempotent in wbPtrEnd): in scroll mode
+         pointers are deliberately uncaptured, so an up/cancel can land
+         outside #wbPageR — never leave a stale pointer in wbPtrs. */
+      window.addEventListener("pointerup", wbPtrEnd);
+      window.addEventListener("pointercancel", wbPtrEnd);
       $("#wbOverlay").addEventListener("click", function (e) { if (e.target === this) closeWordBook(); });
       $(".wb-pages").addEventListener("click", function () { wbFinishFade(); });
 
