@@ -147,6 +147,24 @@
    "cover": "books/covers/cover-mxdwccx1.jpg",
    "file": "books/book-mxdwccx1.pdf",
    "category": "adab"
+  },
+  {
+   "id": "b1796690405181",
+   "title": "جدد حياتك",
+   "author": "محمد الغزالي",
+   "desc": "",
+   "cover": "books/covers/cover-mxdz2gol.jpg",
+   "file": "books/book-mxdz2gol.pdf",
+   "category": "waaz"
+  },
+  {
+   "id": "b1796690424570",
+   "title": "جدد حياتك",
+   "author": "محمد الغزالي",
+   "desc": "",
+   "cover": "books/covers/cover-mxdz300l.jpg",
+   "file": "books/book-mxdz300l.pdf",
+   "category": "waaz"
   }
  ]
 }
