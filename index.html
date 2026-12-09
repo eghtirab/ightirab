@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="logo.jpg" />
     <link rel="apple-touch-icon" href="logo.jpg" />
     <title>اغتراب | EGHTIRAB</title>
@@ -451,9 +452,43 @@
       /* ===== Share card studio ===== */
       .card-overlay{ position:fixed; inset:0; background:rgba(0, 9, 15, .78); z-index:200; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:1rem .8rem 2rem; }
       .card-overlay.on{ display:flex; }      /* ---------- word book: دع الكلمات تختارك ---------- */
-      .wb-home-wrap{ text-align:center; padding:.2rem 1rem 2.4rem; }
+      .wb-home-wrap{ display:flex; flex-wrap:wrap; justify-content:center; align-items:stretch; gap:.7rem; padding:.2rem 1rem 2.4rem; max-width:1060px; margin:0 auto; }
+      .wb-home-wrap > .btn{ flex:1 1 150px; max-width:360px; justify-content:center; white-space:normal; text-align:center; line-height:1.45; }
       .wb-home-btn{ display:inline-flex; align-items:center; gap:.55rem; }
       .wb-home-btn svg{ width:1.35em; height:1.35em; flex:none; }
+      .wb-home-btn.wb-home-emerald{ background:linear-gradient(165deg, #0D8A5F 0%, #065F46 55%, #043F30 100%); color:#F7F3E7; border:1px solid rgba(208, 161, 72, .5); box-shadow:0 12px 28px rgba(2, 44, 30, .5), inset 0 1px 0 rgba(255, 255, 255, .16); text-shadow:0 1px 2px rgba(0, 30, 20, .4); }
+      .wb-home-btn.wb-home-emerald:hover{ border-color:rgba(208, 161, 72, .8); box-shadow:0 16px 34px rgba(2, 44, 30, .55), inset 0 1px 0 rgba(255, 255, 255, .16); }
+      .wb-home-btn.wb-home-emerald:active{ box-shadow:0 0 0 2px rgba(52, 211, 153, .45), 0 0 22px 4px rgba(16, 163, 127, .5), 0 0 48px 10px rgba(208, 161, 72, .28), inset 0 0 14px rgba(220, 255, 240, .35); filter:brightness(1.1) saturate(1.05); transform:scale(.98); }
+      /* ===== videos (فيديوهات Instagram) ===== */
+      .ig-home-btn{ background:linear-gradient(135deg, #3D1D96 0%, #6D28A8 30%, #A4136B 62%, #B95A1B 115%); color:#F7F3E7; border:1px solid rgba(255, 255, 255, .22); box-shadow:0 12px 28px rgba(30, 6, 54, .55), inset 0 1px 0 rgba(255, 255, 255, .18); text-shadow:0 1px 2px rgba(20, 2, 30, .45); }
+      .ig-home-btn svg{ width:1.3em; height:1.3em; flex:none; }
+      .ig-home-btn:hover{ border-color:rgba(246, 215, 137, .55); }
+      .ig-home-btn:active{ box-shadow:0 0 0 2px rgba(196, 109, 215, .45), 0 0 22px 4px rgba(164, 19, 107, .5), 0 0 48px 10px rgba(185, 90, 27, .3), inset 0 0 14px rgba(255, 230, 245, .3); filter:brightness(1.12) saturate(1.06); transform:scale(.98); }
+      .vid-count{ color:var(--ink-soft); margin:.2rem 0 1rem; }
+      .vid-count b{ color:var(--gold-w); font-weight:700; }
+      .vid-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1.15rem .7rem; padding-bottom:1rem; }
+      @media (min-width:760px){ .vid-grid{ grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); } }
+      .vid-card{ background:none; border:0; padding:0; margin:0; font:inherit; color:var(--ink); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:.55rem; -webkit-tap-highlight-color:transparent; }
+      .vid-ring{ display:block; width:100%; max-width:118px; aspect-ratio:1/1; border-radius:50%; padding:3px; background:linear-gradient(45deg, #8A5A13 0%, #C05E14 25%, #B02A6E 58%, #6D28A8 88%); box-shadow:0 6px 18px rgba(0, 0, 0, .35); transition:transform .2s ease, box-shadow .2s ease; }
+      .vid-card:active .vid-ring{ transform:scale(.96); }
+      .vid-circle{ position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%; border:3px solid var(--bg); overflow:hidden; background:linear-gradient(150deg, #3D1D96, #A4136B 60%, #B95A1B); color:#F7F3E7; }
+      .vid-circle img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .vid-circle .vid-glyph{ width:44%; height:44%; display:flex; }
+      .vid-circle .vid-glyph svg{ width:100%; height:100%; }
+      .vid-badge{ position:absolute; bottom:5px; inset-inline-end:5px; width:24px; height:24px; border-radius:50%; background:rgba(2, 20, 32, .88); border:1.5px solid rgba(208, 161, 72, .8); color:#F6D789; display:flex; align-items:center; justify-content:center; }
+      .vid-badge svg{ width:11px; height:11px; }
+      .vid-title{ font-size:.92rem; line-height:1.55; text-align:center; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; max-width:13em; }
+      .vid-empty{ text-align:center; padding:3rem 1rem 3.4rem; color:var(--ink-soft); }
+      .vid-empty .orn{ color:#C86DD7; margin-bottom:.7rem; display:flex; justify-content:center; }
+      .vid-empty .orn svg{ width:44px; height:44px; }
+      .vid-overlay{ position:fixed; inset:0; z-index:96; background:rgba(1, 14, 24, .78); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:1rem; }
+      .vid-overlay.open{ display:flex; }
+      .vid-box{ width:100%; max-width:420px; text-align:center; }
+      .vid-frame-wrap{ position:relative; margin:0 auto; height:min(74svh, 660px); aspect-ratio:9/16; max-width:100%; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#000; box-shadow:var(--shadow); }
+      .vid-frame-wrap iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+      .vid-close-row{ display:flex; justify-content:flex-end; margin-bottom:.5rem; }
+      .vid-open-link{ display:inline-block; margin-top:.9rem; color:var(--ink-soft); font-size:.92rem; text-decoration:underline; text-underline-offset:4px; }
+      .vid-open-link:hover{ color:var(--gold-w); }
       .wb-overlay{ position:fixed; inset:0; z-index:205; background:rgba(1, 10, 18, .88); display:none; align-items:center; justify-content:center; overflow-y:auto; overflow-x:clip; padding:1.4rem .8rem 2.2rem; }
       .wb-overlay.on{ display:flex; }
       .wb-tools{ position:absolute; top:.8rem; inset-inline-start:.8rem; display:flex; gap:.5rem; z-index:8; }
@@ -497,12 +532,12 @@
       .wb-book{ align-self:start; width:100%; opacity:0; visibility:hidden; transform:scale(.965); pointer-events:none; transition:opacity .45s ease, transform .45s ease, visibility 0s linear .45s; }
       .wb-book.on{ opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .45s ease, transform .45s ease; }
       .wb-spread{ position:relative; border-radius:14px; padding:11px 11px 15px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(155deg, #74222F, #4E101E 55%, #32060F); background-blend-mode:soft-light, normal; box-shadow:0 30px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,225,170,.18); }
-      .wb-pages{ position:relative; display:flex; aspect-ratio:1.62; border-radius:5px; overflow:hidden; perspective:1500px; background:#F5EACB; box-shadow:0 3px 0 -1px #E4D3A6, 0 6px 0 -2px #D8C08D, 0 12px 22px rgba(0,0,0,.35); }
+      .wb-pages{ position:relative; display:flex; aspect-ratio:1.62; border-radius:5px; overflow:hidden; perspective:1500px; background:#EFE0B6; box-shadow:0 3px 0 -1px #E4D3A6, 0 6px 0 -2px #D8C08D, 0 12px 22px rgba(0,0,0,.35); }
       @media (max-width:560px){ .wb-pages{ aspect-ratio:1.24; } }
-      .wb-page{ flex:1 1 50%; min-width:0; position:relative; }
+      .wb-page{ flex:1 1 50%; min-width:0; position:relative; box-shadow:inset 0 0 42px rgba(122, 90, 36, .15), inset 0 0 10px rgba(122, 90, 36, .08); }
       .wb-pface{ display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:1.05rem 1.1rem; }
-      .wb-page-r{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), radial-gradient(90% 70% at 80% 0%, rgba(255,252,240,.5), transparent 55%), linear-gradient(90deg, #EDDCB2, #FAF3DC 32%, #FCF5E0); background-blend-mode:soft-light, normal, normal; }
-      .wb-page-l{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), radial-gradient(90% 70% at 20% 0%, rgba(255,252,240,.4), transparent 55%), linear-gradient(270deg, #EDDCB2, #F6EBCC 32%, #F1E3BE); background-blend-mode:soft-light, normal, normal; }
+      .wb-page-r{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.016' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23m)' opacity='0.55'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.32' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.30'/%3E%3C/svg%3E"), radial-gradient(90% 70% at 80% 0%, rgba(255,252,240,.45), transparent 55%), linear-gradient(90deg, #E6D2A2, #F3E7C3 32%, #F7ECD0); background-blend-mode:soft-light, soft-light, soft-light, normal, normal; }
+      .wb-page-l{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.016' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23m)' opacity='0.55'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.32' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.30'/%3E%3C/svg%3E"), radial-gradient(90% 70% at 20% 0%, rgba(255,252,240,.38), transparent 55%), linear-gradient(270deg, #E6D2A2, #EEE0B6 32%, #F0E4BE); background-blend-mode:soft-light, soft-light, soft-light, normal, normal; }
       .wb-ornface{ align-items:center; justify-content:center; text-align:center; gap:.65rem; }
       .wb-page-r::after{ content:""; position:absolute; bottom:0; right:0; width:27px; height:27px; background:linear-gradient(315deg, transparent 47%, #E9D8AB 50%, #FFFDF4 90%); filter:drop-shadow(-2px -2px 2px rgba(90,64,20,.22)); pointer-events:none; }
       .wb-gutter{ position:absolute; top:0; bottom:0; left:50%; width:64px; transform:translateX(-50%); background:linear-gradient(90deg, transparent, rgba(110,80,34,.16) 35%, rgba(74,50,16,.30) 50%, rgba(110,80,34,.16) 65%, transparent); pointer-events:none; z-index:2; }
@@ -515,9 +550,9 @@
       .wb-leaf{ position:absolute; top:0; bottom:0; right:0; width:50%; z-index:5; transform-origin:left center; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.32,.72,.24,1); will-change:transform; }
       .wb-leaf.turn{ transform:rotateY(-180deg); }
       .wb-face{ position:absolute; inset:0; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-      .wb-face.wb-front{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), linear-gradient(90deg, #EDDCB2, #FAF3DC 32%, #FCF5E0); background-blend-mode:soft-light, normal; box-shadow:inset 1px 0 0 rgba(255,255,255,.55); }
+      .wb-face.wb-front{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.016' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23m)' opacity='0.55'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.32' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.30'/%3E%3C/svg%3E"), linear-gradient(90deg, #E6D2A2, #F3E7C3 32%, #F7ECD0); background-blend-mode:soft-light, soft-light, soft-light, normal; box-shadow:inset 1px 0 0 rgba(255,255,255,.55), inset 0 0 42px rgba(122, 90, 36, .15), inset 0 0 10px rgba(122, 90, 36, .08); }
       .wb-face.wb-front::before{ content:""; position:absolute; top:0; bottom:0; left:0; width:22px; background:linear-gradient(90deg, rgba(110,80,34,.20), transparent); pointer-events:none; z-index:1; }
-      .wb-face.wb-back{ transform:rotateY(180deg); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), repeating-linear-gradient(180deg, rgba(35,42,53,0) 0 25px, rgba(35,42,53,.028) 25px 29px), linear-gradient(270deg, #EDDCB2, #F6EBCC 32%, #F1E3BE); background-blend-mode:soft-light, normal, normal; box-shadow:inset -1px 0 0 rgba(255,255,255,.55); }
+      .wb-face.wb-back{ transform:rotateY(180deg); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.016' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23m)' opacity='0.55'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.32' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)' opacity='0.30'/%3E%3C/svg%3E"), repeating-linear-gradient(180deg, rgba(35,42,53,0) 0 25px, rgba(35,42,53,.028) 25px 29px), linear-gradient(270deg, #E6D2A2, #EEE0B6 32%, #F0E4BE); background-blend-mode:soft-light, soft-light, soft-light, normal, normal; box-shadow:inset -1px 0 0 rgba(255,255,255,.55), inset 0 0 42px rgba(122, 90, 36, .15), inset 0 0 10px rgba(122, 90, 36, .08); }
       .wb-lshade{ position:absolute; inset:0; pointer-events:none; opacity:0; z-index:2; }
       .wb-front .wb-lshade{ background:linear-gradient(90deg, rgba(74,50,16,.38), rgba(74,50,16,.05) 55%, rgba(74,50,16,0)); }
       .wb-back .wb-lshade{ background:linear-gradient(270deg, rgba(74,50,16,.38), rgba(74,50,16,.05) 55%, rgba(74,50,16,0)); }
@@ -645,6 +680,18 @@
       .book-author{ color:var(--gold); font-size:.85rem; }
       .book-desc{ color:var(--ink-soft); font-size:.85rem; line-height:1.75; flex:1; margin:0; }
       .book-frame{ width:100%; height:60vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
+      .pdf-box{ width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
+      .pdf-box[hidden]{ display:none; }
+      .pdf-canvas{ display:block; width:100%; height:auto; background:#fff; }
+      .pdf-loading{ display:flex; align-items:center; justify-content:center; gap:.6rem; color:#5A4A22; background:#FBF6E9; font-size:.95rem; padding:2.6rem 1rem; text-align:center; }
+      .pdf-loading[hidden]{ display:none; }
+      .pdf-spin{ width:20px; height:20px; border-radius:50%; border:3px solid rgba(160, 124, 44, .3); border-top-color:#A07C2C; animation:pdfSpin .8s linear infinite; flex:none; }
+      @keyframes pdfSpin{ to{ transform:rotate(360deg); } }
+      .pdf-nav{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:.6rem .7rem; background:var(--surface); border-top:1px solid var(--line); }
+      .pdf-nav[hidden]{ display:none; }
+      .pdf-ind{ color:var(--ink); font-size:.92rem; }
+      .pdf-err{ color:#8A2F2B; background:#FBF6E9; margin:0; padding:1rem; text-align:center; font-size:.92rem; }
+      .pdf-err[hidden]{ display:none; }
       .reader-cover{ display:block; margin:0 auto 1.1rem; height:200px; width:auto; max-width:72%; object-fit:cover; border-radius:10px; border:1px solid var(--gold); box-shadow:0 10px 30px rgba(0,0,0,.35); }
       .reader-cover[hidden]{ display:none; }
       #view-bookreader .wrap{ padding-bottom:7.5rem; }
@@ -889,9 +936,13 @@
 
       <!-- word book -->
       <div class="wb-home-wrap">
-        <button type="button" class="btn btn-gold wb-home-btn" id="wbOpenBtn">
+        <button type="button" class="btn btn-gold wb-home-btn wb-home-emerald" id="wbOpenBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.6-4.2-2.2-8-2.2v14.4c3.8 0 6.2.6 8 2.2 1.8-1.6 4.2-2.2 8-2.2V3.8c-3.8 0-6.2.6-8 2.2z"/><path d="M12 6v14.4"/></svg>
           دع الكلمات تختارك
+        </button>
+        <button type="button" class="btn ig-home-btn" data-nav="videos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+          فيديوهات Instagram
         </button>
       </div>
 
@@ -904,6 +955,7 @@
         <div class="flinks">
           <a href="https://www.instagram.com/eghtirab.1" target="_blank" rel="noopener">إنستغرام اغتراب ‏@eghtirab.1</a>
           <a href="https://t.me/eghtirab1" target="_blank" rel="noopener">تيليجرام اغتراب ‏@eghtirab1</a>
+          <button type="button" id="installBtn" style="display:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-inline-end:.4rem"><path d="M12 3v11"/><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>تحميل التطبيق</button>
           <a href="#" data-nav="library">المكتبة</a>
           <a href="#" data-nav="books">كتبٌ من نور</a>
             <a href="#" data-nav="anasheed">أناشيد</a>
@@ -987,7 +1039,17 @@
           <a class="btn btn-gold" id="bookOpenFull" href="#" target="_blank" rel="noopener">فتح الكتاب بملء الشاشة</a>
           <a class="btn btn-line" id="bookDownload" href="#" download>تنزيل الكتاب</a>
         </div>
-        <iframe class="book-frame" id="bookFrame" title="عارض الكتاب" loading="lazy"></iframe>
+        <div class="pdf-box" id="pdfBox" hidden>
+          <div class="pdf-loading" id="pdfLoading"><span class="pdf-spin" aria-hidden="true"></span> جارٍ تحميل الكتاب…</div>
+          <canvas class="pdf-canvas" id="pdfCanvas"></canvas>
+          <div class="pdf-nav" id="pdfNav" hidden>
+            <button type="button" class="btn btn-line" id="pdfPrev">السابق</button>
+            <span class="pdf-ind" id="pdfInd"></span>
+            <button type="button" class="btn btn-line" id="pdfNext">التالي</button>
+          </div>
+          <p class="pdf-err" id="pdfErr" hidden>تعذّر عرض الكتاب داخل العارض — جرّب «فتح الكتاب بملء الشاشة».</p>
+        </div>
+        <iframe class="book-frame" id="bookFrame" title="عارض الكتاب" loading="lazy" hidden></iframe>
         <p class="hint" style="text-align:center">إن لم يظهر الكتاب داخل العارض في متصفحك، استخدم «فتح الكتاب بملء الشاشة».</p>
       </div>
     </main>
@@ -1002,6 +1064,18 @@
         <div class="books-tools"><input class="admin-input" type="search" id="nashSearch" placeholder="ابحث باسم الأنشودة أو المنشد…" aria-label="بحث في الأناشيد" /></div>
         <p class="nash-count" id="nashCount"></p>
         <div id="nashBox"><p class="empty-note">جارٍ تحميل الأناشيد…</p></div>
+      </div>
+    </main>
+
+    <main class="view" id="view-videos">
+      <div class="wrap">
+        <div class="page-head">
+          <span class="kicker">من صفحة اغتراب على إنستغرام</span>
+          <h2>فيديوهات Instagram</h2>
+          <p>مقاطعُ مختارة من صفحة اغتراب على إنستغرام — اضغط أيَّ دائرةٍ وشاهدها هنا، وتبقى المقاطع على إنستغرام كما هي.</p>
+        </div>
+        <p class="vid-count" id="vidCount"></p>
+        <div id="vidBox"><p class="empty-note">جارٍ تحميل الفيديوهات…</p></div>
       </div>
     </main>
 
@@ -1155,6 +1229,24 @@
             <button type="button" class="btn btn-teal" id="nashAddBtn" style="min-height:2.6rem">نشر الأنشودة</button>
           </div>
           <div class="admin-status" id="nashStatus" role="status"></div>
+        </section>
+
+<section class="admin-card" aria-labelledby="admVidH">
+          <h3 id="admVidH">الفيديوهات</h3>
+          <p class="hint">أضف فيديو من صفحتك على إنستغرام بنفسك: اكتب اسمه أو موضوعه، والصق رابط المنشور أو الريل، وارفع صورة غلاف إن أردت (تظهر دائرةً في صفحة الفيديوهات كما في «الهايلايت»). اضغط «تعديل» بجانب أي فيديو لتغيير اسمه أو رابطه أو غلافه، و«حذف» لإزالته. تُحفظ القائمة في videos.json بنفس مفتاحك، والمقاطع نفسها تبقى على إنستغرام.</p>
+          <div id="adminVidList"></div>
+          <div class="divider" aria-hidden="true"><span>✦</span></div>
+          <label class="admin-label" for="vidTitle">اسم الفيديو أو موضوعه</label>
+          <input class="admin-input" type="text" id="vidTitle" />
+          <label class="admin-label" for="vidUrl">رابط المنشور أو الريل على إنستغرام</label>
+          <input class="admin-input" type="url" id="vidUrl" dir="ltr" style="text-align:left" placeholder="https://www.instagram.com/reel/…" />
+          <label class="admin-label" for="vidCoverFile">صورة الغلاف (اختيارية)</label>
+          <input class="admin-input" type="file" id="vidCoverFile" accept="image/*" />
+          <div class="admin-row">
+            <button type="button" class="btn btn-teal" id="vidAddBtn" style="min-height:2.6rem">نشر الفيديو</button>
+            <button type="button" class="btn btn-line" id="vidCancelEditBtn" style="min-height:2.6rem" hidden>إلغاء التعديل</button>
+          </div>
+          <div class="admin-status" id="vidStatus" role="status"></div>
         </section>
 
 <section class="admin-card" aria-labelledby="admCatsH">
@@ -1347,6 +1439,18 @@
     </div>
 
     
+    <div class="vid-overlay" id="vidOverlay" role="dialog" aria-modal="true" aria-label="مشغّل الفيديو">
+      <div class="vid-box">
+        <div class="vid-close-row">
+          <button type="button" class="btn btn-line" id="vidClose" style="min-height:2.4rem" aria-label="إغلاق المشغّل">✕ إغلاق</button>
+        </div>
+        <div class="vid-frame-wrap">
+          <iframe id="vidFrame" title="فيديو من إنستغرام" loading="lazy" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <a class="vid-open-link" id="vidOpenIg" href="#" target="_blank" rel="noopener">المشاهدة على إنستغرام</a>
+      </div>
+    </div>
+
     <!-- feeling music: shawq -->
     <audio id="feelAudio" src="feel-shawq.mp3" loop preload="none"></audio>
     <audio id="feelAudio2" src="feel-hanin.mp3" loop preload="none"></audio>
@@ -1878,11 +1982,114 @@
         $("#bookReaderAuthor").textContent = b.author || "";
         var rc = $("#bookReaderCover");
         if (rc){ if (b.cover){ rc.src = b.cover; rc.hidden = false; } else { rc.hidden = true; rc.removeAttribute("src"); } }
-        $("#bookFrame").src = b.file;
+        loadBookPdf(b.file);
         $("#bookOpenFull").href = b.file;
         $("#bookDownload").href = b.file;
         showView("bookreader");
       }
+
+      /* ---- in-app PDF reader (PDF.js on canvas) ----
+         Diagnosis: the old reader pointed an <iframe> straight at the PDF
+         file, which renders as a blank white box in any browser/WebView with
+         no built-in PDF plugin — notably the Android WebView inside the APK.
+         Pages are now drawn with PDF.js onto a canvas. PDF.js is loaded
+         lazily, only when a book is opened, and ANY failure (CDN, worker, or
+         the PDF itself) falls back to the previous iframe embed. */
+      var PDFJS_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      var PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      var pdfjsPromise = null, pdfDoc = null, pdfPageNum = 1, pdfToken = 0;
+      function loadPdfJs(){
+        if (window.pdfjsLib) { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } catch (e) {} return Promise.resolve(window.pdfjsLib); }
+        if (pdfjsPromise) return pdfjsPromise;
+        pdfjsPromise = new Promise(function(res, rej){
+          var s = document.createElement("script");
+          s.src = PDFJS_SRC; s.async = true;
+          s.onload = function(){
+            if (window.pdfjsLib){ try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } catch (e) {} res(window.pdfjsLib); }
+            else rej(new Error("pdfjs missing"));
+          };
+          s.onerror = function(){ rej(new Error("pdfjs load failed")); };
+          document.head.appendChild(s);
+        });
+        return pdfjsPromise;
+      }
+      function pdfFallback(file){
+        var box = $("#pdfBox"); if (box) box.hidden = true;
+        var fr = $("#bookFrame");
+        if (fr){ fr.hidden = false; fr.src = file; }
+      }
+      function loadBookPdf(file){
+        var box = $("#pdfBox"), loading = $("#pdfLoading"), nav = $("#pdfNav"), err = $("#pdfErr"), fr = $("#bookFrame");
+        if (fr){ fr.removeAttribute("src"); fr.hidden = true; }
+        if (box) box.hidden = false;
+        if (loading) loading.hidden = false;
+        if (nav) nav.hidden = true;
+        if (err) err.hidden = true;
+        var token = ++pdfToken;
+        if (pdfDoc){ try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
+        loadPdfJs().then(function(lib){
+          return lib.getDocument({ url: file }).promise;
+        }).then(function(doc){
+          if (token !== pdfToken){ try { doc.destroy(); } catch (e) {} return; }
+          pdfDoc = doc; pdfPageNum = 1;
+          renderPdfPage();
+        }).catch(function(){
+          if (token !== pdfToken) return;
+          pdfFallback(file);
+        });
+      }
+      function renderPdfPage(){
+        if (!pdfDoc) return;
+        var token = ++pdfToken;
+        var loading = $("#pdfLoading"), nav = $("#pdfNav"), err = $("#pdfErr");
+        pdfDoc.getPage(pdfPageNum).then(function(page){
+          if (token !== pdfToken) return;
+          var box = $("#pdfBox"), cv = $("#pdfCanvas");
+          var boxW = (box && box.clientWidth) || 320;
+          var unscaled = page.getViewport({ scale: 1 });
+          var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          var vp = page.getViewport({ scale: (boxW / unscaled.width) * dpr });
+          cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+          cv.style.height = (vp.height / dpr) + "px";
+          var ctx = cv.getContext("2d");
+          return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
+            if (token !== pdfToken) return;
+            if (loading) loading.hidden = true;
+            if (err) err.hidden = true;
+            if (nav) nav.hidden = false;
+            var ind = $("#pdfInd");
+            if (ind) ind.textContent = "صفحة " + pdfPageNum + " من " + pdfDoc.numPages;
+            var pv = $("#pdfPrev"), nx = $("#pdfNext");
+            if (pv) pv.disabled = pdfPageNum <= 1;
+            if (nx) nx.disabled = pdfPageNum >= pdfDoc.numPages;
+          });
+        }).catch(function(){
+          if (token !== pdfToken) return;
+          if (loading) loading.hidden = true;
+          if (err) err.hidden = false;
+        });
+      }
+      function pdfGo(delta){
+        if (!pdfDoc) return;
+        var n = pdfPageNum + delta;
+        if (n < 1 || n > pdfDoc.numPages) return;
+        pdfPageNum = n;
+        var nav = $("#pdfNav"); if (nav) nav.hidden = true;
+        var loading = $("#pdfLoading"); if (loading) loading.hidden = false;
+        renderPdfPage();
+      }
+      (function(){
+        var pv = $("#pdfPrev"), nx = $("#pdfNext"), cv = $("#pdfCanvas");
+        if (pv) pv.addEventListener("click", function(){ pdfGo(-1); });
+        if (nx) nx.addEventListener("click", function(){ pdfGo(1); });
+        if (cv) cv.addEventListener("click", function(e){
+          /* Arabic book: tapping the left half turns forward, right half back */
+          var r = cv.getBoundingClientRect();
+          if (!r.width) return;
+          var x = (e.clientX - r.left) / r.width;
+          pdfGo(x < 0.5 ? 1 : -1);
+        });
+      })();
       function fillBkCats(){
         var sel = $("#bkCat"); if (!sel) return;
         var cur = sel.value;
@@ -2317,6 +2524,163 @@
             });
         });
       })();
+      /* ================= videos (فيديوهات Instagram) ================= */
+      var VIDEOS = null, vidLoading = false, vidEditIdx = -1;
+      var IG_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>';
+      var VID_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+      function igParse(u){
+        if (!u) return null;
+        var m = String(u).match(/instagram\.com\/(reel|reels|p)\/([A-Za-z0-9_-]+)/i);
+        if (!m) return null;
+        var kind = m[1].toLowerCase() === "p" ? "p" : "reel";
+        return { kind: kind, code: m[2], embed: "https://www.instagram.com/" + kind + "/" + m[2] + "/embed" };
+      }
+      function loadVideos(){
+        if (VIDEOS){ renderVideos(); renderAdminVideos(); return; }
+        if (vidLoading) return;
+        vidLoading = true;
+        fetch("videos.json", { cache: "no-cache" })
+          .then(function(r){ return r.ok ? r.json() : { items: [] }; })
+          .catch(function(){ return { items: [] }; })
+          .then(function(j){
+            VIDEOS = (j && j.items) || [];
+            vidLoading = false; renderVideos(); renderAdminVideos();
+          });
+      }
+      function vidCardHTML(v, i){
+        var inner = v.cover
+          ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy" />'
+          : '<span class="vid-glyph">' + IG_GLYPH + '</span>';
+        return '<button type="button" class="vid-card" data-vidplay="' + i + '" aria-label="' + esc(v.title) + '">'
+          + '<span class="vid-ring"><span class="vid-circle">' + inner
+          + '<span class="vid-badge">' + VID_PLAY + '</span></span></span>'
+          + '<span class="vid-title">' + esc(v.title) + '</span></button>';
+      }
+      function renderVideos(){
+        var box = $("#vidBox"); if (!box) return;
+        var cnt = $("#vidCount");
+        if (!VIDEOS){ box.innerHTML = '<p class="empty-note">جارٍ تحميل الفيديوهات…</p>'; if (cnt) cnt.innerHTML = ""; return; }
+        if (cnt) cnt.innerHTML = VIDEOS.length ? "في مكتبة الفيديو <b>" + VIDEOS.length + (VIDEOS.length === 1 ? " فيديو" : " فيديوهات") + "</b>" : "";
+        if (!VIDEOS.length){
+          box.innerHTML = '<div class="vid-empty"><div class="orn">' + IG_GLYPH + '</div><p>لا فيديوهات بعد — تُضاف قريباً من صفحة اغتراب على إنستغرام</p></div>';
+          return;
+        }
+        box.innerHTML = '<div class="vid-grid">' + VIDEOS.map(function(v, i){ return vidCardHTML(v, i); }).join("") + '</div>';
+      }
+      function openVideo(i){
+        if (!VIDEOS || !VIDEOS[i]) return;
+        var v = VIDEOS[i];
+        var p = igParse(v.url);
+        if (!p){ window.open(v.url, "_blank", "noopener"); return; }
+        var fr = $("#vidFrame"); if (fr) fr.src = p.embed;
+        var lk = $("#vidOpenIg"); if (lk) lk.href = v.url;
+        var ov = $("#vidOverlay"); if (ov) ov.classList.add("open");
+      }
+      function closeVideo(){
+        var ov = $("#vidOverlay"); if (ov) ov.classList.remove("open");
+        var fr = $("#vidFrame"); if (fr) fr.removeAttribute("src");
+      }
+      function renderAdminVideos(){
+        var box = $("#adminVidList"); if (!box) return;
+        if (!VIDEOS){ box.innerHTML = '<p class="hint">جارٍ تحميل قائمة الفيديوهات…</p>'; return; }
+        if (!VIDEOS.length){ box.innerHTML = '<p class="hint">لا فيديوهات في القائمة بعد — أضف أول فيديو من النموذج بالأسفل.</p>'; return; }
+        box.innerHTML = VIDEOS.map(function(v, i){
+          return '<div class="admin-row" style="justify-content:space-between; border-bottom:1px solid var(--line); padding:.45rem 0; margin-top:0"><span>' + esc(v.title) + '</span><span style="display:flex; gap:.45rem; flex:none"><button type="button" class="btn btn-line" data-editvid="' + i + '" style="min-height:2.2rem">تعديل</button><button type="button" class="btn btn-line" data-delvid="' + i + '" style="min-height:2.2rem">حذف</button></span></div>';
+        }).join("");
+      }
+      function saveVideosToGitHub(msg){
+        return ghPut("videos.json", utf8ToBase64(JSON.stringify({ items: VIDEOS || [] }, null, 1)), msg);
+      }
+      function vidFormReset(){
+        vidEditIdx = -1;
+        ["vidTitle", "vidUrl"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
+        var cf = $("#vidCoverFile"); if (cf) cf.value = "";
+        var add = $("#vidAddBtn"); if (add) add.textContent = "نشر الفيديو";
+        var cx = $("#vidCancelEditBtn"); if (cx) cx.hidden = true;
+      }
+      (function(){
+        var ov = $("#vidOverlay");
+        if (ov) ov.addEventListener("click", function(e){ if (e.target === this) closeVideo(); });
+        var cl = $("#vidClose");
+        if (cl) cl.addEventListener("click", closeVideo);
+        document.addEventListener("click", function(e){
+          var ply = e.target.closest("[data-vidplay]");
+          if (ply){ openVideo(+ply.getAttribute("data-vidplay")); return; }
+          var ed = e.target.closest("[data-editvid]");
+          if (ed && VIDEOS){
+            var ei = +ed.getAttribute("data-editvid");
+            var it = VIDEOS[ei]; if (!it) return;
+            vidEditIdx = ei;
+            var t = $("#vidTitle"); if (t) t.value = it.title || "";
+            var u = $("#vidUrl"); if (u) u.value = it.url || "";
+            var cf2 = $("#vidCoverFile"); if (cf2) cf2.value = "";
+            var add2 = $("#vidAddBtn"); if (add2) add2.textContent = "حفظ التعديل";
+            var cx2 = $("#vidCancelEditBtn"); if (cx2) cx2.hidden = false;
+            adminStatus("vidStatus", "تعدّل الآن: «" + it.title + "» — غيّر ما تريد ثم اضغط «حفظ التعديل». الغلاف الحالي يبقى كما هو ما لم تختر صورة جديدة.", "ok");
+            if (t){ t.scrollIntoView({ behavior: "smooth", block: "center" }); }
+            return;
+          }
+          var del = e.target.closest("[data-delvid]");
+          if (del && VIDEOS){
+            var di = +del.getAttribute("data-delvid");
+            var gone = VIDEOS.splice(di, 1)[0];
+            if (vidEditIdx === di) vidFormReset();
+            else if (vidEditIdx > di) vidEditIdx--;
+            adminStatus("vidStatus", "جارٍ حذف الفيديو ونشر القائمة…", "busy");
+            var jobs = [];
+            if (gone && gone.cover && gone.cover.indexOf("videos/") === 0) jobs.push(ghDeleteFile(gone.cover, "Delete video cover: " + gone.title).catch(function(){ return null; }));
+            Promise.all(jobs).then(function(){ return saveVideosToGitHub("Remove video: " + (gone ? gone.title : "")); })
+            .then(function(){
+              adminStatus("vidStatus", "تم حذف الفيديو ونشر القائمة.", "ok"); renderAdminVideos(); renderVideos();
+            }).catch(function(err){ adminStatus("vidStatus", "تعذّر النشر: " + err.message, "err"); });
+          }
+        });
+        var cx = $("#vidCancelEditBtn");
+        if (cx) cx.addEventListener("click", function(){ vidFormReset(); adminStatus("vidStatus", "", "ok"); });
+        var add = $("#vidAddBtn");
+        if (add) add.addEventListener("click", function(){
+          var title = $("#vidTitle").value.trim();
+          var url = $("#vidUrl").value.trim();
+          if (!title){ adminStatus("vidStatus", "اكتب اسم الفيديو أو موضوعه أولًا.", "err"); return; }
+          if (!igParse(url)){ adminStatus("vidStatus", "الرابط لا يبدو رابط منشور أو ريل من إنستغرام — الصق الرابط الكامل من إنستغرام.", "err"); return; }
+          if (!getToken()){ adminStatus("vidStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+          if (!VIDEOS) VIDEOS = [];
+          var editing = vidEditIdx >= 0 && !!VIDEOS[vidEditIdx];
+          var oldCover = editing ? (VIDEOS[vidEditIdx].cover || "") : "";
+          var coverEl = $("#vidCoverFile");
+          var coverF = coverEl && coverEl.files && coverEl.files[0];
+          var coverPath = oldCover;
+          add.disabled = true;
+          adminStatus("vidStatus", editing ? "جارٍ حفظ التعديل…" : "جارٍ نشر الفيديو…", "busy");
+          var chain = Promise.resolve();
+          if (coverF){
+            coverPath = "videos/covers/" + safeFileName(coverF, "cover").replace(/\.[a-z0-9]+$/, "") + ".jpg";
+            chain = coverToBase64(coverF).then(function(b64){ return ghPut(coverPath, b64, "Upload video cover: " + title); });
+          }
+          chain.then(function(){
+            if (editing){
+              var it = VIDEOS[vidEditIdx];
+              it.title = title; it.url = url; it.cover = coverPath;
+              if (coverF && oldCover && oldCover.indexOf("videos/") === 0 && oldCover !== coverPath)
+                return ghDeleteFile(oldCover, "Delete replaced video cover: " + title).catch(function(){ return null; });
+              return null;
+            }
+            VIDEOS.push({ id: "v" + Date.now(), title: title, url: url, cover: coverPath });
+            return null;
+          }).then(function(){
+            return saveVideosToGitHub((editing ? "Update video: " : "Add video: ") + title);
+          }).then(function(){
+            adminStatus("vidStatus", editing ? "تم — حُفظ التعديل ونُشر." : "تم — نُشر الفيديو وأصبح في «فيديوهات Instagram».", "ok");
+            vidFormReset();
+            add.disabled = false;
+            renderAdminVideos(); renderVideos();
+          }).catch(function(err){
+            add.disabled = false;
+            adminStatus("vidStatus", "تعذّر النشر: " + err.message, "err");
+          });
+        });
+      })();
+
       /* ================= navigation ================= */
       function showViewCore(v){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
@@ -2332,6 +2696,7 @@
         if (v==="library") renderLibrary();
         if (v==="books") loadBooks();
         if (v==="anasheed") loadAnasheed();
+        if (v==="videos") loadVideos();
         if (v==="favorites") renderFavorites();
         if (v==="admin") renderAdmin();
         observeRise();
@@ -2547,6 +2912,45 @@
 
       /* privacy + install */
       $("#privacyBtn").addEventListener("click", function(){ $("#privacyOverlay").classList.add("open"); });
+
+      /* ---- footer «تحميل التطبيق» (PWA install) ---- */
+      var installPromptEvent = null;
+      function refreshInstallBtn(){
+        var b = $("#installBtn"); if (!b) return;
+        var standalone = false;
+        try { standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; } catch (e) {}
+        var av = document.getElementById("view-admin");
+        var inAdmin = !!(av && av.classList.contains("on"));
+        b.style.display = (standalone || window.IghtirabNative || inAdmin) ? "none" : "";
+      }
+      (function(){
+        var av = document.getElementById("view-admin");
+        if (av && window.MutationObserver){ new MutationObserver(refreshInstallBtn).observe(av, { attributes: true, attributeFilter: ["class"] }); }
+      })();
+      window.addEventListener("beforeinstallprompt", function(e){
+        e.preventDefault(); installPromptEvent = e; refreshInstallBtn();
+      });
+      window.addEventListener("appinstalled", function(){
+        installPromptEvent = null;
+        var b = $("#installBtn"); if (b) b.style.display = "none";
+      });
+      (function(){
+        var b = $("#installBtn"); if (!b) return;
+        refreshInstallBtn();
+        b.addEventListener("click", function(){
+          if (installPromptEvent){
+            var p = installPromptEvent; installPromptEvent = null;
+            try {
+              p.prompt();
+              if (p.userChoice && p.userChoice.then) p.userChoice.then(function(choice){
+                if (choice && choice.outcome === "accepted"){ b.style.display = "none"; }
+              });
+            } catch (e) {}
+          } else {
+            toast("من قائمة المتصفح ⋮ اختر: تثبيت التطبيق — أو أضِف إلى الشاشة الرئيسية");
+          }
+        });
+      })();
       $("#privacyClose").addEventListener("click", function(){ $("#privacyOverlay").classList.remove("open"); });
       $("#privacyOverlay").addEventListener("click", function(e){ if (e.target===this) this.classList.remove("open"); });
 
@@ -2692,7 +3096,7 @@
         requestState();
       })();
       function renderAdmin(){
-        loadBooks(); renderAdminBooks(); loadAnasheed();
+        loadBooks(); renderAdminBooks(); loadAnasheed(); loadVideos();
         var has = !!getToken();
         var ts = $("#tokenState");
         ts.textContent = has ? "المفتاح محفوظ في هذا الجهاز — يمكنك النشر." : "لا يوجد مفتاح محفوظ في هذا الجهاز بعد.";
@@ -3701,6 +4105,21 @@
           gg.addColorStop(0.5, "rgba(74,50,16,.30)"); gg.addColorStop(0.65, "rgba(110,80,34,.16)");
           gg.addColorStop(1, "rgba(110,80,34,0)");
           ctx.fillStyle = gg; ctx.fillRect(mid - 46, py, 92, ph);
+          /* paper grain over the ivory pages — matches the on-screen paper
+             texture (WS4): a light warm noise pass, clipped to the page area,
+             under the ribbon and the text. */
+          try {
+            var nz = document.createElement("canvas"); nz.width = 180; nz.height = 180;
+            var nx = nz.getContext("2d"); var nid = nx.createImageData(180, 180);
+            for (var ni = 0; ni < nid.data.length; ni += 4) {
+              var nv = 118 + (Math.random() * 60 | 0);
+              nid.data[ni] = nv; nid.data[ni + 1] = Math.max(0, nv - 9); nid.data[ni + 2] = Math.max(0, nv - 27); nid.data[ni + 3] = 255;
+            }
+            nx.putImageData(nid, 0, 0);
+            ctx.save(); rr(px, py, pw, ph, 6); ctx.clip();
+            ctx.globalAlpha = 0.055; ctx.fillStyle = ctx.createPattern(nz, "repeat");
+            ctx.fillRect(px, py, pw, ph); ctx.restore();
+          } catch (e) {}
           ctx.fillStyle = "#821626";
           var rw = 30, rh = 48, rx = mid - rw / 2, ry = py + ph - 14;
           ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + rw, ry); ctx.lineTo(rx + rw, ry + rh);
