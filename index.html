@@ -446,6 +446,18 @@
         padding:.32rem .85rem; min-height:2.1rem; line-height:1.25; box-shadow:0 4px 14px rgba(0,0,0,.25);
       }
       .adm-edit-btn:hover{ filter:brightness(1.07); }
+      .adm-del-btn{
+        background:#5d2129; color:#f0d7d3; border:1px solid rgba(240,215,211,.4); border-radius:999px;
+        font-family:var(--font-ui); font-size:.74rem; font-weight:700; cursor:pointer;
+        padding:.26rem .7rem; min-height:2rem; line-height:1.25; box-shadow:0 4px 14px rgba(0,0,0,.25);
+      }
+      .adm-del-btn:hover{ filter:brightness(1.18); }
+      .adm-del-btn[data-armed="1"]{ background:#9c2233; color:#fff; border-color:#e8a0a8; }
+      .tcard > .adm-del-btn{ position:absolute; top:3.05rem; inset-inline-end:.6rem; z-index:6; }
+      .book-info > .adm-del-btn{ align-self:flex-start; margin-top:.35rem; }
+      .bcat-card .adm-del-btn{ display:inline-block; margin-top:.6rem; margin-inline-start:.45rem; }
+      .nash-info .adm-del-btn{ align-self:flex-start; margin-top:.3rem; }
+      .vid-card .adm-del-btn{ margin-top:.1rem; }
       .tcard > .adm-edit-btn{ position:absolute; top:.6rem; inset-inline-end:.6rem; z-index:6; }
       .book-info > .adm-edit-btn{ align-self:flex-start; margin-top:.45rem; }
       .door-band > .adm-edit-btn{ position:absolute; top:1.05rem; inset-inline-start:1.25rem; z-index:3; }
@@ -3563,6 +3575,19 @@
       function admBtn(attr, val, label){
         return '<button type="button" class="adm-edit-btn" ' + attr + '="' + val + '">' + label + '</button>';
       }
+      /* «حذف» for the mirror: carries the EXISTING panel delete attribute
+         (data-text-del / data-delbook / data-delnash) so the panel's own
+         delegated handlers run it — identical confirmation, staging and
+         publishing behaviour, no parallel delete logic. For items nested
+         inside a clickable card (videos, book categories) a span carries
+         data-adm-*-del and the capture router clicks the panel's own
+         delete button instead (same pattern as the vid/cat edit routing). */
+      function admDelBtn(attr, val){
+        return '<button type="button" class="adm-del-btn" ' + attr + '="' + val + '">حذف</button>';
+      }
+      function admDelSpan(attr, val){
+        return '<span class="adm-del-btn" role="button" ' + attr + '="' + val + '">حذف</span>';
+      }
       function admDecorate(){
         if (!admMode) return;
         $$(".tcard").forEach(function(card){
@@ -3570,10 +3595,11 @@
           var rb = card.querySelector('[data-act="read"][data-id]');
           if (!rb) return;
           card.insertAdjacentHTML("beforeend", admBtn("data-adm-text-edit", rb.getAttribute("data-id"), "✎ تعديل"));
+          card.insertAdjacentHTML("beforeend", admDelBtn("data-text-del", rb.getAttribute("data-id")));
         });
         var rc = document.getElementById("readerCard");
         if (rc && admReaderId && !rc.querySelector(".adm-daily-tools")){
-          rc.insertAdjacentHTML("beforeend", '<div class="adm-daily-tools">' + admBtn("data-adm-text-edit", admReaderId, "✎ تعديل هذا النص") + '</div>');
+          rc.insertAdjacentHTML("beforeend", '<div class="adm-daily-tools">' + admBtn("data-adm-text-edit", admReaderId, "✎ تعديل هذا النص") + admDelBtn("data-text-del", admReaderId) + '</div>');
         }
         var dc = document.getElementById("dailyCard");
         if (dc && !dc.querySelector(".adm-daily-tools")){
@@ -3581,6 +3607,7 @@
           if (dt) dc.insertAdjacentHTML("beforeend",
             '<div class="adm-daily-tools">'
             + admBtn("data-adm-text-edit", dt.id, "✎ تعديل نص المختارة")
+            + admDelBtn("data-text-del", dt.id)
             + '<button type="button" class="adm-edit-btn" data-adm-daily-change="1">✦ تغيير مختارة اليوم</button>'
             + '</div>');
         }
@@ -3596,25 +3623,29 @@
           if (idx < 0) return;
           var host = card.querySelector(".book-info") || card;
           host.insertAdjacentHTML("beforeend", admBtn("data-adm-book-edit", idx, "✎ تعديل"));
+          host.insertAdjacentHTML("beforeend", admDelBtn("data-delbook", idx));
         });
         $$(".bcat-card[data-bcat]").forEach(function(card){
           var cid = card.getAttribute("data-bcat");
           if (cid === "__all" || card.querySelector(".adm-edit-btn")) return;
           card.insertAdjacentHTML("beforeend", '<span class="adm-edit-btn" role="button" data-adm-cat-edit="' + esc(cid) + '">✎ تعديل القسم</span>');
+          if (cid !== "misc") card.insertAdjacentHTML("beforeend", admDelSpan("data-adm-cat-del", cid));
         });
         $$(".nash-card").forEach(function(card){
           if (card.querySelector(".adm-edit-btn")) return;
           var pb = card.querySelector("[data-nashplay]"); if (!pb) return;
           var info = card.querySelector(".nash-info") || card;
           info.insertAdjacentHTML("beforeend", admBtn("data-adm-nash-edit", pb.getAttribute("data-nashplay"), "✎ تعديل"));
+          info.insertAdjacentHTML("beforeend", admDelBtn("data-delnash", pb.getAttribute("data-nashplay")));
         });
         $$(".vid-card[data-vidplay]").forEach(function(card){
           if (card.querySelector(".adm-edit-btn")) return;
           card.insertAdjacentHTML("beforeend", '<span class="adm-edit-btn" role="button" data-adm-vid-edit="' + card.getAttribute("data-vidplay") + '">✎ تعديل</span>');
+          card.insertAdjacentHTML("beforeend", admDelSpan("data-adm-vid-del", card.getAttribute("data-vidplay")));
         });
       }
       function admStripDecor(){
-        $$(".adm-edit-btn, .adm-daily-tools").forEach(function(el){ el.remove(); });
+        $$(".adm-edit-btn, .adm-daily-tools, .adm-del-btn").forEach(function(el){ el.remove(); });
       }
 
       /* ---- enter / exit admin mode ---- */
@@ -3830,6 +3861,19 @@
           }
           return;
         }
+        if ((el = e.target.closest("[data-adm-vid-del]"))){
+          e.preventDefault(); e.stopPropagation();
+          var vdb = document.querySelector('[data-delvid="' + el.getAttribute("data-adm-vid-del") + '"]');
+          if (vdb) vdb.click();
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-cat-del]"))){
+          e.preventDefault(); e.stopPropagation();
+          var dcid = el.getAttribute("data-adm-cat-del"), dci = -1;
+          BOOK_CATS.forEach(function(c, i){ if (c.id === dcid) dci = i; });
+          if (dci >= 0){ var cdb = document.querySelector('[data-catdel="' + dci + '"]'); if (cdb) cdb.click(); }
+          return;
+        }
         if ((el = e.target.closest("[data-adm-add]"))){
           e.preventDefault(); e.stopPropagation();
           var kind = el.getAttribute("data-adm-add");
@@ -3913,9 +3957,19 @@
       var admOpenReaderOrig = openReader;
       openReader = function(id){ admReaderId = id; var r = admOpenReaderOrig.apply(null, arguments); admDecorate(); return r; };
       var admRenderAllOrig = renderAllPublic;
+      var admLastTextCount = null;
       renderAllPublic = function(){
         var r = admRenderAllOrig.apply(null, arguments);
         if (admMode) renderAdmin(); /* keep the tools panel in sync with the full dataset */
+        /* a confirmed text delete shrinks TEXTS (the panel handler mutates
+           before it re-renders): rebuild the surface the owner is standing
+           in so the deleted item vanishes at once */
+        if (admMode && admLastTextCount !== null && TEXTS.length < admLastTextCount){
+          if (state.view === "library") renderLibrary();
+          else if (state.view === "favorites") renderFavorites();
+          else if (state.view === "reader" && admReaderId && !byId(admReaderId)) goBack();
+        }
+        admLastTextCount = TEXTS.length;
         admDecorate();
         return r;
       };
