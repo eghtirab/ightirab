@@ -1,0 +1,32 @@
+{
+  "name": "اغتراب",
+  "short_name": "اغتراب",
+  "description": "اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "start_url": ".",
+  "scope": ".",
+  "background_color": "#041928",
+  "theme_color": "#041928",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
