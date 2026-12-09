@@ -436,6 +436,58 @@
       #view-admin[data-admtab="videos"] .admin-card[data-admsec="videos"]:not([hidden]){ display:block; }
       .img-preview{ max-width:100%; max-height:220px; object-fit:cover; border-radius:10px; display:block; margin-top:.6rem; }
 
+      /* ---------- admin mirror: the app itself, editable in admin mode ---------- */
+      .adm-add-row{ display:none; }
+      body.adm-mode .adm-add-row{ display:flex; justify-content:center; margin:0 0 1.1rem; }
+      body.adm-mode .tcard, body.adm-mode .book-card{ position:relative; }
+      .adm-edit-btn{
+        background:var(--gold); color:#221a05; border:1px solid rgba(34,26,5,.55); border-radius:999px;
+        font-family:var(--font-ui); font-size:.8rem; font-weight:700; cursor:pointer;
+        padding:.32rem .85rem; min-height:2.1rem; line-height:1.25; box-shadow:0 4px 14px rgba(0,0,0,.25);
+      }
+      .adm-edit-btn:hover{ filter:brightness(1.07); }
+      .tcard > .adm-edit-btn{ position:absolute; top:.6rem; inset-inline-end:.6rem; z-index:6; }
+      .book-info > .adm-edit-btn{ align-self:flex-start; margin-top:.45rem; }
+      .door-band > .adm-edit-btn{ position:absolute; top:1.05rem; inset-inline-start:1.25rem; z-index:3; }
+      .bcat-card .adm-edit-btn{ display:inline-block; margin-top:.6rem; }
+      .nash-info .adm-edit-btn{ align-self:flex-start; margin-top:.35rem; }
+      .vid-card .adm-edit-btn{ margin-top:.1rem; }
+      .adm-daily-tools{ display:flex; gap:.55rem; flex-wrap:wrap; justify-content:center; margin-top:1.1rem; position:relative; z-index:2; }
+      .adm-daily-tools .adm-edit-btn{ position:static; }
+      /* admin bar (admin mode only) */
+      .adm-bar{
+        position:fixed; bottom:4.6rem; inset-inline:0; z-index:66; display:none;
+        margin:0 .7rem; padding:.6rem .8rem; border:1px solid var(--gold); border-radius:14px;
+        background:color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter:blur(10px);
+        box-shadow:0 10px 26px rgba(0,0,0,.28);
+      }
+      body.adm-mode .adm-bar{ display:block; }
+      @media (min-width:821px){ .adm-bar{ bottom:1rem; max-width:660px; margin:0 auto; } }
+      .adm-bar-row{ display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+      .adm-bar-tag{ font-weight:800; font-size:.9rem; color:var(--gold-w); display:inline-flex; align-items:center; gap:.45rem; margin-inline-end:auto; }
+      .adm-bar-tag i{ width:.55rem; height:.55rem; border-radius:50%; background:#37d67a; display:inline-block; box-shadow:0 0 8px #37d67a; }
+      .adm-bar .btn{ min-height:2.4rem; padding:.35rem .95rem; font-size:.9rem; }
+      .adm-bar-status{ display:none; margin-top:.55rem; border-radius:10px; padding:.55rem .85rem; font-size:.88rem; line-height:1.8; }
+      .adm-bar-status.show{ display:block; background:color-mix(in srgb, var(--gold) 13%, transparent); border:1px solid var(--line); }
+      .adm-bar-status.ok{ background:color-mix(in srgb, var(--teal) 16%, transparent); border-color:var(--teal); }
+      .adm-bar-status.err{ background:rgba(188,35,35,.12); border-color:rgba(188,35,35,.55); }
+      /* editor sheet (hosts the existing admin cards above the mirrored view) */
+      .adm-sheet{ position:fixed; inset:0; z-index:68; }
+      .adm-sheet[hidden]{ display:none; }
+      .adm-sheet-backdrop{ position:absolute; inset:0; background:rgba(1,14,24,.66); backdrop-filter:blur(3px); }
+      .adm-sheet-panel{
+        position:absolute; inset-inline:0; bottom:0; top:3.2rem; overflow-y:auto; overscroll-behavior:contain;
+        background:var(--bg); border-top:1px solid var(--gold); border-radius:20px 20px 0 0;
+        padding:0 1rem 3rem; box-shadow:0 -12px 40px rgba(0,0,0,.4);
+      }
+      .adm-sheet-head{
+        position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between;
+        padding:.9rem .2rem .7rem; background:var(--bg); border-bottom:1px solid var(--line-soft); margin-bottom:1rem;
+      }
+      .adm-sheet-head h3{ font-family:var(--font-art); font-size:1.35rem; margin:0; }
+      .adm-sheet-x{ background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:50%; width:2.4rem; height:2.4rem; font-size:1.05rem; cursor:pointer; flex:none; line-height:1; }
+      .adm-sheet-body .admin-card{ margin-top:0; }
+
       /* toast */
       .toast{
         position:fixed; bottom:5.6rem; inset-inline-start:50%; transform:translate(50%, 20px); z-index:90;
@@ -1233,6 +1285,7 @@
           <input class="admin-input" type="file" id="bkCoverFile" accept="image/*" />
           <div class="admin-row">
             <button type="button" class="btn btn-teal" id="bkAddBtn" style="min-height:2.6rem">نشر الكتاب</button>
+            <button type="button" class="btn btn-line" id="bkCancelEditBtn" style="min-height:2.6rem" hidden>إلغاء التعديل</button>
           </div>
           <div class="admin-status" id="booksStatus" role="status"></div>
         </section>
@@ -1253,6 +1306,7 @@
           <input class="admin-input" type="file" id="nashCoverFile" accept="image/*" />
           <div class="admin-row">
             <button type="button" class="btn btn-teal" id="nashAddBtn" style="min-height:2.6rem">نشر الأنشودة</button>
+            <button type="button" class="btn btn-line" id="nashCancelEditBtn" style="min-height:2.6rem" hidden>إلغاء التعديل</button>
           </div>
           <div class="admin-status" id="nashStatus" role="status"></div>
         </section>
@@ -1297,6 +1351,24 @@
         </div>
       </div>
     </main>
+
+    <!-- ======= ADMIN MIRROR: bar + editor sheet (exist only for admin mode) ======= -->
+    <div class="adm-bar" id="admBar" role="region" aria-label="شريط وضع المدير">
+      <div class="adm-bar-row">
+        <span class="adm-bar-tag"><i></i>وضع المدير</span>
+        <button type="button" class="btn btn-gold" id="admBarPublish">نشر التغييرات</button>
+        <button type="button" class="btn btn-line" id="admBarTools">أدوات المدير</button>
+        <button type="button" class="btn btn-line" id="admBarExit">خروج</button>
+      </div>
+      <div class="adm-bar-status" id="admBarStatus" role="status"></div>
+    </div>
+    <div class="adm-sheet" id="admSheet" hidden role="dialog" aria-modal="true" aria-labelledby="admSheetTitle">
+      <div class="adm-sheet-backdrop" data-adm-sheet-close="1"></div>
+      <div class="adm-sheet-panel">
+        <div class="adm-sheet-head"><h3 id="admSheetTitle">تعديل</h3><button type="button" class="adm-sheet-x" id="admSheetClose" aria-label="إغلاق">✕</button></div>
+        <div class="adm-sheet-body" id="admSheetBody"></div>
+      </div>
+    </div>
 
     <!-- bottom nav -->
     <div class="bottomnav" role="navigation" aria-label="تنقل سفلي">
@@ -3350,10 +3422,10 @@
       });
       $("#publishBtn").addEventListener("click", publishToGitHub);
       $("#adminBackBtn").addEventListener("click", function(){ showView("home"); });
-      $("#adminBtn").addEventListener("click", function(){ showView("admin"); });
+      $("#adminBtn").addEventListener("click", function(){ enterAdminMode(); });
         function revealAdminBtn(){ try { var tk = localStorage.getItem(TOKEN_KEY); var b = $("#adminBtn"); if (b) b.style.display = tk ? "" : "none"; } catch(e){} }
         revealAdminBtn();
-        if (location.hash === "#admin"){ showView("admin"); } openFromHash();
+        if (location.hash === "#admin"){ enterAdminMode(); } openFromHash();
 
       /* ================= admin tidy: section tabs + internal back ================= */
       var admTab = "texts";
@@ -3425,6 +3497,428 @@
       if (admSaveBtn) admSaveBtn.addEventListener("click", function(){ if (!admFormIsOpen()) admDropEditorEntry(true); });
       admApplyTab();
 
+
+
+      /* ================= admin mirror: the app itself, editable in place =================
+         Entering admin mode keeps the owner inside the REAL public views (same
+         layout and order visitors see) and adds an admin layer on top: a slim
+         admin bar, a «تعديل» button on every manageable item, and «إضافة»
+         entries per section. Every affordance is gated on admMode; with the
+         mode off, nothing renders or behaves differently for visitors.
+         Editors are the EXISTING ones: their cards are moved into an overlay
+         sheet while in use and returned to the panel afterwards, untouched.
+         The old tabbed panel remains as «أدوات المدير» for what has no natural
+         in-place home (token, add-forms with file uploads, categories, doors,
+         the texts manager with its search). The data layer is not touched. */
+      var admMode = false;
+      var admReaderId = null;
+      var admReturnY = 0;
+      var admSheetKind = null;
+      var admCardHomes = {};
+      var bkEditIdx = -1, nashEditIdx = -1;
+
+      /* ---- editor sheet: hosts an existing admin card above the mirrored view ---- */
+      function admCardEl(kind){
+        if (kind === "text") return document.getElementById("adminFormCard");
+        var h = { daily: "admDailyH", doors: "admDoorsH", books: "admBooksH", cats: "admCatsH", nash: "admNashH", vid: "admVidH" }[kind];
+        var hd = h ? document.getElementById(h) : null;
+        return hd ? hd.closest("section") : null;
+      }
+      function admHomeCard(kind){
+        var rec = admCardHomes[kind];
+        if (!rec || !rec.el) return;
+        if (rec.el.parentNode !== rec.parent) rec.parent.insertBefore(rec.el, rec.next);
+        delete admCardHomes[kind];
+      }
+      function admHomeAllCards(){ Object.keys(admCardHomes).forEach(admHomeCard); }
+      function admSheetIsOpen(){ var sh = document.getElementById("admSheet"); return !!(sh && !sh.hidden); }
+      function admSheetOpen(kind, title){
+        admHomeAllCards();
+        var el = admCardEl(kind); if (!el) return false;
+        admCardHomes[kind] = { el: el, parent: el.parentNode, next: el.nextSibling };
+        document.getElementById("admSheetBody").appendChild(el);
+        admSheetKind = kind;
+        admReturnY = window.scrollY || 0;
+        document.getElementById("admSheetTitle").textContent = title || "تعديل";
+        document.getElementById("admSheet").hidden = false;
+        document.body.style.overflow = "hidden";
+        var sb = document.getElementById("admSheetBody"); if (sb) sb.scrollTop = 0;
+        var panel = document.querySelector(".adm-sheet-panel"); if (panel) panel.scrollTop = 0;
+        return true;
+      }
+      function admSheetClose(restore){
+        if (!admSheetIsOpen()) return;
+        if (admSheetKind === "text" && admFormIsOpen()) closeTextForm();
+        if (admSheetKind === "vid") vidFormReset();
+        if (admSheetKind === "books") admBkEditReset(false);
+        if (admSheetKind === "nash") admNashEditReset(false);
+        admHomeAllCards();
+        document.getElementById("admSheet").hidden = true;
+        admSheetKind = null;
+        document.body.style.overflow = "";
+        if (restore !== false){ var y = admReturnY; setTimeout(function(){ window.scrollTo(0, y); }, 30); }
+      }
+
+      /* ---- decoration: «تعديل» on every manageable item (admin mode only) ---- */
+      function admBtn(attr, val, label){
+        return '<button type="button" class="adm-edit-btn" ' + attr + '="' + val + '">' + label + '</button>';
+      }
+      function admDecorate(){
+        if (!admMode) return;
+        $$(".tcard").forEach(function(card){
+          if (card.querySelector(".adm-edit-btn")) return;
+          var rb = card.querySelector('[data-act="read"][data-id]');
+          if (!rb) return;
+          card.insertAdjacentHTML("beforeend", admBtn("data-adm-text-edit", rb.getAttribute("data-id"), "✎ تعديل"));
+        });
+        var rc = document.getElementById("readerCard");
+        if (rc && admReaderId && !rc.querySelector(".adm-daily-tools")){
+          rc.insertAdjacentHTML("beforeend", '<div class="adm-daily-tools">' + admBtn("data-adm-text-edit", admReaderId, "✎ تعديل هذا النص") + '</div>');
+        }
+        var dc = document.getElementById("dailyCard");
+        if (dc && !dc.querySelector(".adm-daily-tools")){
+          var dt = TEXTS.filter(function(x){ return x.daily; })[0] || TEXTS[0];
+          if (dt) dc.insertAdjacentHTML("beforeend",
+            '<div class="adm-daily-tools">'
+            + admBtn("data-adm-text-edit", dt.id, "✎ تعديل نص المختارة")
+            + '<button type="button" class="adm-edit-btn" data-adm-daily-change="1">✦ تغيير مختارة اليوم</button>'
+            + '</div>');
+        }
+        $$(".door-band[data-door]").forEach(function(band){
+          if (band.querySelector(".adm-edit-btn")) return;
+          band.insertAdjacentHTML("beforeend", '<span class="adm-edit-btn" role="button" data-adm-door-edit="' + esc(band.getAttribute("data-door")) + '">✎ تعديل الباب</span>');
+        });
+        $$(".book-card").forEach(function(card){
+          if (card.querySelector(".adm-edit-btn")) return;
+          var bb = card.querySelector("[data-book]"); if (!bb || !BOOKS) return;
+          var id = bb.getAttribute("data-book"), idx = -1;
+          BOOKS.forEach(function(b, i){ if (String(b.id) === String(id)) idx = i; });
+          if (idx < 0) return;
+          var host = card.querySelector(".book-info") || card;
+          host.insertAdjacentHTML("beforeend", admBtn("data-adm-book-edit", idx, "✎ تعديل"));
+        });
+        $$(".bcat-card[data-bcat]").forEach(function(card){
+          var cid = card.getAttribute("data-bcat");
+          if (cid === "__all" || card.querySelector(".adm-edit-btn")) return;
+          card.insertAdjacentHTML("beforeend", '<span class="adm-edit-btn" role="button" data-adm-cat-edit="' + esc(cid) + '">✎ تعديل القسم</span>');
+        });
+        $$(".nash-card").forEach(function(card){
+          if (card.querySelector(".adm-edit-btn")) return;
+          var pb = card.querySelector("[data-nashplay]"); if (!pb) return;
+          var info = card.querySelector(".nash-info") || card;
+          info.insertAdjacentHTML("beforeend", admBtn("data-adm-nash-edit", pb.getAttribute("data-nashplay"), "✎ تعديل"));
+        });
+        $$(".vid-card[data-vidplay]").forEach(function(card){
+          if (card.querySelector(".adm-edit-btn")) return;
+          card.insertAdjacentHTML("beforeend", '<span class="adm-edit-btn" role="button" data-adm-vid-edit="' + card.getAttribute("data-vidplay") + '">✎ تعديل</span>');
+        });
+      }
+      function admStripDecor(){
+        $$(".adm-edit-btn, .adm-daily-tools").forEach(function(el){ el.remove(); });
+      }
+
+      /* ---- enter / exit admin mode ---- */
+      function enterAdminMode(){
+        if (admMode){ if (state.view !== "home") showView("home"); return; }
+        admMode = true;
+        document.body.classList.add("adm-mode");
+        renderAdmin(); /* loads books + anasheed + videos and builds every admin list — the FULL dataset, exactly like opening the panel */
+        if (state.view !== "home"){ navBusy = true; showViewCore("home"); navBusy = false; }
+        updateBackBtn();
+        admDecorate();
+        toast("وضع المدير مفعّل — تتصفّح التطبيق نفسه، وزرّ «تعديل» بجانب كل عنصر");
+      }
+      function exitAdminMode(){
+        admSheetClose(false);
+        admMode = false;
+        document.body.classList.remove("adm-mode");
+        admStripDecor();
+        navStack = navStack.filter(function(p){ return p.view !== "admin"; });
+        if (state.view === "admin"){ navBusy = true; showViewCore("home"); navBusy = false; }
+        updateBackBtn();
+        toast("خرجت من وضع المدير");
+      }
+
+      /* ---- book edit mode (the panel had add+delete only; edit follows the video form's existing pattern) ---- */
+      function admBkEditReset(clear){
+        bkEditIdx = -1;
+        var add = $("#bkAddBtn"); if (add) add.textContent = "نشر الكتاب";
+        var cx = $("#bkCancelEditBtn"); if (cx) cx.hidden = true;
+        if (clear){
+          ["bkTitle", "bkAuthor", "bkDesc", "bkCatNew"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
+          var cn = $("#bkCatNew"); if (cn) cn.hidden = true;
+          var pf = $("#bkPdfFile"); if (pf) pf.value = "";
+          var cf = $("#bkCoverFile"); if (cf) cf.value = "";
+          var info = $("#bkPdfInfo"); if (info) info.textContent = "";
+        }
+      }
+      function admOpenBookEdit(i){
+        if (!BOOKS || !BOOKS[i]) return;
+        var b = BOOKS[i];
+        if (!admSheetOpen("books", "تعديل كتاب")) return;
+        bkEditIdx = i;
+        fillBkCats();
+        $("#bkTitle").value = b.title || "";
+        $("#bkAuthor").value = b.author || "";
+        $("#bkDesc").value = b.desc || "";
+        var sel = $("#bkCat"); if (sel) sel.value = b.category || "misc";
+        var cn = $("#bkCatNew"); if (cn) cn.hidden = true;
+        var add = $("#bkAddBtn"); if (add) add.textContent = "حفظ تعديل الكتاب";
+        var cx = $("#bkCancelEditBtn"); if (cx) cx.hidden = false;
+        adminStatus("booksStatus", "تعدّل الآن: «" + b.title + "» — ملف الـPDF والغلاف الحاليان يبقيان كما هما ما لم تختر ملفًا جديدًا.", "ok");
+      }
+      function admSaveBookEdit(){
+        var b = (BOOKS && bkEditIdx >= 0) ? BOOKS[bkEditIdx] : null; if (!b) return;
+        var title = $("#bkTitle").value.trim();
+        if (!title){ adminStatus("booksStatus", "اكتب عنوان الكتاب أولًا.", "err"); return; }
+        if (!getToken()){ adminStatus("booksStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+        var catSel = $("#bkCat"), catNew = $("#bkCatNew");
+        var category = b.category || "misc";
+        if (catSel && catSel.value === "__new"){
+          var nn = catNew ? catNew.value.trim() : "";
+          if (nn){ category = "c" + Date.now().toString(36); BOOK_CATS.push({ id: category, name: nn }); }
+        } else if (catSel) category = catSel.value;
+        var pdfInput = $("#bkPdfFile"), coverEl = $("#bkCoverFile");
+        var pdfF = pdfInput && pdfInput.files && pdfInput.files[0];
+        var coverF = coverEl && coverEl.files && coverEl.files[0];
+        var add = $("#bkAddBtn"); if (add) add.disabled = true;
+        var oldFile = b.file || "", oldCover = b.cover || "";
+        var pdfPath = pdfF ? "books/" + safeFileName(pdfF, "book") : "";
+        var coverPath = coverF ? "books/covers/" + safeFileName(coverF, "cover").replace(/\.[a-z0-9]+$/, "") + ".jpg" : "";
+        adminStatus("booksStatus", "جارٍ حفظ تعديل الكتاب…", "busy");
+        var chain = Promise.resolve();
+        if (pdfF) chain = chain.then(function(){ return fileToBase64(pdfF).then(function(b64){ return ghPut(pdfPath, b64, "Upload book file: " + title); }); });
+        if (coverF) chain = chain.then(function(){ return coverToBase64(coverF).then(function(b64){ return ghPut(coverPath, b64, "Upload book cover: " + title); }); });
+        chain.then(function(){
+          b.title = title;
+          b.author = $("#bkAuthor").value.trim();
+          b.desc = $("#bkDesc").value.trim();
+          b.category = category;
+          var jobs = [];
+          if (pdfF){ b.file = pdfPath; if (oldFile && oldFile.indexOf("books/") === 0 && oldFile !== pdfPath) jobs.push(ghDeleteFile(oldFile, "Delete replaced book file: " + title).catch(function(){ return null; })); }
+          if (coverF){ b.cover = coverPath; if (oldCover && oldCover.indexOf("books/") === 0 && oldCover !== coverPath) jobs.push(ghDeleteFile(oldCover, "Delete replaced book cover: " + title).catch(function(){ return null; })); }
+          return Promise.all(jobs);
+        }).then(function(){
+          return saveBooksToGitHub("Update book: " + title);
+        }).then(function(){
+          adminStatus("booksStatus", "تم — حُفظ تعديل الكتاب ونُشر.", "ok");
+          if (add) add.disabled = false;
+          admBkEditReset(true);
+          renderAdminBooks(); renderBooks();
+          admSheetClose(true);
+          toast("حُفظ تعديل الكتاب ✓");
+        }).catch(function(err){
+          if (add) add.disabled = false;
+          adminStatus("booksStatus", "تعذّر الحفظ: " + (err && err.message ? err.message : "خطأ غير معروف"), "err");
+        });
+      }
+
+      /* ---- nasheed edit mode (same pattern; the panel had add+delete only) ---- */
+      function admNashEditReset(clear){
+        nashEditIdx = -1;
+        var add = $("#nashAddBtn"); if (add) add.textContent = "نشر الأنشودة";
+        var cx = $("#nashCancelEditBtn"); if (cx) cx.hidden = true;
+        if (clear){
+          ["nashTitle", "nashPerformer"].forEach(function(id){ var el = $("#" + id); if (el) el.value = ""; });
+          var mf = $("#nashMp3File"); if (mf) mf.value = "";
+          var cf = $("#nashCoverFile"); if (cf) cf.value = "";
+          var info = $("#nashMp3Info"); if (info) info.textContent = "";
+        }
+      }
+      function admOpenNashEdit(i){
+        if (!NASH || !NASH[i]) return;
+        var n = NASH[i];
+        if (!admSheetOpen("nash", "تعديل أنشودة")) return;
+        nashEditIdx = i;
+        $("#nashTitle").value = n.title || "";
+        $("#nashPerformer").value = n.performer || "";
+        var add = $("#nashAddBtn"); if (add) add.textContent = "حفظ تعديل الأنشودة";
+        var cx = $("#nashCancelEditBtn"); if (cx) cx.hidden = false;
+        adminStatus("nashStatus", "تعدّل الآن: «" + n.title + "» — ملف الصوت والغلاف الحاليان يبقيان كما هما ما لم تختر ملفًا جديدًا.", "ok");
+      }
+      function admSaveNashEdit(){
+        var n = (NASH && nashEditIdx >= 0) ? NASH[nashEditIdx] : null; if (!n) return;
+        var title = $("#nashTitle").value.trim();
+        if (!title){ adminStatus("nashStatus", "اكتب اسم الأنشودة أولًا.", "err"); return; }
+        if (!getToken()){ adminStatus("nashStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+        var mp3Input = $("#nashMp3File"), coverEl = $("#nashCoverFile");
+        var mp3F = mp3Input && mp3Input.files && mp3Input.files[0];
+        var coverF = coverEl && coverEl.files && coverEl.files[0];
+        var add = $("#nashAddBtn"); if (add) add.disabled = true;
+        var oldFile = n.file || "", oldCover = n.cover || "";
+        var mp3Path = mp3F ? "audio/" + safeFileName(mp3F, "nash").replace(/\.[a-z0-9]+$/, "") + ".mp3" : "";
+        var coverPath = coverF ? "audio/covers/" + safeFileName(coverF, "cover").replace(/\.[a-z0-9]+$/, "") + ".jpg" : "";
+        adminStatus("nashStatus", "جارٍ حفظ تعديل الأنشودة…", "busy");
+        var chain = Promise.resolve();
+        if (mp3F) chain = chain.then(function(){ return fileToBase64(mp3F).then(function(b64){ return ghPut(mp3Path, b64, "Upload nasheed file: " + title); }); });
+        if (coverF) chain = chain.then(function(){ return coverToBase64(coverF).then(function(b64){ return ghPut(coverPath, b64, "Upload nasheed cover: " + title); }); });
+        chain.then(function(){ return mp3F ? probeMp3Duration(mp3F) : null; })
+        .then(function(dur){
+          n.title = title;
+          n.performer = $("#nashPerformer").value.trim();
+          var jobs = [];
+          if (mp3F){ n.file = mp3Path; if (dur) n.dur = dur; if (oldFile && oldFile.indexOf("audio/") === 0 && oldFile !== mp3Path) jobs.push(ghDeleteFile(oldFile, "Delete replaced nasheed file: " + title).catch(function(){ return null; })); }
+          if (coverF){ n.cover = coverPath; if (oldCover && oldCover.indexOf("audio/") === 0 && oldCover !== coverPath) jobs.push(ghDeleteFile(oldCover, "Delete replaced nasheed cover: " + title).catch(function(){ return null; })); }
+          return Promise.all(jobs);
+        }).then(function(){
+          return saveAnasheedToGitHub("Update nasheed: " + title);
+        }).then(function(){
+          adminStatus("nashStatus", "تم — حُفظ تعديل الأنشودة ونُشر.", "ok");
+          if (add) add.disabled = false;
+          admNashEditReset(true);
+          renderAdminAnasheed(); renderAnasheed();
+          admSheetClose(true);
+          toast("حُفظ تعديل الأنشودة ✓");
+        }).catch(function(err){
+          if (add) add.disabled = false;
+          adminStatus("nashStatus", "تعذّر الحفظ: " + (err && err.message ? err.message : "خطأ غير معروف"), "err");
+        });
+      }
+
+      /* ---- mirror click routing (capture phase: runs before the public handlers) ---- */
+      document.addEventListener("click", function(e){
+        if (!e.target.closest) return;
+        if (admSheetIsOpen() && e.target.closest("#backBtn")){ e.preventDefault(); e.stopPropagation(); admSheetClose(true); return; }
+        if (!admMode) return;
+        var el;
+        if ((el = e.target.closest("[data-adm-text-edit]"))){
+          e.preventDefault(); e.stopPropagation();
+          var t = byId(+el.getAttribute("data-adm-text-edit"));
+          if (admSheetOpen("text", t ? "تحرير نص" : "نص جديد")) openTextForm(t || null);
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-daily-change]"))){
+          e.preventDefault(); e.stopPropagation();
+          admSheetOpen("daily", "مختارة اليوم");
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-door-edit]"))){
+          e.preventDefault(); e.stopPropagation();
+          var k = el.getAttribute("data-adm-door-edit");
+          if (admSheetOpen("doors", "تعديل الباب")){
+            var box = document.getElementById("doorEdit-" + k);
+            if (box && box.hidden){ var db = document.querySelector('[data-door-edit="' + k + '"]'); if (db) db.click(); }
+          }
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-book-edit]"))){
+          e.preventDefault(); e.stopPropagation();
+          admOpenBookEdit(+el.getAttribute("data-adm-book-edit"));
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-cat-edit]"))){
+          e.preventDefault(); e.stopPropagation();
+          var cid = el.getAttribute("data-adm-cat-edit"), ci = -1;
+          BOOK_CATS.forEach(function(c, i){ if (c.id === cid) ci = i; });
+          if (admSheetOpen("cats", "تعديل قسم الكتب") && ci >= 0){
+            var inp = document.querySelector('[data-catname="' + ci + '"]');
+            if (inp){ inp.focus(); inp.scrollIntoView({ block: "center" }); }
+          }
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-nash-edit]"))){
+          e.preventDefault(); e.stopPropagation();
+          admOpenNashEdit(+el.getAttribute("data-adm-nash-edit"));
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-vid-edit]"))){
+          e.preventDefault(); e.stopPropagation();
+          var vi = el.getAttribute("data-adm-vid-edit");
+          if (admSheetOpen("vid", "تعديل فيديو")){
+            var vb = document.querySelector('[data-editvid="' + vi + '"]');
+            if (vb) vb.click();
+          }
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-add]"))){
+          e.preventDefault(); e.stopPropagation();
+          var kind = el.getAttribute("data-adm-add");
+          if (kind === "text"){ if (admSheetOpen("text", "نص جديد")) openTextForm(null); }
+          else if (kind === "book"){ admBkEditReset(true); admSheetOpen("books", "إضافة كتاب"); }
+          else if (kind === "nash"){ admNashEditReset(true); admSheetOpen("nash", "إضافة أنشودة"); }
+          else if (kind === "vid"){ vidFormReset(); admSheetOpen("vid", "إضافة فيديو"); }
+          return;
+        }
+      }, true);
+      /* edit-mode saves intercept the add buttons before their own handlers (capture phase) */
+      document.addEventListener("click", function(e){
+        if (!e.target.closest) return;
+        if (bkEditIdx >= 0 && e.target.closest("#bkAddBtn")){ e.preventDefault(); e.stopPropagation(); admSaveBookEdit(); return; }
+        if (nashEditIdx >= 0 && e.target.closest("#nashAddBtn")){ e.preventDefault(); e.stopPropagation(); admSaveNashEdit(); return; }
+      }, true);
+      var bkCxBtn = document.getElementById("bkCancelEditBtn");
+      if (bkCxBtn) bkCxBtn.addEventListener("click", function(){ admBkEditReset(true); clearStatus("booksStatus"); });
+      var nashCxBtn = document.getElementById("nashCancelEditBtn");
+      if (nashCxBtn) nashCxBtn.addEventListener("click", function(){ admNashEditReset(true); clearStatus("nashStatus"); });
+      /* a saved/cancelled text form closes the sheet and returns to the mirrored place */
+      ["formSaveBtn", "formCancelBtn"].forEach(function(id){
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", function(){
+          if (admSheetIsOpen() && admSheetKind === "text" && !admFormIsOpen()) admSheetClose(true);
+        });
+      });
+      /* sheet chrome */
+      var admSheetX = document.getElementById("admSheetClose");
+      if (admSheetX) admSheetX.addEventListener("click", function(){ admSheetClose(true); });
+      var admSheetEl = document.getElementById("admSheet");
+      if (admSheetEl) admSheetEl.addEventListener("click", function(e){
+        if (e.target.closest && e.target.closest("[data-adm-sheet-close]")) admSheetClose(true);
+      });
+      /* admin bar */
+      var admPubBtn = document.getElementById("admBarPublish");
+      if (admPubBtn) admPubBtn.addEventListener("click", function(){ publishToGitHub(); });
+      var admToolsBtn = document.getElementById("admBarTools");
+      if (admToolsBtn) admToolsBtn.addEventListener("click", function(){ admSheetClose(false); showView("admin"); });
+      var admExitBtn = document.getElementById("admBarExit");
+      if (admExitBtn) admExitBtn.addEventListener("click", function(){ exitAdminMode(); });
+      /* mirror the panel's publish status into the admin bar */
+      (function(){
+        var src = document.getElementById("publishStatus"), dst = document.getElementById("admBarStatus");
+        if (src && dst && window.MutationObserver){
+          new MutationObserver(function(){
+            dst.textContent = src.textContent;
+            dst.className = "adm-bar-status" + (src.classList.contains("show") ? " show" : "") + (src.classList.contains("ok") ? " ok" : (src.classList.contains("err") ? " err" : ""));
+          }).observe(src, { attributes: true, attributeFilter: ["class"], childList: true, characterData: true, subtree: true });
+        }
+      })();
+      /* «إضافة» rows inside the mirrored views (visible in admin mode only, via CSS) */
+      (function(){
+        function addRow(beforeEl, kind, label){
+          if (!beforeEl || !beforeEl.parentNode) return;
+          var d = document.createElement("div");
+          d.className = "adm-add-row";
+          d.innerHTML = '<button type="button" class="btn btn-gold" data-adm-add="' + kind + '">' + label + '</button>';
+          beforeEl.parentNode.insertBefore(d, beforeEl);
+        }
+        addRow(document.getElementById("libGrid"), "text", "＋ إضافة نص جديد");
+        addRow(document.getElementById("booksBox"), "book", "＋ إضافة كتاب");
+        addRow(document.getElementById("nashBox"), "nash", "＋ إضافة نشيد");
+        addRow(document.getElementById("vidBox"), "vid", "＋ إضافة فيديو");
+      })();
+      /* decorate after every public render; visitor mode decorates nothing */
+      function admWrapRender(fn){
+        return function(){ var r = fn.apply(null, arguments); admDecorate(); return r; };
+      }
+      renderDaily = admWrapRender(renderDaily);
+      renderDoors = admWrapRender(renderDoors);
+      renderFeelings = admWrapRender(renderFeelings);
+      renderLatest = admWrapRender(renderLatest);
+      renderLibrary = admWrapRender(renderLibrary);
+      renderLibrarySoft = admWrapRender(renderLibrarySoft);
+      libAppendMore = admWrapRender(libAppendMore);
+      renderFavorites = admWrapRender(renderFavorites);
+      renderBooks = admWrapRender(renderBooks);
+      renderAnasheed = admWrapRender(renderAnasheed);
+      renderVideos = admWrapRender(renderVideos);
+      var admOpenReaderOrig = openReader;
+      openReader = function(id){ admReaderId = id; var r = admOpenReaderOrig.apply(null, arguments); admDecorate(); return r; };
+      var admRenderAllOrig = renderAllPublic;
+      renderAllPublic = function(){
+        var r = admRenderAllOrig.apply(null, arguments);
+        if (admMode) renderAdmin(); /* keep the tools panel in sync with the full dataset */
+        admDecorate();
+        return r;
+      };
 
       /* ================= init ================= */
       try { var cu = new URL(location.href); if (cu.searchParams.has("v")){ cu.searchParams.delete("v"); history.replaceState(null, "", cu.toString()); } } catch(e){}
