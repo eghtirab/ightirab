@@ -424,6 +424,16 @@
       .token-state.on{ color:var(--teal-l); }
       .admin-publish{ position:sticky; bottom:4.6rem; z-index:40; background:color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter:blur(10px); border:1px solid var(--gold); border-radius:16px; padding:1rem 1.2rem; box-shadow:var(--shadow); }
       @media (min-width:821px){ .admin-publish{ bottom:1rem; } }
+      /* ---------- admin tabs (tidy panel navigation) ---------- */
+      .adm-tabs{ position:sticky; top:118px; z-index:35; display:flex; gap:.45rem; flex-wrap:wrap; align-items:center; background:color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:14px; padding:.55rem; margin-bottom:1.2rem; box-shadow:0 8px 22px rgba(0,0,0,.12); }
+      .adm-tab{ border:1px solid var(--line-soft); background:transparent; color:var(--ink); border-radius:999px; padding:.5rem 1.05rem; font:inherit; font-size:.92rem; font-weight:700; cursor:pointer; min-height:2.6rem; }
+      .adm-tab.on{ background:var(--gold); border-color:var(--gold); color:#221a05; }
+      #view-admin[data-admtab] .admin-card[data-admsec]{ display:none; }
+      #view-admin[data-admtab="texts"] .admin-card[data-admsec="texts"]:not([hidden]),
+      #view-admin[data-admtab="doors"] .admin-card[data-admsec="doors"]:not([hidden]),
+      #view-admin[data-admtab="books"] .admin-card[data-admsec="books"]:not([hidden]),
+      #view-admin[data-admtab="anasheed"] .admin-card[data-admsec="anasheed"]:not([hidden]),
+      #view-admin[data-admtab="videos"] .admin-card[data-admsec="videos"]:not([hidden]){ display:block; }
       .img-preview{ max-width:100%; max-height:220px; object-fit:cover; border-radius:10px; display:block; margin-top:.6rem; }
 
       /* toast */
@@ -1091,7 +1101,7 @@
       <div class="wrap admin-wrap">
         <div class="page-head">
           <span class="kicker">للمالك وحده — بمفتاح GitHub الخاص</span>
-          <h2>لوحة إدارة اغتراب</h2>
+          <h2>لوحة المدير</h2>
           <p>عدّل النصوص والأبواب ومختارة اليوم، ثم اضغط «حفظ ونشر» فيُكتب التحديث إلى مستودع GitHub نفسه ويظهر على الموقع العام خلال دقيقة تقريبًا.</p>
         </div>
 
@@ -1109,14 +1119,22 @@
           <div class="admin-status" id="tokenStatus" role="status"></div>
         </section>
 
-        <section class="admin-card" aria-labelledby="admDailyH">
+        <nav class="adm-tabs" id="admTabs" aria-label="أقسام لوحة المدير">
+          <button type="button" class="adm-tab on" data-admtab="texts">النصوص</button>
+          <button type="button" class="adm-tab" data-admtab="doors">الأبواب</button>
+          <button type="button" class="adm-tab" data-admtab="books">الكتب</button>
+          <button type="button" class="adm-tab" data-admtab="anasheed">الأناشيد</button>
+          <button type="button" class="adm-tab" data-admtab="videos">الفيديوهات</button>
+        </nav>
+
+        <section class="admin-card" data-admsec="texts" aria-labelledby="admDailyH">
           <h3 id="admDailyH">مختارة اليوم</h3>
           <p class="hint">اختر النص الذي يتصدّر الصفحة الرئيسية، ثم انشر من الأسفل.</p>
           <label class="admin-label" for="adminDailySelect">نص مختارة اليوم</label>
           <select class="admin-select" id="adminDailySelect"></select>
         </section>
 
-        <section class="admin-card" aria-labelledby="admDoorsH">
+        <section class="admin-card" data-admsec="doors" aria-labelledby="admDoorsH">
           <h3 id="admDoorsH">إدارة الأبواب الأدبية</h3>
           <p class="hint">عدّل عنوان أي باب أو وصفه، أو أضف بابًا جديدًا. لا يمكن حذف بابٍ فيه نصوص — انقل نصوصه أولًا أو احذفها.</p>
           <div id="adminDoorList"></div>
@@ -1132,7 +1150,7 @@
           </div>
         </section>
 
-        <section class="admin-card" aria-labelledby="admTextsH">
+        <section class="admin-card" data-admsec="texts" aria-labelledby="admTextsH">
           <h3 id="admTextsH">النصوص</h3>
           <p class="hint">أضف نصًا جديدًا أو عدّل أي نص أو احذفه. التعديلات تظهر هنا فورًا، ولا تصل إلى الموقع العام إلا بعد «حفظ ونشر».</p>
           <div class="admin-row" style="margin-top:0">
@@ -1147,7 +1165,7 @@
           <div class="admin-row"><button type="button" class="btn btn-teal" id="admMore" hidden style="min-height:2.6rem">عرض المزيد</button></div>
         </section>
 
-        <section class="admin-card" id="adminFormCard" hidden aria-labelledby="admFormH">
+        <section class="admin-card" id="adminFormCard" data-admsec="texts" hidden aria-labelledby="admFormH">
           <h3 id="admFormH">تحرير نص</h3>
           <input type="hidden" id="fId" />
           <label class="admin-label" for="fTitle">العنوان</label>
@@ -1194,7 +1212,7 @@
           <p class="hint">«حفظ النص في القائمة» يثبّت التعديل داخل اللوحة فقط؛ النشر الفعلي على الموقع يكون بزر «حفظ ونشر إلى GitHub» في الأسفل.</p>
         </section>
 
-        <section class="admin-card" aria-labelledby="admBooksH">
+        <section class="admin-card" data-admsec="books" aria-labelledby="admBooksH">
           <h3 id="admBooksH">كتبٌ من نور</h3>
           <p class="hint">ارفع كتابًا بنفسك من هنا: اختر ملف الـPDF من جهازك (وغلافًا إن أردت)، واكتب عنوانه ومؤلفه، ثم اضغط «نشر الكتاب» — يُرفع الملف إلى المستودع وتُحدَّث قائمة الكتب تلقائيًا بنفس مفتاحك.</p>
           <div id="adminBookList"></div>
@@ -1219,7 +1237,7 @@
           <div class="admin-status" id="booksStatus" role="status"></div>
         </section>
 
-                <section class="admin-card" aria-labelledby="admNashH">
+                <section class="admin-card" data-admsec="anasheed" aria-labelledby="admNashH">
           <h3 id="admNashH">الأناشيد</h3>
           <p class="hint">ارفع أنشودة بنفسك من هنا: اختر ملف الـMP3 من جهازك (وغلافًا إن أردت)، واكتب اسمها ومنشدها، ثم اضغط «نشر الأنشودة» — يُرفع الملف إلى مجلد audio في المستودع وتُحدَّث قائمة الأناشيد تلقائيًا بنفس مفتاحك، ويستمع إليها القرّاء من داخل التطبيق.</p>
           <div id="adminNashList"></div>
@@ -1239,7 +1257,7 @@
           <div class="admin-status" id="nashStatus" role="status"></div>
         </section>
 
-<section class="admin-card" aria-labelledby="admVidH">
+<section class="admin-card" data-admsec="videos" aria-labelledby="admVidH">
           <h3 id="admVidH">الفيديوهات</h3>
           <p class="hint">أضف فيديو من صفحتك على إنستغرام بنفسك: اكتب اسمه أو موضوعه، والصق رابط المنشور أو الريل، وارفع صورة غلاف إن أردت (تظهر دائرةً في صفحة الفيديوهات كما في «الهايلايت»). اضغط «تعديل» بجانب أي فيديو لتغيير اسمه أو رابطه أو غلافه، و«حذف» لإزالته. تُحفظ القائمة في videos.json بنفس مفتاحك، والمقاطع نفسها تبقى على إنستغرام.</p>
           <div id="adminVidList"></div>
@@ -1257,7 +1275,7 @@
           <div class="admin-status" id="vidStatus" role="status"></div>
         </section>
 
-<section class="admin-card" aria-labelledby="admCatsH">
+<section class="admin-card" data-admsec="books" aria-labelledby="admCatsH">
           <h3 id="admCatsH">أقسام الكتب</h3>
           <p class="hint">غيّر اسم أي قسم وسيظهر الاسم الجديد في كل مكان فورًا — الكتب مرتبطة بالقسم نفسه لا باسمه. عند حذف قسم تنتقل كتبه إلى «غير مصنّف» ولا تُحذف أبدًا. كل تعديل هنا يُنشر مباشرة إلى books.json بنفس مفتاحك.</p>
           <div id="adminCatList"></div>
@@ -2741,7 +2759,7 @@
         updateBackBtn();
       }
       var bbEl = document.getElementById("backBtn");
-      if (bbEl) bbEl.addEventListener("click", function(e){ e.preventDefault(); goBack(); });
+      if (bbEl) bbEl.addEventListener("click", function(e){ e.preventDefault(); if (typeof admBackStep === "function" && admBackStep()) return; goBack(); });
 
       /* reveal on scroll */
       var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){
@@ -3336,6 +3354,76 @@
         function revealAdminBtn(){ try { var tk = localStorage.getItem(TOKEN_KEY); var b = $("#adminBtn"); if (b) b.style.display = tk ? "" : "none"; } catch(e){} }
         revealAdminBtn();
         if (location.hash === "#admin"){ showView("admin"); } openFromHash();
+
+      /* ================= admin tidy: section tabs + internal back ================= */
+      var admTab = "texts";
+      var admStack = [];
+      function admApplyTab(){
+        var v = document.getElementById("view-admin");
+        if (v) v.setAttribute("data-admtab", admTab);
+        $$("#admTabs .adm-tab").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-admtab") === admTab); });
+      }
+      function admGoTab(key, push){
+        if (!key) return;
+        if (key === admTab){ admApplyTab(); return; }
+        if (push !== false){
+          admStack.push({ t: "tab", tab: admTab });
+          if (admStack.length > 30) admStack.shift();
+        }
+        admTab = key;
+        admApplyTab();
+        var tb = document.getElementById("admTabs");
+        if (tb){ var y = tb.getBoundingClientRect().top + (window.scrollY || 0) - 124; window.scrollTo(0, Math.max(0, y)); }
+      }
+      function admFormIsOpen(){ var fc = document.getElementById("adminFormCard"); return !!(fc && !fc.hidden); }
+      function admDropEditorEntry(restore){
+        for (var i = admStack.length - 1; i >= 0; i--){
+          if (admStack[i].t === "editor"){
+            var y = admStack[i].y;
+            admStack.splice(i, 1);
+            if (restore && typeof y === "number") setTimeout(function(){ window.scrollTo(0, y); }, 40);
+            return true;
+          }
+        }
+        return false;
+      }
+      function admBackStep(){
+        if (state.view !== "admin") return false;
+        while (admStack.length){
+          var top = admStack[admStack.length - 1];
+          if (top.t === "tab"){ admStack.pop(); admGoTab(top.tab, false); return true; }
+          if (top.t === "editor"){
+            admStack.pop();
+            if (admFormIsOpen()) closeTextForm();
+            if (typeof top.y === "number"){ var y = top.y; setTimeout(function(){ window.scrollTo(0, y); }, 40); }
+            return true;
+          }
+          admStack.pop();
+        }
+        if (admFormIsOpen()){ closeTextForm(); return true; }
+        return false;
+      }
+      var admTabsEl = document.getElementById("admTabs");
+      if (admTabsEl) admTabsEl.addEventListener("click", function(e){
+        var b = e.target.closest ? e.target.closest("[data-admtab]") : null;
+        if (!b) return;
+        admGoTab(b.getAttribute("data-admtab"), true);
+      });
+      /* opening the text editor becomes an admin place (capture phase: runs before the existing open handlers) */
+      document.addEventListener("click", function(e){
+        if (state.view !== "admin") return;
+        if (!e.target.closest) return;
+        if (!e.target.closest("#newTextBtn, [data-text-edit]")) return;
+        if (admFormIsOpen()) return;
+        admStack.push({ t: "editor", y: window.scrollY || 0 });
+        if (admStack.length > 30) admStack.shift();
+      }, true);
+      /* closing the editor via its own buttons returns to the list place (query/filter/scroll kept) */
+      var admCancelBtn = document.getElementById("formCancelBtn");
+      if (admCancelBtn) admCancelBtn.addEventListener("click", function(){ if (!admFormIsOpen()) admDropEditorEntry(true); });
+      var admSaveBtn = document.getElementById("formSaveBtn");
+      if (admSaveBtn) admSaveBtn.addEventListener("click", function(){ if (!admFormIsOpen()) admDropEditorEntry(true); });
+      admApplyTab();
 
 
       /* ================= init ================= */
