@@ -452,18 +452,18 @@
       /* ===== Share card studio ===== */
       .card-overlay{ position:fixed; inset:0; background:rgba(0, 9, 15, .78); z-index:200; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:1rem .8rem 2rem; }
       .card-overlay.on{ display:flex; }      /* ---------- word book: دع الكلمات تختارك ---------- */
-      .wb-home-wrap{ display:flex; flex-wrap:wrap; justify-content:center; align-items:stretch; gap:.7rem; padding:.2rem 1rem 2.4rem; max-width:1060px; margin:0 auto; }
-      .wb-home-wrap > .btn{ flex:1 1 150px; max-width:360px; justify-content:center; white-space:normal; text-align:center; line-height:1.45; }
-      .wb-home-btn{ display:inline-flex; align-items:center; gap:.55rem; }
-      .wb-home-btn svg{ width:1.35em; height:1.35em; flex:none; }
-      .wb-home-btn.wb-home-emerald{ background:linear-gradient(165deg, #0D8A5F 0%, #065F46 55%, #043F30 100%); color:#F7F3E7; border:1px solid rgba(208, 161, 72, .5); box-shadow:0 12px 28px rgba(2, 44, 30, .5), inset 0 1px 0 rgba(255, 255, 255, .16); text-shadow:0 1px 2px rgba(0, 30, 20, .4); }
-      .wb-home-btn.wb-home-emerald:hover{ border-color:rgba(208, 161, 72, .8); box-shadow:0 16px 34px rgba(2, 44, 30, .55), inset 0 1px 0 rgba(255, 255, 255, .16); }
+      .wb-home-wrap{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.7rem; padding:.2rem 1rem 2.4rem; max-width:1060px; margin:0 auto; }
+      .wb-home-wrap > .btn{ flex:0 1 auto; justify-content:center; white-space:nowrap; text-align:center; line-height:1.45; }
+      .wb-home-btn{ display:inline-flex; align-items:center; gap:.55rem; padding:.55rem 1.15rem; font-size:.95rem; font-weight:500; min-height:0; }
+      .wb-home-btn svg{ width:1.15em; height:1.15em; flex:none; color:#E9CD8A; }
+      .wb-home-btn.wb-home-emerald{ background:linear-gradient(165deg, #0C5B40 0%, #084231 58%, #052E21 100%); color:#F7F3E7; border:1px solid rgba(208, 161, 72, .45); box-shadow:0 8px 20px rgba(0, 10, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .12); text-shadow:none; }
+      .wb-home-btn.wb-home-emerald:hover{ border-color:rgba(208, 161, 72, .75); box-shadow:0 10px 24px rgba(0, 10, 18, .5), inset 0 1px 0 rgba(255, 255, 255, .12); }
       .wb-home-btn.wb-home-emerald:active{ box-shadow:0 0 0 2px rgba(52, 211, 153, .45), 0 0 22px 4px rgba(16, 163, 127, .5), 0 0 48px 10px rgba(208, 161, 72, .28), inset 0 0 14px rgba(220, 255, 240, .35); filter:brightness(1.1) saturate(1.05); transform:scale(.98); }
       /* ===== videos (فيديوهات Instagram) ===== */
-      .ig-home-btn{ background:linear-gradient(135deg, #3D1D96 0%, #6D28A8 30%, #A4136B 62%, #B95A1B 115%); color:#F7F3E7; border:1px solid rgba(255, 255, 255, .22); box-shadow:0 12px 28px rgba(30, 6, 54, .55), inset 0 1px 0 rgba(255, 255, 255, .18); text-shadow:0 1px 2px rgba(20, 2, 30, .45); }
-      .ig-home-btn svg{ width:1.3em; height:1.3em; flex:none; }
+      .ig-home-btn{ background:linear-gradient(165deg, #0B5E74 0%, #07405A 58%, #04263A 100%); color:#F7F3E7; border:1px solid rgba(208, 161, 72, .45); box-shadow:0 8px 20px rgba(0, 10, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .12); text-shadow:none; padding:.55rem 1.15rem; font-size:.95rem; font-weight:500; min-height:0; }
+      .ig-home-btn svg{ width:1.15em; height:1.15em; flex:none; color:#E9CD8A; }
       .ig-home-btn:hover{ border-color:rgba(246, 215, 137, .55); }
-      .ig-home-btn:active{ box-shadow:0 0 0 2px rgba(196, 109, 215, .45), 0 0 22px 4px rgba(164, 19, 107, .5), 0 0 48px 10px rgba(185, 90, 27, .3), inset 0 0 14px rgba(255, 230, 245, .3); filter:brightness(1.12) saturate(1.06); transform:scale(.98); }
+      .ig-home-btn:active{ box-shadow:0 0 0 2px rgba(34, 171, 171, .40), 0 0 22px 4px rgba(11, 94, 116, .5), 0 0 48px 10px rgba(208, 161, 72, .25), inset 0 0 14px rgba(220, 255, 250, .25); filter:brightness(1.10); transform:scale(.98); }
       .vid-count{ color:var(--ink-soft); margin:.2rem 0 1rem; }
       .vid-count b{ color:var(--gold-w); font-weight:700; }
       .vid-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1.15rem .7rem; padding-bottom:1rem; }
