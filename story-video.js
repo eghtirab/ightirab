@@ -339,6 +339,7 @@
     gr.addColorStop(0, L.C.g[0]); gr.addColorStop(0.55, L.C.g[1]); gr.addColorStop(1, L.C.g[2]);
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, LW, LH);
+    if (B.drawBgPhoto) B.drawBgPhoto(ctx, LW, LH);
     B.drawPattern(ctx, L.O.p, L.C.sub, LW, LH);
     if (opts.bgMotion) {
       var sx = LW * (0.22 + 0.56 * p), sy = LH * (0.18 + 0.58 * p);
@@ -844,13 +845,17 @@
         var ids = Object.keys(pointers);
         if (ids.length === 2) {
           var a = pointers[ids[0]], b = pointers[ids[1]];
-          pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), fpct: S.fpct || 100 };
+          pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), fpct: S.fpct || 100, bgZoom: S.bgPhoto ? (S.bgPhoto.zoom || 1) : 1 };
           drag = null;
           return;
         }
         var r = els.canvas.getBoundingClientRect();
         var lx = (e.clientX - r.left) / r.width * LW;
         var ly = (e.clientY - r.top) / r.height * LH;
+        if (S.bgPhoto && S.bgMove) {
+          drag = { kind: "photo", x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, startT: Date.now(), moved: false, tapKind: null };
+          return;
+        }
         var hit = -1;
         S.placed.forEach(function (p, i) {
           var px = clamp(p.x * LW, 92, LW - 92);
@@ -872,7 +877,12 @@
         if (ids.length === 2 && pinch) {
           var a = pointers[ids[0]], b = pointers[ids[1]];
           var d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d > 0 && pinch.d > 0) {
+          if (d > 0 && pinch.d > 0 && S.bgPhoto && S.bgMove) {
+            S.bgPhoto.zoom = clamp(pinch.bgZoom * d / pinch.d, 1, 3);
+            if (B.clampBgPhoto) B.clampBgPhoto(LW, LH);
+            if (B.syncBgPhotoUI) B.syncBgPhotoUI();
+            drawPreview();
+          } else if (d > 0 && pinch.d > 0) {
             S.fpct = clamp(pinch.fpct * d / pinch.d, 50, 160);
             B.syncFitUI();
             drawPreview();
@@ -882,9 +892,17 @@
         if (!drag) return;
         var moveDist = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
         if (!drag.moved && moveDist <= 8) return;
+        var wasMoved = drag.moved;
         drag.moved = true;
         var r = els.canvas.getBoundingClientRect();
-        if (drag.kind === "orn") {
+        if (drag.kind === "photo") {
+          var adjP = moveDist > 0 ? Math.max(0, moveDist - 8) / moveDist : 0;
+          var stepX = wasMoved ? (e.clientX - drag.lastX) : (e.clientX - drag.x) * adjP;
+          var stepY = wasMoved ? (e.clientY - drag.lastY) : (e.clientY - drag.y) * adjP;
+          if (B.moveBgPhoto) B.moveBgPhoto(stepX * LW / r.width, stepY * LH / r.height, LW, LH);
+          if (B.syncBgPhotoUI) B.syncBgPhotoUI();
+          drawPreview();
+        } else if (drag.kind === "orn") {
           var p = S.placed[drag.pi]; if (!p) return;
           p.x = clamp((e.clientX - r.left) / r.width, 0.02, 0.98);
           p.y = clamp(((e.clientY - r.top) / r.height * LH - SAFE_TOP) / SAFE_H, 0.02, 0.98);
@@ -898,6 +916,7 @@
           layoutCache.key = "";
           drawPreview();
         }
+        drag.lastX = e.clientX; drag.lastY = e.clientY;
       });
       function endPointer(e) {
         var wasTap = e.type === "pointerup" && drag && !drag.moved && drag.tapKind &&
