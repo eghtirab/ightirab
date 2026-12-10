@@ -691,6 +691,12 @@
       .card-text{ position:relative; font-family:var(--font-lit); font-size:1.18rem; line-height:2.05; white-space:pre-wrap; }
       .card-divider{ position:relative; margin:.9rem 0 .5rem; font-size:.95rem; }
       .card-author{ position:relative; font-family:var(--font-lit); font-size:1rem; }
+      .card-inline-editor{ position:absolute; z-index:30; box-sizing:border-box; margin:0; padding:0; border:0; border-radius:8px; background:rgba(0,0,0,.08); outline:1.5px dashed rgba(233,205,138,.95); outline-offset:5px; resize:none; overflow:hidden; text-align:center; direction:rtl; white-space:pre-wrap; overflow-wrap:break-word; caret-color:#E9CD8A; touch-action:pan-y; -webkit-user-select:text; user-select:text; }
+      .card-inline-editor:focus{ outline-color:#E9CD8A; }
+      .card-inline-editor[hidden], .card-inline-done[hidden], .card-inline-hint[hidden]{ display:none !important; }
+      .card-inline-done{ position:absolute; z-index:31; top:10px; inset-inline-end:10px; border:1px solid rgba(233,205,138,.75); border-radius:999px; background:rgba(4,25,40,.92); color:#E9CD8A; font-family:var(--font-ui); font-size:.9rem; font-weight:700; line-height:1; padding:.55rem 1rem; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+      .card-inline-hint{ position:absolute; z-index:25; left:50%; bottom:12px; transform:translateX(-50%); max-width:calc(100% - 24px); box-sizing:border-box; border:1px solid rgba(233,205,138,.45); border-radius:999px; background:rgba(4,25,40,.82); color:#F3EBD9; font-family:var(--font-ui); font-size:.82rem; line-height:1.5; padding:.32rem .8rem; text-align:center; white-space:nowrap; pointer-events:none; }
+      .story-canvas-wrap{ position:relative; }
       .card-ctl{ margin-top:.9rem; }
       .card-hint2{ text-align:center; color:var(--ink-soft); font-size:.88rem; margin:.6rem 0 0; }
       .card-tabs{ display:flex; gap:.35rem; margin-top:.95rem; border-bottom:1px solid var(--line); }
@@ -1458,16 +1464,22 @@
           <div class="card-divider" id="cardDivider"></div>
           <div class="card-author" id="cardAuthor"></div>
           <div id="cardPlaced"></div>
+          <textarea class="card-inline-editor" id="cardInlineEditor" hidden aria-label="تعديل النص داخل البطاقة" spellcheck="false"></textarea>
+          <button type="button" class="card-inline-done" id="cardInlineDone" hidden>تم</button>
+          <div class="card-inline-hint" data-card-inline-hint hidden>اضغط على النص للتعديل</div>
         </div>
         <div class="story-stage" id="storyStage">
-          <canvas class="story-canvas" id="storyCanvas" width="540" height="960" aria-label="معاينة فيديو الستوري"></canvas>
+          <div class="story-canvas-wrap" id="storyCanvasWrap">
+            <canvas class="story-canvas" id="storyCanvas" width="540" height="960" aria-label="معاينة فيديو الستوري"></canvas>
+            <div class="card-inline-hint" data-card-inline-hint hidden>اضغط على النص للتعديل</div>
+          </div>
           <div class="story-transport">
             <button type="button" class="story-play" id="storyPlayBtn" aria-label="تشغيل المعاينة">▶</button>
             <input type="range" class="story-scrub" id="storyScrub" min="0" max="1000" step="1" value="0" aria-label="التنقل في الفيديو" />
             <span class="story-time" id="storyTime">0.0 / 15s</span>
           </div>
         </div>
-        <p class="card-hint2">اسحب النص بيدك لتحريكه داخل البطاقة، وبإصبعيك كبّر الخط أو صغّره — ولمس أي زخرفة حرّة بإصبعيك معًا يكبّرها أو يصغّرها.</p>
+        <p class="card-hint2">اضغط على النص داخل البطاقة لتعديله في مكانه، واسحبه بيدك لتحريكه، وبإصبعيك كبّر الخط أو صغّره — ولمس أي زخرفة حرّة بإصبعيك معًا يكبّرها أو يصغّرها.</p>
         <div class="card-tabs" role="tablist" aria-label="أقسام الاستوديو">
           <button type="button" data-ctab="background" class="on" role="tab" aria-selected="true">الخلفية</button>
           <button type="button" data-ctab="text" role="tab" aria-selected="false">النص والخط</button>
@@ -2995,7 +3007,7 @@
 
       /* ================= events ================= */
             (function(){
-        var ptrs = {}, startDist = 0, startFpct = 100, dragId = null, dragSX = 0, dragSY = 0, dragTX = 0, dragTY = 0, rafPend = false;
+        var ptrs = {}, startDist = 0, startFpct = 100, dragId = null, dragSX = 0, dragSY = 0, dragTX = 0, dragTY = 0, rafPend = false, dragMoved = false, tapCand = null;
         function pdist(){ var ks = Object.keys(ptrs); if (ks.length < 2) return 0; var a = ptrs[ks[0]], b = ptrs[ks[1]]; var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx*dx + dy*dy); }
         function applyTextStyle(){
           var ct = $("#cardText"); if (!ct) return;
@@ -3010,24 +3022,37 @@
         function scheduleApply(){ if (rafPend) return; rafPend = true; requestAnimationFrame(function(){ rafPend = false; applyTextStyle(); notifyStoryPreview(); }); }
         document.addEventListener("pointerdown", function(e){
           if (!e.target.closest || !e.target.closest("#cardStage")) return;
-          if (e.target.closest(".card-placed")) return;
+          if (e.target.closest(".card-placed, #cardInlineEditor, #cardInlineDone")) return;
+          if (typeof cardInline !== "undefined" && cardInline.active) return;
           ptrs[e.pointerId] = { x:e.clientX, y:e.clientY };
           var n = Object.keys(ptrs).length;
-          if (n === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; dragId = null; }
-          else if (n === 1){ dragId = e.pointerId; dragSX = e.clientX; dragSY = e.clientY; dragTX = cardState.tx || 0; dragTY = cardState.ty || 0; }
+          if (n === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; dragId = null; tapCand = null; }
+          else if (n === 1){
+            dragId = e.pointerId; dragSX = e.clientX; dragSY = e.clientY; dragTX = cardState.tx || 0; dragTY = cardState.ty || 0; dragMoved = false;
+            tapCand = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now(), kind:(typeof inlineHitImage === "function" ? inlineHitImage(e.clientX, e.clientY) : null) };
+          }
         });
         document.addEventListener("pointermove", function(e){
           if (!ptrs[e.pointerId]) return;
           ptrs[e.pointerId] = { x:e.clientX, y:e.clientY };
           var n = Object.keys(ptrs).length;
           if (n === 2 && startDist > 0){ var d = pdist(); if (d > 0){ cardState.fpct = Math.max(50, Math.min(160, startFpct * d / startDist)); scheduleApply(); } }
-          else if (n === 1 && dragId === e.pointerId){ cardState.tx = dragTX + (e.clientX - dragSX); cardState.ty = dragTY + (e.clientY - dragSY); scheduleApply(); }
+          else if (n === 1 && dragId === e.pointerId){
+            var dx = e.clientX - dragSX, dy = e.clientY - dragSY, dist = Math.hypot(dx, dy);
+            if (!dragMoved && dist <= 8) return;
+            dragMoved = true; tapCand = null;
+            var adj = dist > 0 ? Math.max(0, dist - 8) / dist : 0;
+            cardState.tx = dragTX + dx * adj; cardState.ty = dragTY + dy * adj; scheduleApply();
+          }
         });
         function endPtr(e){
           var had = !!ptrs[e.pointerId];
+          var tap = (e.type === "pointerup" && tapCand && tapCand.id === e.pointerId && tapCand.kind && !dragMoved && Date.now() - tapCand.t <= 600 && Math.hypot(e.clientX - tapCand.x, e.clientY - tapCand.y) <= 8) ? tapCand : null;
           if (had) delete ptrs[e.pointerId];
           if (dragId === e.pointerId) dragId = null;
+          if (tapCand && tapCand.id === e.pointerId) tapCand = null;
           if (had && Object.keys(ptrs).length < 2){ startDist = 0; fitCardPreview(); }
+          if (tap && typeof enterCardInlineEdit === "function") enterCardInlineEdit(tap.kind, e.clientX, e.clientY);
         }
         document.addEventListener("pointerup", endPtr);
         document.addEventListener("pointercancel", endPtr);
@@ -3088,8 +3113,8 @@
         if (!e.target) return;
         if (e.target.id === "cfPos"){ cardState.off = +e.target.value; renderCardPreview(); }
         else if (e.target.id === "cfSize"){ cardState.fpct = +e.target.value; var cts = $("#cardText"); if (cts) cts.style.fontSize = (1.18 * cardState.fpct / 100).toFixed(3) + "rem"; syncFitUI(); fitCardPreview(); notifyStoryPreview(); }
-        else if (e.target.id === "cardEditText"){ cardState.text = e.target.value; renderCardPreview(); }
-        else if (e.target.id === "cardEditAuthor"){ cardState.authorTxt = e.target.value; renderCardPreview(); }
+        else if (e.target.id === "cardEditText"){ cardState.text = e.target.value; renderCardPreview(); if (typeof syncCardInlineFromPanel === "function") syncCardInlineFromPanel("text"); }
+        else if (e.target.id === "cardEditAuthor"){ cardState.authorTxt = e.target.value; renderCardPreview(); if (typeof syncCardInlineFromPanel === "function") syncCardInlineFromPanel("author"); }
         else if (e.target.id === "ornSize"){ var p = cardState.placed[cardState.selOrn]; if (p){ p.s = +e.target.value / 100; var el = document.querySelector("#cardPlaced .card-placed[data-pi='" + cardState.selOrn + "']"); if (el){ el.style.width = Math.round((p.kind === "c" ? 88 : 230) * p.s) + "px"; var gl = el.querySelector(".pl-glyph"); if (gl) gl.style.fontSize = Math.round((p.kind === "c" ? 46 : 30) * p.s) + "px"; } } notifyStoryPreview(); }
       });
       /* card studio tabs + clear fixed ornament */
@@ -4551,6 +4576,7 @@
           + '<span class="ot-div" style="color:'+C.sub+'">'+ornDividerHTML(o.d, C.sub)+'</span></button>';
       }
       function openCardStudio(t){
+        if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
         cardState.t = t; cardState.color = 0; cardState.orn = 0; cardState.off = 0; cardState.fpct = 100;
         cardState.text = null; cardState.authorTxt = cardAttrib(t); cardState.ink = ""; cardState.font = 0; cardState.tx = 0; cardState.ty = 0; cardState.frame = null; cardState.placed = []; cardState.selOrn = -1;
         $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'"><span class="sw-dot" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
@@ -4569,8 +4595,318 @@
         setCardMode("image", true);
         if (window.IghtirabStoryVideo && window.IghtirabStoryVideo.resetForText) window.IghtirabStoryVideo.resetForText();
         $("#cardOverlay").classList.add("on");
+        if (typeof syncCardInlineHint === "function") syncCardInlineHint();
       }
-      function closeCardStudio(){ if (window.IghtirabStoryVideo && window.IghtirabStoryVideo.close) window.IghtirabStoryVideo.close(); $("#cardOverlay").classList.remove("on"); }      /* ================= word book: دع الكلمات تختارك ================= */
+      function closeCardStudio(){ if (typeof exitCardInlineEdit === "function") exitCardInlineEdit(); if (window.IghtirabStoryVideo && window.IghtirabStoryVideo.close) window.IghtirabStoryVideo.close(); $("#cardOverlay").classList.remove("on"); }
+      /* ===== Inline editing inside the card preview =====
+         One transparent textarea is moved over the exact text/author
+         block in whichever preview is active. Image mode overlays the
+         DOM text; video mode overlays the canvas while the engine hides
+         that same text/author from the scene, so the layout being typed
+         is the layout that exports. It writes the same cardState fields
+         as the «النص والخط» tab controls. */
+      var cardInline = { active:false, kind:null, mode:null, prefix:"", wasPlaying:false, enteredAt:0 };
+      function inlineEditorEl(){ return $("#cardInlineEditor"); }
+      function inlineDoneEl(){ return $("#cardInlineDone"); }
+      function inlineHintSeen(){ try { return localStorage.getItem("ightirab_card_inline_hint_seen") === "1"; } catch(e){ return false; } }
+      function syncCardInlineHint(){
+        var hide = cardInline.active || inlineHintSeen();
+        $$("[data-card-inline-hint]").forEach(function(el){ el.hidden = hide; });
+      }
+      function markCardInlineHintSeen(){
+        try { localStorage.setItem("ightirab_card_inline_hint_seen", "1"); } catch(e){}
+        syncCardInlineHint();
+      }
+      function inlineFullText(){ return cardState.text != null ? cardState.text : (cardState.t ? cardBodyText(cardState.t) : ""); }
+      function inlineShownParts(){
+        var full = inlineFullText(), shown = cardShownText();
+        var prefix = (shown && full.slice(full.length - shown.length) === shown) ? full.slice(0, full.length - shown.length) : "";
+        return { full:full, shown:shown, prefix:prefix };
+      }
+      function inlineHitImage(x, y){
+        function inside(el, pad){
+          if (!el) return false;
+          var r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+        }
+        if (cardAuthorShown() && inside($("#cardAuthor"), 8)) return "author";
+        if (inside($("#cardText"), 8)) return "text";
+        var st = $("#cardStage");
+        if (st && !cardShownText()){
+          var r = st.getBoundingClientRect();
+          if (x > r.left + r.width * .2 && x < r.right - r.width * .2 && y > r.top + r.height * .32 && y < r.top + r.height * .68) return "text";
+        }
+        return null;
+      }
+      function inlineCaretFromPointImage(kind, x, y){
+        var el = kind === "author" ? $("#cardAuthor") : $("#cardText");
+        if (!el) return null;
+        var offset = null;
+        try {
+          if (document.caretRangeFromPoint){
+            var r = document.caretRangeFromPoint(x, y);
+            if (r && el.contains(r.startContainer)) offset = r.startOffset;
+          } else if (document.caretPositionFromPoint){
+            var p = document.caretPositionFromPoint(x, y);
+            if (p && el.contains(p.offsetNode)) offset = p.offset;
+          }
+        } catch(e){}
+        if (offset == null) return null;
+        if (kind === "author") offset = Math.max(0, offset - 2);
+        return offset;
+      }
+      function inlineCaretFromPointVideo(kind, x, y){
+        var eng = window.IghtirabStoryVideo, canvas = $("#storyCanvas");
+        if (!eng || !eng.inlineLayout || !canvas) return null;
+        var L = eng.inlineLayout(), r = canvas.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        var lx = (x - r.left) / r.width * 1080, ly = (y - r.top) / r.height * 1920;
+        if (kind === "author"){
+          var name = cardAuthorShown(), w = Math.max(1, L.authorWidth || 1);
+          var ratio = Math.max(0, Math.min(1, ((540 + L.ox + w / 2) - lx) / w));
+          return Math.round(ratio * name.length);
+        }
+        var shown = cardShownText();
+        var li = Math.max(0, Math.min(L.lines.length - 1, Math.floor((ly - (L.startY - L.lh / 2)) / L.lh)));
+        var searchFrom = 0, lineStart = 0, i;
+        for (i = 0; i <= li; i++){
+          var lt = L.lines[i] ? L.lines[i].text : "";
+          if (!lt){ lineStart = searchFrom; continue; }
+          var found = shown.indexOf(lt, searchFrom);
+          lineStart = found >= 0 ? found : searchFrom;
+          searchFrom = lineStart + lt.length;
+        }
+        var line = L.lines[li] || { text:"", total:0 };
+        if (!line.text) return lineStart;
+        var right = 540 + L.ox + line.total / 2;
+        var fromRight = Math.max(0, Math.min(line.total, right - lx));
+        var cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+        ctx.font = L.fontWeight + " " + L.size + "px " + L.fontFamily;
+        var chars = Array.from(line.text), acc = "", best = 0, bestDiff = Infinity;
+        for (i = 0; i <= chars.length; i++){
+          var width = ctx.measureText(acc).width;
+          var diff = Math.abs(width - fromRight);
+          if (diff < bestDiff){ bestDiff = diff; best = acc.length; }
+          if (i < chars.length) acc += chars[i];
+        }
+        return lineStart + best;
+      }
+      function positionCardInlineEditor(){
+        if (!cardInline.active) return;
+        var ed = inlineEditorEl(), done = inlineDoneEl();
+        if (!ed || !done) return;
+        var parent = ed.parentElement;
+        if (!parent) return;
+        var pw = parent.clientWidth, ph = parent.clientHeight;
+        var left, top, width, height;
+        if (cardInline.mode === "video"){
+          var eng = window.IghtirabStoryVideo, canvas = $("#storyCanvas");
+          if (!eng || !eng.inlineLayout || !canvas) return;
+          var L = eng.inlineLayout(), cr = canvas.getBoundingClientRect(), pr = parent.getBoundingClientRect();
+          var scale = cr.width / 1080;
+          var oxPx = cr.left - pr.left, oyPx = cr.top - pr.top;
+          width = L.maxW * scale;
+          left = oxPx + (540 + L.ox - L.maxW / 2) * scale;
+          ed.style.fontFamily = L.fontFamily;
+          if (cardInline.kind === "author"){
+            top = oyPx + (L.authorY - 44) * scale;
+            height = 63 * scale;
+            ed.style.fontSize = (42 * scale) + "px";
+            ed.style.lineHeight = (63 * scale) + "px";
+            ed.style.fontWeight = "400";
+            ed.style.color = L.sub;
+          } else {
+            top = oyPx + (L.startY - (L.lh / 2 + L.size * .3)) * scale;
+            height = Math.max(L.lh * scale, L.lines.length * L.lh * scale);
+            ed.style.fontSize = (L.size * scale) + "px";
+            ed.style.lineHeight = (L.lh * scale) + "px";
+            ed.style.fontWeight = String(L.fontWeight);
+            ed.style.color = L.ink;
+          }
+        } else {
+          var stage = $("#cardStage");
+          var target = cardInline.kind === "author" ? $("#cardAuthor") : $("#cardText");
+          if (!stage || !target) return;
+          var sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
+          var cs = getComputedStyle(target);
+          left = tr.left - sr.left;
+          top = tr.top - sr.top;
+          width = Math.max(80, tr.width);
+          if (tr.width < 80){
+            width = Math.min(240, Math.max(80, pw - 32));
+            left = left + tr.width / 2 - width / 2;
+          }
+          height = Math.max(parseFloat(cs.lineHeight) || 24, tr.height);
+          ed.style.fontFamily = cs.fontFamily;
+          ed.style.fontSize = cs.fontSize;
+          ed.style.fontWeight = cs.fontWeight;
+          ed.style.lineHeight = cs.lineHeight;
+          ed.style.letterSpacing = cs.letterSpacing;
+          ed.style.color = cs.color;
+        }
+        width = Math.min(width, Math.max(80, pw - 16));
+        left = Math.max(8, Math.min(left, Math.max(8, pw - width - 8)));
+        top = Math.max(8, Math.min(top, Math.max(8, ph - 40)));
+        height = Math.min(height, Math.max(32, ph - top - 8));
+        ed.style.left = left + "px";
+        ed.style.top = top + "px";
+        ed.style.width = width + "px";
+        ed.style.height = height + "px";
+        if (ed.scrollHeight > height + 2 && height < ph - top - 8){
+          height = Math.min(ed.scrollHeight, ph - top - 8);
+          ed.style.height = height + "px";
+        }
+        ed.style.overflowY = ed.scrollHeight > height + 2 ? "auto" : "hidden";
+      }
+      function syncCardInlineFromEditor(reposition){
+        if (!cardInline.active) return;
+        var ed = inlineEditorEl();
+        if (!ed) return;
+        if (cardInline.kind === "text"){
+          cardState.text = cardInline.prefix + ed.value;
+          var tx = $("#cardEditText");
+          if (tx && tx.value !== cardState.text) tx.value = cardState.text;
+        } else {
+          cardState.authorTxt = ed.value;
+          var ax = $("#cardEditAuthor");
+          if (ax && ax.value !== ed.value) ax.value = ed.value;
+        }
+        renderCardPreview();
+        if (reposition !== false) positionCardInlineEditor();
+      }
+      function syncCardInlineFromPanel(kind){
+        if (!cardInline.active || cardInline.kind !== kind) return;
+        var ed = inlineEditorEl();
+        if (!ed) return;
+        var value;
+        if (kind === "text"){
+          var parts = inlineShownParts();
+          cardInline.prefix = parts.prefix;
+          value = parts.shown;
+        } else {
+          value = cardAuthorShown();
+        }
+        if (ed.value !== value){
+          var start = ed.selectionStart || 0, end = ed.selectionEnd || start;
+          ed.value = value;
+          try { ed.setSelectionRange(Math.min(start, value.length), Math.min(end, value.length)); } catch(e){}
+        }
+        positionCardInlineEditor();
+      }
+      function enterCardInlineEdit(kind, clientX, clientY){
+        if (!kind || !cardState.t) return false;
+        var ed = inlineEditorEl(), done = inlineDoneEl();
+        if (!ed || !done) return false;
+        if (cardInline.active && cardInline.kind === kind && cardInline.mode === cardState.mode){
+          ed.focus({ preventScroll:true });
+          return true;
+        }
+        if (cardInline.active) exitCardInlineEdit();
+        var mode = cardState.mode === "video" ? "video" : "image";
+        var parent = mode === "video" ? $("#storyCanvasWrap") : $("#cardStage");
+        if (!parent) return false;
+        var caret = null;
+        if (typeof clientX === "number" && typeof clientY === "number"){
+          caret = mode === "video" ? inlineCaretFromPointVideo(kind, clientX, clientY) : inlineCaretFromPointImage(kind, clientX, clientY);
+        }
+        var parts = inlineShownParts();
+        cardInline.active = true;
+        cardInline.kind = kind;
+        cardInline.mode = mode;
+        cardInline.prefix = parts.prefix;
+        cardInline.wasPlaying = false;
+        cardInline.enteredAt = Date.now();
+        parent.appendChild(ed);
+        parent.appendChild(done);
+        ed.value = kind === "text" ? parts.shown : cardAuthorShown();
+        ed.setAttribute("aria-label", kind === "text" ? "تعديل النص داخل البطاقة" : "تعديل اسم الكاتب داخل البطاقة");
+        ed.hidden = false;
+        done.hidden = false;
+        if (mode === "video"){
+          var eng = window.IghtirabStoryVideo;
+          if (eng && eng.pauseForInlineEdit) cardInline.wasPlaying = !!eng.pauseForInlineEdit();
+          if (eng && eng.setInlineEditing) eng.setInlineEditing(kind);
+        } else {
+          var target = kind === "author" ? $("#cardAuthor") : $("#cardText");
+          if (target) target.style.visibility = "hidden";
+        }
+        syncCardInlineHint();
+        positionCardInlineEditor();
+        try { ed.focus({ preventScroll:true }); } catch(e){ ed.focus(); }
+        if (caret == null || isNaN(caret)) caret = ed.value.length;
+        caret = Math.max(0, Math.min(caret, ed.value.length));
+        try { ed.setSelectionRange(caret, caret); } catch(e){}
+        setTimeout(function(){
+          if (!cardInline.active) return;
+          if (document.activeElement !== ed){
+            try { ed.focus({ preventScroll:true }); } catch(e){ ed.focus(); }
+            try { ed.setSelectionRange(caret, caret); } catch(e){}
+          }
+          ed.scrollIntoView({ block:"center", behavior:"smooth" });
+        }, 60);
+        return true;
+      }
+      function exitCardInlineEdit(){
+        if (!cardInline.active) return false;
+        syncCardInlineFromEditor(false);
+        var ed = inlineEditorEl(), done = inlineDoneEl();
+        var mode = cardInline.mode;
+        if (ed) ed.hidden = true;
+        if (done) done.hidden = true;
+        if (mode === "video"){
+          var eng = window.IghtirabStoryVideo;
+          if (eng && eng.setInlineEditing) eng.setInlineEditing(null);
+        } else {
+          var ct = $("#cardText"), au = $("#cardAuthor");
+          if (ct) ct.style.visibility = "";
+          if (au) au.style.visibility = "";
+        }
+        cardInline.active = false;
+        cardInline.kind = null;
+        cardInline.mode = null;
+        cardInline.prefix = "";
+        cardInline.wasPlaying = false;
+        if (ed && document.activeElement === ed) ed.blur();
+        renderCardPreview();
+        syncCardInlineHint();
+        return true;
+      }
+      (function bindCardInlineEditor(){
+        var ed = inlineEditorEl(), done = inlineDoneEl();
+        if (!ed || !done) return;
+        ed.addEventListener("input", function(){
+          markCardInlineHintSeen();
+          syncCardInlineFromEditor(true);
+        });
+        ed.addEventListener("keydown", function(e){
+          if (e.key === "Escape"){ e.preventDefault(); exitCardInlineEdit(); }
+          else if (e.key === "Enter" && cardInline.kind === "author"){ e.preventDefault(); exitCardInlineEdit(); }
+        });
+        ed.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+        done.addEventListener("click", function(e){ e.preventDefault(); exitCardInlineEdit(); });
+        document.addEventListener("pointerdown", function(e){
+          if (!cardInline.active) return;
+          if (e.target === ed || e.target === done || (e.target.closest && e.target.closest("#cardInlineEditor, #cardInlineDone"))) return;
+          exitCardInlineEdit();
+        }, true);
+        document.addEventListener("click", function(e){
+          if (!cardInline.active) return;
+          if (Date.now() - cardInline.enteredAt < 400) return;
+          if (e.target === ed || e.target === done || (e.target.closest && e.target.closest("#cardInlineEditor, #cardInlineDone"))) return;
+          exitCardInlineEdit();
+        }, true);
+        window.addEventListener("resize", function(){ positionCardInlineEditor(); });
+        if (window.visualViewport){
+          window.visualViewport.addEventListener("resize", function(){
+            if (!cardInline.active) return;
+            setTimeout(function(){
+              if (cardInline.active) ed.scrollIntoView({ block:"center", behavior:"smooth" });
+            }, 60);
+          });
+        }
+        syncCardInlineHint();
+      })();
+      /* ================= word book: دع الكلمات تختارك ================= */
       /* ---- customization: book fonts (a book-appropriate subset of the
          share studio's CARD_FONTS, loaded through its own loadCardFont) and
          pen-ink colours. Both choices persist on the device and apply to
@@ -5193,7 +5529,7 @@
             var test = line ? line + " " + w : w;
             if (ctx.measureText(test).width > maxW && line){ out.push(line); line = w; } else line = test;
           });
-          if (line) out.push(line);
+          if (line) out.push(line); else out.push("");
         });
         return out;
       }
@@ -5349,6 +5685,7 @@
         return storyEnginePromise;
       }
       function setCardMode(mode, silent){
+        if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
         var overlay = $("#cardOverlay"); if (!overlay) return Promise.resolve(false);
         if (mode !== "video"){
           cardState.mode = "image";
@@ -5399,6 +5736,7 @@
         cornerGlyph: ornCornerGlyph,
         renderPreview: renderCardPreview,
         syncFitUI: syncFitUI,
+        inlineTap: function(kind, x, y){ return enterCardInlineEdit(kind, x, y); },
         toast: toast
       };
       function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
@@ -5444,7 +5782,7 @@ document.addEventListener("click", function(e){
         if (pk){ var cnt = cardState.placed.length; var np = { kind: pk.getAttribute("data-pk"), code: pk.getAttribute("data-pc"), x: 0.5 + ((cnt % 3) - 1) * 0.13, y: 0.3 + (cnt % 3) * 0.09, s: 1 }; cardState.placed.push(np); cardState.selOrn = cardState.placed.length - 1; renderCardPreview(); return; }
         if (e.target.closest("#ornDel")){ if (cardState.selOrn >= 0){ cardState.placed.splice(cardState.selOrn, 1); cardState.selOrn = -1; renderCardPreview(); } return; }
         if (e.target.closest("#ornNone")){ cardState.placed = []; cardState.selOrn = -1; cardState.orn = -1; cardState.frame = null; renderCardPreview(); return; }
-        if (e.target.closest("#cfEditReset")){ cardState.text = null; var et2 = $("#cardEditText"); if (et2 && cardState.t) et2.value = cardBodyText(cardState.t); renderCardPreview(); return; }
+        if (e.target.closest("#cfEditReset")){ if (typeof exitCardInlineEdit === "function") exitCardInlineEdit(); cardState.text = null; var et2 = $("#cardEditText"); if (et2 && cardState.t) et2.value = cardBodyText(cardState.t); renderCardPreview(); return; }
         var rfb = e.target.closest("#refreshBtn"); if (rfb){ refreshData(rfb); return; }
         if (e.target.closest("#cardCloseBtn") || e.target.id === "cardOverlay"){ closeCardStudio(); return; }
         var modeBtn = e.target.closest("[data-card-mode-btn]");
