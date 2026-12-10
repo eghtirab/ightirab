@@ -4,6 +4,7 @@
   "description": "اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة",
   "lang": "ar",
   "dir": "rtl",
+  "id": "/ightirab/",
   "display": "standalone",
   "start_url": ".",
   "scope": ".",
