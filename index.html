@@ -3673,6 +3673,35 @@
       var welCfg = null, welPreviewAudio = null;
       var welEligible = false, welGestureSeen = !!window.__welEarlyGesture;
       var welDone = false, welPlaying = false, welCfgPromise = null, welLastTry = 0;
+      var welDbg = /weldebug/.test(location.hash || "");
+      var welDbgEl = null, welCtx = null, welFreshTried = false;
+      function welLog(m){
+        if (!welDbg) return;
+        try {
+          if (!welDbgEl){
+            welDbgEl = document.createElement("div");
+            welDbgEl.id = "welDebug";
+            welDbgEl.setAttribute("dir", "ltr");
+            welDbgEl.style.cssText = "position:fixed;left:6px;right:6px;bottom:6px;z-index:9999;background:rgba(0,0,0,.88);color:#9fe8c0;font:11px/1.5 monospace;padding:8px;border:1px solid #c9a227;border-radius:8px;max-height:46vh;overflow:auto;white-space:pre-wrap;word-break:break-all";
+            document.body.appendChild(welDbgEl);
+          }
+          var adm = document.body.classList.contains("adm-mode");
+          var tok = false; try { tok = !!localStorage.getItem("ightirab_gh_token"); } catch(e){}
+          welDbgEl.textContent += new Date().toISOString().slice(11,19) + " " + m +
+            " | view=" + (typeof state !== "undefined" ? state.view : "?") + " admMode=" + adm + " token=" + tok +
+            " cfg=" + (welCfg ? "loaded" : "null") + " due=" + (welCfg ? welDue(welCfg) : "-") +
+            " done=" + welDone + " playing=" + welPlaying + "\n";
+          welDbgEl.scrollTop = welDbgEl.scrollHeight;
+        } catch(e){}
+      }
+      function welUnlockAudio(){
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!welCtx) welCtx = new AC();
+          if (welCtx.state === "suspended") welCtx.resume();
+        } catch(e){}
+      }
       function welDefaultCfg(){ return { enabled: true, cooldownHours: 3, clip: null }; }
       function welNormCfg(j){
         var c = welDefaultCfg();
@@ -3743,7 +3772,7 @@
           if (recorded) return; recorded = true;
           try { localStorage.setItem(WEL_KEY, JSON.stringify({ clipId: cfg.clip.id, at: Date.now() })); } catch(e){}
         }
-        a.addEventListener("playing", function(){ welPlaying = true; welDone = true; record(); welShowPill(); welFadeTo(0.85, 300); });
+        a.addEventListener("playing", function(){ welPlaying = true; welDone = true; record(); welShowPill(); welFadeTo(0.85, 300); welLog("EVENT playing"); });
         a.addEventListener("timeupdate", function(){
           if (isFinite(a.duration) && a.duration > 1.6 && a.duration - a.currentTime <= 0.8 && a.volume > 0.05)
             welFadeTo(0, Math.max(120, (a.duration - a.currentTime) * 1000));
@@ -3754,28 +3783,52 @@
         return a;
       }
       function welAdminOpen(){
-        return document.body.classList.contains("adm-mode") || state.view === "admin";
+        /* Owner hears the clip like any reader, incl. mirror-admin mode and
+           the admin bar. Suppress ONLY while an editor sheet is open. */
+        try { return typeof admSheetIsOpen === "function" && admSheetIsOpen(); }
+        catch(e){ return false; }
       }
       /* Attempt playback NOW. A failed/not-ready attempt never consumes the
          gesture: listeners stay armed and every later press retries, so one
          tap can never be wasted. Eligibility (incl. cooldown) is rechecked
          on every attempt. */
       function welTryPlay(){
-        if (welDone || welPlaying) return;
-        if (welAdminOpen()) return; /* suppressed only while admin UI is actually open; token alone plays like a reader */
-        if (welMusicPlaying()) return; /* stay armed: a press after the music stops can still start it */
-        if (!welCfg){ welFetchCfg(); return; }
-        if (!welDue(welCfg)){ welEligible = false; return; }
+        if (welDone || welPlaying){ welLog("try: skip done/playing"); return; }
+        if (welAdminOpen()){ welLog("try: suppressed editor-sheet-open"); return; }
+        if (welMusicPlaying()){ welLog("try: suppressed music-playing"); return; }
+        if (!welCfg){ welLog("try: no cfg yet, fetching"); welFetchCfg(); return; }
+        if (!welDue(welCfg)){ welEligible = false; welLog("try: not due (cooldown/disabled/no clip)"); return; }
         welEligible = true;
+        welUnlockAudio(); /* WebView: unlock audio inside the gesture itself */
         var a = welPrepare(welCfg);
-        if (!a.paused && !a.ended) return;
+        if (!a.paused && !a.ended){ welLog("try: already playing"); return; }
         var p;
-        try { p = a.play(); } catch(e){ return; } /* synchronous inside the gesture handler */
-        if (p && p.catch) p.catch(function(){ /* activation not granted (e.g. scroll swipe): no UI, stay armed for the next real press */ });
+        try { p = a.play(); } catch(e){ welLog("play() threw " + (e && e.name)); return; }
+        welLog("play() called, readyState=" + a.readyState + " paused=" + a.paused);
+        if (p && p.catch) p.catch(function(err){
+          welLog("play() REJECTED " + (err && err.name) + ": " + (err && err.message));
+          /* Some WebViews refuse an element created/loaded before the
+             gesture. Retry once with a FRESH element made right now. */
+          if (!welFreshTried && !welDone){
+            welFreshTried = true;
+            try {
+              welAudio = null;
+              var a2 = welPrepare(welCfg);
+              welUnlockAudio();
+              var p2 = a2.play();
+              welLog("fresh-element play() called");
+              if (p2 && p2.catch) p2.catch(function(e2){ welLog("fresh play() REJECTED " + (e2 && e2.name)); welFreshTried = false; });
+            } catch(e3){ welLog("fresh play() threw " + (e3 && e3.name)); welFreshTried = false; }
+          }
+        });
       }
       var welRetryPending = false;
       function welGesture(e){
+        if (welDbg && e) welLog("gesture " + e.type + " on " + (e.target && (e.target.tagName + "." + String(e.target.className || "").slice(0,40))));
         if (welDone) return;
+        /* Taps on admin controls themselves never start the clip (the tap
+           that opens an editor must not play it behind the sheet). */
+        try { if (e && e.target && e.target.closest && e.target.closest(".adm-bar, .adm-edit-btn, .adm-add-row, [data-adm-welcome-edit], #admSheet")) return; } catch(err){}
         welGestureSeen = true;
         var type = e && e.type;
         var now = Date.now();
@@ -3818,6 +3871,7 @@
           .then(function(j){
             welCfg = welNormCfg(j);
             welEligible = welDue(welCfg);
+            welLog("cfg loaded enabled=" + welCfg.enabled + " cooldownH=" + welCfg.cooldownHours + " clip=" + (welCfg.clip ? welCfg.clip.url : "none") + " eligible=" + welEligible);
             if (welEligible){
               welSchedulePreload();
               if (welGestureSeen) welTryPlay(); /* press already happened: start now (sticky activation), listeners stay armed regardless */
