@@ -426,6 +426,7 @@
       ctx.fillText("— " + L.author, LW / 2 + L.ox, L.authorY + (1 - ap) * 16);
       ctx.restore();
     }
+    if (B.drawLogo) B.drawLogo(ctx, LW, LH);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -632,6 +633,7 @@
     }
     setPlaying(false);
     await ensureFont();
+    if (B.ensureLogo) await B.ensureLogo();
     var duration = secondsOverride || opts.duration;
     var quality = qualityOverride || opts.quality;
     var width = quality === 1080 ? 1080 : 720;
@@ -948,7 +950,7 @@
     enterMode: function () {
       init();
       syncControls();
-      return ensureFont().then(function () { drawPreview(); });
+      return ensureFont().then(function () { drawPreview(); if (B.ensureLogo) B.ensureLogo().then(function () { drawPreview(); }); });
     },
     leaveMode: function () {
       inlineEditingKind = null;
