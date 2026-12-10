@@ -551,6 +551,13 @@
         font-weight:800; line-height:1; box-shadow:0 4px 14px rgba(249,186,38,.22);
       }
       .install-steps b{ color:var(--ivory); }
+      .install-route{ display:flex; flex-wrap:wrap; align-items:center; gap:.42rem; margin:.2rem 0 .85rem; }
+      .install-route .chip{
+        padding:.34rem .72rem; border:1px solid var(--line); border-radius:999px;
+        background:rgba(1,14,24,.42); color:var(--ivory); font-weight:700; font-size:.9rem; line-height:1.5;
+      }
+      .install-route .chip.dots{ letter-spacing:.14em; color:var(--gold-w); }
+      .install-route .arr{ color:var(--gold); font-weight:800; }
       .install-sheet :focus-visible{ outline:2px solid var(--gold-w); outline-offset:3px; }
       @media (min-width:700px){
         .install-sheet-overlay{ padding:1rem 1rem 0; }
@@ -1816,9 +1823,9 @@
       function excerpt(t, n){ var b = t.body.replace(/\n+/g," "); return b.length>n ? b.slice(0,n)+"…" : b; }
       function fmtDate(d){ try { return new Date(d+"T00:00:00").toLocaleDateString("ar-EG",{ year:"numeric", month:"long", day:"numeric" }); } catch(e){ return d; } }
       var toastTimer = null;
-      function toast(msg){
+      function toast(msg, ms){
         var el = $("#toast"); el.textContent = msg; el.classList.add("show");
-        clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+        clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, ms || 2400);
       }
       function copyText(txt, msg){
         function done(){ toast(msg || "تم نسخ النص"); }
@@ -3401,11 +3408,32 @@
         body.appendChild(status);
         copyBtn.addEventListener("click", function(){ copyInstallLink(copyBtn, status, input); });
       }
-      function addInstallCloseAction(body){
+      function installRoute(parent, chips){
+        var row = document.createElement("div");
+        row.className = "install-route";
+        row.setAttribute("aria-hidden", "true");
+        chips.forEach(function(chip, i){
+          if (i){
+            var arr = document.createElement("span");
+            arr.className = "arr";
+            arr.textContent = "←";
+            row.appendChild(arr);
+          }
+          var el = document.createElement("span");
+          el.className = "chip" + (chip === "•••" ? " dots" : "");
+          el.textContent = chip;
+          row.appendChild(el);
+        });
+        parent.appendChild(row);
+      }
+      function addInstallCloseAction(body, hint){
         var actions = document.createElement("div");
         actions.className = "install-actions";
-        var closeBtn = installAction(actions, "حسنًا", "btn-line");
-        closeBtn.addEventListener("click", function(){ closeInstallSheet(true); });
+        var closeBtn = installAction(actions, hint ? "فهمت — أغلق وأكمل بنفسي" : "حسنًا", "btn-line");
+        closeBtn.addEventListener("click", function(){
+          closeInstallSheet(true);
+          if (hint) toast(hint, 6500);
+        });
         body.appendChild(actions);
       }
       function renderInstallSheet(){
@@ -3439,11 +3467,12 @@
           iosActions.className = "install-actions";
           body.appendChild(iosActions);
           addInstallCopy(body, iosActions, true);
+          installRoute(body, ["•••", "مشاركة", "إضافة إلى الشاشة الرئيسية", "إضافة"]);
           installSteps(body, [
             "اضغط «انسخ الرابط».",
-            "افتح Safari والصق الرابط في شريط العنوان.",
-            "اضغط زر المشاركة ⬆ في Safari.",
-            "اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة»."
+            "افتح Safari والصق الرابط في شريط العنوان، وانتظر حتى يفتح موقع «اغتراب» كاملًا.",
+            "اضغط النقاط الثلاث ••• بجانب شريط العنوان أسفل الشاشة، ثم اختر «مشاركة». وإن ظهر زر المشاركة ⬆ مباشرة فاضغطه.",
+            "مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط «إضافة»."
           ]);
         } else if (env.inApp){
           title.textContent = "افتح اغتراب في المتصفح أولاً";
@@ -3459,13 +3488,15 @@
           ]);
         } else if (env.ios){
           title.textContent = "إضافة اغتراب إلى الشاشة الرئيسية";
-          intro.textContent = "على iPhone وiPad لا تظهر نافذة تثبيت تلقائية؛ تتم الإضافة من قائمة المشاركة في Safari.";
+          intro.textContent = "آبل لا تسمح لأي موقع بالتثبيت التلقائي على iPhone، فالإضافة تتم من Safari نفسه — وإغلاق هذه الورقة لا يثبّت شيئًا، بل يتركك تكمل الخطوات:";
+          installRoute(body, ["•••", "مشاركة", "إضافة إلى الشاشة الرئيسية", "إضافة"]);
           installSteps(body, [
-            "اضغط زر المشاركة ⬆ في Safari.",
-            "اختر «إضافة إلى الشاشة الرئيسية».",
-            "اضغط «إضافة»."
+            "تأكد أن موقع «اغتراب» مفتوح كاملًا في Safari، لا شاشة البحث.",
+            "اضغط النقاط الثلاث ••• بجانب شريط العنوان أسفل الشاشة، ثم اختر «مشاركة». وإن ظهر زر المشاركة ⬆ مباشرة — كما في الإصدارات الأقدم — فاضغطه.",
+            "مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية». وإن لم تجدها، مرّر إلى آخر القائمة واضغط «تحرير الإجراءات» ثم فعّلها.",
+            "اترك خيار «فتح كتطبيق ويب» مفعّلًا إن ظهر، ثم اضغط «إضافة»."
           ]);
-          addInstallCloseAction(body);
+          addInstallCloseAction(body, "الآن: ••• بجانب شريط العنوان ← مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة");
         } else {
           title.textContent = "تثبيت تطبيق اغتراب";
           intro.textContent = installPromptDismissed
