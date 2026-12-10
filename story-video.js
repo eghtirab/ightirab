@@ -39,6 +39,7 @@
   var pointers = {};
   var pinch = null;
   var drag = null;
+  var inlineEditingKind = null;
 
   function $(sel) { return document.querySelector(sel); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -246,6 +247,8 @@
     }
     ctx.font = F.w + " " + size + "px " + fam;
     var spaceW = ctx.measureText(" ").width;
+    ctx.font = "400 42px " + fam;
+    var authorWidth = author ? ctx.measureText("— " + author).width : 0;
     var wordLines = lines.map(function (line) {
       var words = line.split(/\s+/).filter(Boolean).map(function (w) {
         return { text: w, width: ctx.measureText(w).width };
@@ -269,7 +272,8 @@
       C: C, O: O, F: F, fam: fam, body: body, author: author,
       size: size, lh: lh, lines: wordLines,
       wordCount: wordLines.reduce(function (a, l) { return a + l.words.length; }, 0),
-      spaceW: spaceW, ox: ox, startY: startY,
+      spaceW: spaceW, ox: ox, startY: startY, maxW: maxW, authorWidth: authorWidth,
+      ink: S.ink || C.ink, sub: C.sub, fontWeight: F.w,
       dividerY: startY + textH - lh + 34,
       authorY: startY + textH - lh + dividerH + 62,
       stageScale: stageScale
@@ -321,7 +325,7 @@
     ctx.restore();
   }
 
-  function drawScene(ctx, width, height, t, duration) {
+  function drawScene(ctx, width, height, t, duration, hideKind) {
     var L = computeLayout();
     var p = duration > 0 ? clamp(t / duration, 0, 1) : 1;
     var rp = revealProgress(t, duration);
@@ -363,7 +367,7 @@
     ctx.textBaseline = "alphabetic";
     ctx.font = L.F.w + " " + L.size + "px " + L.fam;
     var wordIndex = 0;
-    L.lines.forEach(function (line, li) {
+    if (hideKind !== "text") L.lines.forEach(function (line, li) {
       var y = L.startY + li * L.lh;
       if (opts.reveal === "fade") {
         ctx.globalAlpha = smooth(rp);
@@ -400,7 +404,7 @@
     });
     ctx.restore();
 
-    if (L.author && ap > 0) {
+    if (L.author && ap > 0 && hideKind !== "author") {
       ctx.save();
       ctx.globalAlpha = ap;
       ctx.direction = "rtl";
@@ -426,7 +430,7 @@
 
   function drawPreview() {
     if (!els.canvas) return;
-    drawScene(els.canvas.getContext("2d"), els.canvas.width, els.canvas.height, preview.t, opts.duration);
+    drawScene(els.canvas.getContext("2d"), els.canvas.width, els.canvas.height, preview.t, opts.duration, inlineEditingKind);
     updateTransport();
   }
   function updateTransport() {
@@ -822,6 +826,17 @@
       }
     });
 
+    function inlineHitKind(lx, ly) {
+      var L = computeLayout();
+      if (L.author && Math.abs(lx - (LW / 2 + L.ox)) <= Math.max(90, L.authorWidth / 2 + 36) && ly >= L.authorY - 58 && ly <= L.authorY + 24) return "author";
+      for (var li = 0; li < L.lines.length; li++) {
+        var top = L.startY - L.lh / 2 + li * L.lh;
+        if (ly >= top && ly <= top + L.lh && Math.abs(lx - (LW / 2 + L.ox)) <= Math.max(90, L.lines[li].total / 2 + 36)) return "text";
+      }
+      var blockTop = L.startY - L.lh / 2, blockBottom = blockTop + L.lines.length * L.lh;
+      if (ly >= blockTop && ly <= blockBottom && Math.abs(lx - (LW / 2 + L.ox)) <= 260) return "text";
+      return null;
+    }
     if (els.canvas) {
       els.canvas.addEventListener("pointerdown", function (e) {
         els.canvas.setPointerCapture(e.pointerId);
@@ -844,10 +859,10 @@
         });
         if (hit >= 0) {
           S.selOrn = hit;
-          drag = { kind: "orn", pi: hit };
+          drag = { kind: "orn", pi: hit, x: e.clientX, y: e.clientY, startT: Date.now(), moved: false, tapKind: null };
           B.renderPreview();
         } else {
-          drag = { kind: "text", x: e.clientX, y: e.clientY, tx: S.tx || 0, ty: S.ty || 0 };
+          drag = { kind: "text", x: e.clientX, y: e.clientY, tx: S.tx || 0, ty: S.ty || 0, startT: Date.now(), moved: false, tapKind: inlineHitKind(lx, ly) };
         }
       });
       els.canvas.addEventListener("pointermove", function (e) {
@@ -865,6 +880,9 @@
           return;
         }
         if (!drag) return;
+        var moveDist = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+        if (!drag.moved && moveDist <= 8) return;
+        drag.moved = true;
         var r = els.canvas.getBoundingClientRect();
         if (drag.kind === "orn") {
           var p = S.placed[drag.pi]; if (!p) return;
@@ -873,18 +891,26 @@
           drawPreview();
         } else {
           var L = computeLayout();
-          S.tx = drag.tx + (e.clientX - drag.x) * (LW / r.width) / L.stageScale;
-          S.ty = drag.ty + (e.clientY - drag.y) * (LH / r.height) / L.stageScale;
+          var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          var adj = moveDist > 0 ? Math.max(0, moveDist - 8) / moveDist : 0;
+          S.tx = drag.tx + dx * adj * (LW / r.width) / L.stageScale;
+          S.ty = drag.ty + dy * adj * (LH / r.height) / L.stageScale;
           layoutCache.key = "";
           drawPreview();
         }
       });
       function endPointer(e) {
+        var wasTap = e.type === "pointerup" && drag && !drag.moved && drag.tapKind &&
+          Date.now() - drag.startT <= 600 &&
+          Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 8 &&
+          Object.keys(pointers).length === 1;
+        var tapKind = wasTap ? drag.tapKind : null;
         delete pointers[e.pointerId];
         if (Object.keys(pointers).length < 2) pinch = null;
         if (!Object.keys(pointers).length) {
           drag = null;
-          B.renderPreview();
+          if (tapKind && B.inlineTap) B.inlineTap(tapKind, e.clientX, e.clientY);
+          else B.renderPreview();
         }
       }
       els.canvas.addEventListener("pointerup", endPointer);
@@ -906,14 +932,17 @@
       return ensureFont().then(function () { drawPreview(); });
     },
     leaveMode: function () {
+      inlineEditingKind = null;
       setPlaying(false);
       if (exporting) cancelExport();
     },
     close: function () {
+      inlineEditingKind = null;
       setPlaying(false);
       if (exporting) cancelExport();
     },
     resetForText: function () {
+      inlineEditingKind = null;
       setPlaying(false);
       preview.t = opts.duration;
       layoutCache.key = "";
@@ -926,6 +955,26 @@
       if (!initialized || S.mode !== "video") return;
       layoutCache.key = "";
       drawPreview();
+    },
+    pauseForInlineEdit: function () {
+      var wasPlaying = preview.playing;
+      setPlaying(false);
+      preview.t = opts.duration;
+      drawPreview();
+      return wasPlaying;
+    },
+    setInlineEditing: function (kind) {
+      inlineEditingKind = kind || null;
+      drawPreview();
+    },
+    inlineLayout: function () {
+      var L = computeLayout();
+      return {
+        size: L.size, lh: L.lh, startY: L.startY, ox: L.ox, maxW: L.maxW,
+        authorY: L.authorY, authorWidth: L.authorWidth,
+        fontFamily: L.fam, fontWeight: L.fontWeight, ink: L.ink, sub: L.sub,
+        lines: L.lines.map(function (line) { return { text: line.text, total: line.total }; })
+      };
     }
   };
 
