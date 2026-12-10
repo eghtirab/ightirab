@@ -442,6 +442,8 @@
       .wel-stop{ position:fixed; bottom:5.4rem; inset-inline-start:1rem; z-index:64; display:flex; align-items:center; gap:.45rem; background:color-mix(in srgb, var(--surface) 94%, transparent); color:var(--ink); border:1px solid var(--gold); border-radius:999px; padding:.5rem 1rem; font-family:var(--font-ui); font-size:.85rem; font-weight:700; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.35); backdrop-filter:blur(8px); max-width:calc(100vw - 2rem); }
       .wel-stop svg{ width:1.05em; height:1.05em; color:var(--gold); flex:none; }
       @media (min-width:821px){ .wel-stop{ bottom:1.4rem; } }
+      .wel-play{ animation:welPulse 1.6s ease-in-out infinite; }
+      @keyframes welPulse{ 0%,100%{ box-shadow:0 8px 22px rgba(0,0,0,.35), 0 0 0 0 rgba(216,164,65,.45);} 50%{ box-shadow:0 8px 22px rgba(0,0,0,.35), 0 0 0 9px rgba(216,164,65,0);} }
       .adm-welcome-card{ display:none; }
       body.adm-mode .adm-welcome-card{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; border:1px solid var(--gold); border-radius:16px; padding:1rem 1.2rem; margin-bottom:1.2rem; background:color-mix(in srgb, var(--surface) 92%, transparent); box-shadow:var(--shadow); }
       .adm-welcome-card h3{ margin:0 0 .25rem; }
@@ -3673,6 +3675,7 @@
       var welCfg = null, welPreviewAudio = null;
       var welEligible = false, welGestureSeen = !!window.__welEarlyGesture;
       var welDone = false, welPlaying = false, welCfgPromise = null, welLastTry = 0;
+      var welPlayPill = null, welPillTimer = null, welPillHideTimer = null;
       function welDefaultCfg(){ return { enabled: true, cooldownHours: 3, clip: null }; }
       function welNormCfg(j){
         var c = welDefaultCfg();
@@ -3743,7 +3746,7 @@
           if (recorded) return; recorded = true;
           try { localStorage.setItem(WEL_KEY, JSON.stringify({ clipId: cfg.clip.id, at: Date.now() })); } catch(e){}
         }
-        a.addEventListener("playing", function(){ welPlaying = true; welDone = true; record(); welShowPill(); welFadeTo(0.85, 300); });
+        a.addEventListener("playing", function(){ welPlaying = true; welDone = true; record(); welHidePlayPill(); welShowPill(); welFadeTo(0.85, 300); });
         a.addEventListener("timeupdate", function(){
           if (isFinite(a.duration) && a.duration > 1.6 && a.duration - a.currentTime <= 0.8 && a.volume > 0.05)
             welFadeTo(0, Math.max(120, (a.duration - a.currentTime) * 1000));
@@ -3752,6 +3755,36 @@
         a.addEventListener("error", function(){ welPlaying = false; welHidePill(); if (!recorded && welAudio === a) welAudio = null; });
         try { a.load(); } catch(e){} /* pre-buffer now so play() is instant */
         return a;
+      }
+      /* Fallback affordance: a scroll swipe (or any gesture the browser does
+         not count as activation) cannot start unmuted audio — policy rejects
+         every attempt. Instead of silence, offer a nameless tap-to-play pill;
+         tapping it is a real activation and starts the clip instantly.
+         Shown only when due, after a gesture, never in admin, no clip name. */
+      function welHidePlayPill(){
+        if (welPillTimer){ clearTimeout(welPillTimer); welPillTimer = null; }
+        if (welPillHideTimer){ clearTimeout(welPillHideTimer); welPillHideTimer = null; }
+        if (welPlayPill){ welPlayPill.remove(); welPlayPill = null; }
+      }
+      function welOfferPlayPill(){
+        if (welDone || welPlaying || welPlayPill || welPillTimer) return;
+        /* Delay: a normal tap rejects on pointerdown then succeeds on
+           touchend milliseconds later — never flash the pill for that. */
+        welPillTimer = setTimeout(function(){
+          welPillTimer = null;
+          if (welDone || welPlaying || welPlayPill) return;
+          if (!welCfg || !welDue(welCfg) || welAdminOpen() || welMusicPlaying()) return;
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "wel-stop wel-play";
+          b.setAttribute("aria-label", "تشغيل");
+          b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/></svg>'
+            + '<span>تشغيل</span>';
+          b.addEventListener("click", function(){ welHidePlayPill(); welTryPlay(); });
+          document.body.appendChild(b);
+          welPlayPill = b;
+          welPillHideTimer = setTimeout(welHidePlayPill, 20000);
+        }, 900);
       }
       function welAdminOpen(){
         return document.body.classList.contains("adm-mode") || state.view === "admin";
@@ -3771,7 +3804,7 @@
         if (!a.paused && !a.ended) return;
         var p;
         try { p = a.play(); } catch(e){ return; } /* synchronous inside the gesture handler */
-        if (p && p.catch) p.catch(function(){ /* activation not granted yet: stay armed */ });
+        if (p && p.catch) p.catch(function(){ welOfferPlayPill(); /* activation not granted: stay armed + offer tap-to-play */ });
       }
       var welRetryPending = false;
       function welGesture(e){
@@ -3794,7 +3827,8 @@
         if (!welRetryPending){
           welRetryPending = true;
           setTimeout(function(){ if (!welDone) welTryPlay(); }, 150);
-          setTimeout(function(){ welRetryPending = false; if (!welDone) welTryPlay(); }, 700);
+          setTimeout(function(){ if (!welDone) welTryPlay(); }, 700);
+          setTimeout(function(){ welRetryPending = false; if (!welDone) welTryPlay(); }, 1600);
         }
       }
       function welSchedulePreload(){
@@ -6839,6 +6873,6 @@ document.addEventListener("click", function(e){
       })();
 </script>
   
-  <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+  <script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_sw_reloaded'))return;sessionStorage.setItem('ightirab_sw_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){});});}</script>
   </body>
 </html>
