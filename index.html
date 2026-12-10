@@ -6,9 +6,12 @@
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
+    <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});</script>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="logo.jpg" />
-    <link rel="apple-touch-icon" href="logo.jpg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="اغتراب" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <title>اغتراب | EGHTIRAB</title>
     <link rel="preload" as="video" type="video/mp4" href="hero.mp4?v=1080a" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -510,6 +513,49 @@
       html[dir="rtl"] .toast{ transform:translate(50%, 20px); }
       .toast.show{ opacity:1; transform:translate(50%, 0); }
       @media (min-width:821px){ .toast{ bottom:2rem; } }
+
+      /* install guidance sheet (shown only after tapping «تحميل التطبيق») */
+      body.install-sheet-open{ overflow:hidden; }
+      .install-sheet-overlay{ position:fixed; inset:0; z-index:210; display:flex; align-items:flex-end; justify-content:center; width:100svw; height:100svh; left:auto; top:auto; right:0; bottom:calc(100vh - 100svh); }
+      .install-sheet-overlay[hidden]{ display:none !important; }
+      .install-sheet-backdrop{ position:absolute; inset:0; background:rgba(1, 14, 24, .68); backdrop-filter:blur(3px); }
+      .install-sheet{
+        position:relative; width:min(560px, 100%); max-height:min(88svh, 740px); overflow:auto;
+        background:linear-gradient(180deg, var(--surface2), var(--surface) 55%, var(--bg2));
+        color:var(--ink); border:1px solid var(--line); border-bottom:none;
+        border-radius:24px 24px 0 0; padding:.65rem 1.15rem calc(1.25rem + env(safe-area-inset-bottom));
+        box-shadow:0 -18px 50px rgba(0,0,0,.52); animation:install-sheet-in .28s cubic-bezier(.32,.72,.24,1);
+      }
+      @keyframes install-sheet-in{ from{ transform:translateY(28px); opacity:.65; } to{ transform:translateY(0); opacity:1; } }
+      .install-sheet-handle{ width:44px; height:4px; border-radius:999px; background:rgba(208,161,72,.55); margin:.15rem auto .75rem; }
+      .install-sheet-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
+      .install-sheet-head h3{ font-family:var(--font-art); font-size:1.55rem; line-height:1.45; margin:0; color:var(--ivory); }
+      .install-sheet-x{ background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:50%; width:2.4rem; height:2.4rem; font-size:1.05rem; cursor:pointer; flex:none; line-height:1; }
+      .install-sheet-x:hover{ border-color:var(--gold); }
+      .install-sheet-intro{ color:var(--ink-soft); line-height:1.9; margin:.55rem 0 1rem; }
+      .install-sheet h4{ color:var(--gold-w); font-size:1rem; margin:1.1rem 0 .45rem; }
+      .install-actions{ display:grid; gap:.65rem; margin:.9rem 0 .35rem; }
+      .install-actions .btn{ justify-content:center; width:100%; min-height:3rem; text-align:center; }
+      .install-url{
+        width:100%; direction:ltr; text-align:left; margin-top:.75rem; padding:.72rem .85rem;
+        border:1px solid var(--line-soft); border-radius:12px; background:rgba(1,14,24,.42);
+        color:var(--ink-soft); font:500 .88rem/1.4 system-ui, sans-serif;
+      }
+      .install-status{ min-height:1.7em; color:var(--teal-l); font-weight:700; margin:.45rem 0 0; }
+      .install-steps{ counter-reset:install-step; list-style:none; margin:.65rem 0 0; padding:0; display:grid; gap:.62rem; }
+      .install-steps li{ counter-increment:install-step; position:relative; padding-inline-start:2.55rem; color:var(--ink-soft); line-height:1.85; }
+      .install-steps li::before{
+        content:counter(install-step); position:absolute; inset-inline-start:0; top:.12rem;
+        width:1.85rem; height:1.85rem; border-radius:50%; display:grid; place-items:center;
+        background:linear-gradient(145deg, #8A6420, var(--gold), #F6D789); color:#221701;
+        font-weight:800; line-height:1; box-shadow:0 4px 14px rgba(249,186,38,.22);
+      }
+      .install-steps b{ color:var(--ivory); }
+      .install-sheet :focus-visible{ outline:2px solid var(--gold-w); outline-offset:3px; }
+      @media (min-width:700px){
+        .install-sheet-overlay{ padding:1rem 1rem 0; }
+        .install-sheet{ border-bottom:1px solid var(--line); border-radius:24px 24px 0 0; }
+      }
 
       .privacy-overlay{ position:fixed; inset:0; z-index:95; background:rgba(1, 14, 24, .62); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:1rem; }
       .privacy-overlay.open{ display:flex; }
@@ -1631,6 +1677,19 @@
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="install-sheet-overlay" id="installSheet" hidden role="dialog" aria-modal="true" aria-labelledby="installSheetTitle" aria-describedby="installSheetIntro">
+      <div class="install-sheet-backdrop" data-install-close="1"></div>
+      <section class="install-sheet">
+        <div class="install-sheet-handle" aria-hidden="true"></div>
+        <div class="install-sheet-head">
+          <h3 id="installSheetTitle">تحميل تطبيق اغتراب</h3>
+          <button type="button" class="install-sheet-x" id="installSheetClose" aria-label="إغلاق إرشادات التثبيت">✕</button>
+        </div>
+        <p class="install-sheet-intro" id="installSheetIntro"></p>
+        <div id="installSheetBody"></div>
+      </section>
+    </div>
 
     <div class="privacy-overlay" id="privacyOverlay" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
       <div class="privacy-box">
@@ -3189,41 +3248,263 @@
       $("#privacyBtn").addEventListener("click", function(){ $("#privacyOverlay").classList.add("open"); });
 
       /* ---- footer «تحميل التطبيق» (PWA install) ---- */
-      var installPromptEvent = null;
+      var INSTALL_URL = "https://eghtirab.github.io/ightirab/";
+      var INSTALL_CHROME_INTENT = "intent://eghtirab.github.io/ightirab/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Feghtirab.github.io%2Fightirab%2F;end";
+      var installPromptEvent = window.__ightirabInstallPromptEvent || null;
+      var installPromptDismissed = false;
+      var installSheetReturnFocus = null;
+
+      function installEnvironment(){
+        var ua = navigator.userAgent || "";
+        var ios = /iPhone|iPad|iPod/i.test(ua) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var android = /Android/i.test(ua);
+        return {
+          inApp: /Instagram|FBAN|FBAV|;\s*wv\b/i.test(ua),
+          ios: ios,
+          android: android,
+          desktop: !ios && !android
+        };
+      }
+      function closeInstallSheet(restoreFocus){
+        var sheet = $("#installSheet");
+        if (!sheet || sheet.hidden) return;
+        sheet.hidden = true;
+        document.body.classList.remove("install-sheet-open");
+        if (restoreFocus !== false && installSheetReturnFocus && document.contains(installSheetReturnFocus)){
+          try { installSheetReturnFocus.focus({ preventScroll: true }); } catch (e) { installSheetReturnFocus.focus(); }
+        }
+      }
       function refreshInstallBtn(){
         var b = $("#installBtn"); if (!b) return;
         var standalone = false;
         try { standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; } catch (e) {}
         var av = document.getElementById("view-admin");
-        var inAdmin = !!(av && av.classList.contains("on"));
-        b.style.display = (standalone || window.IghtirabNative || inAdmin) ? "none" : "";
+        var inAdmin = !!((av && av.classList.contains("on")) || document.body.classList.contains("adm-mode"));
+        var hide = !!(standalone || window.IghtirabNative || inAdmin);
+        b.style.display = hide ? "none" : "";
+        if (hide) closeInstallSheet(false);
       }
+      function installSteps(parent, steps){
+        var ol = document.createElement("ol");
+        ol.className = "install-steps";
+        steps.forEach(function(step){
+          var li = document.createElement("li");
+          li.textContent = step;
+          ol.appendChild(li);
+        });
+        parent.appendChild(ol);
+      }
+      function installAction(parent, label, className, href){
+        var el = document.createElement(href ? "a" : "button");
+        el.className = "btn " + className;
+        el.textContent = label;
+        if (href) el.href = href; else el.type = "button";
+        parent.appendChild(el);
+        return el;
+      }
+      function installUrlField(parent){
+        var input = document.createElement("input");
+        input.className = "install-url";
+        input.type = "text";
+        input.readOnly = true;
+        input.value = INSTALL_URL;
+        input.setAttribute("aria-label", "رابط موقع اغتراب");
+        parent.appendChild(input);
+        return input;
+      }
+      function copyInstallLink(btn, status, input){
+        function done(){
+          btn.textContent = "تم نسخ الرابط ✓";
+          status.textContent = "تم النسخ — الصقه في المتصفح لمتابعة التثبيت.";
+        }
+        function fail(){
+          status.textContent = "تعذّر النسخ تلقائيًا — حدّد الرابط وانسخه يدويًا.";
+          if (input){ input.focus(); input.select(); }
+        }
+        function fallback(){
+          var ta = document.createElement("textarea");
+          ta.value = INSTALL_URL;
+          ta.readOnly = true;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          var copied = false;
+          try { copied = document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          if (copied) done(); else fail();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(INSTALL_URL).then(done, fallback);
+        } else fallback();
+      }
+      function addInstallCopy(body, actions, primary){
+        var copyBtn = installAction(actions, "انسخ الرابط", primary ? "btn-gold" : "btn-line");
+        var input = installUrlField(body);
+        var status = document.createElement("p");
+        status.className = "install-status";
+        status.setAttribute("aria-live", "polite");
+        body.appendChild(status);
+        copyBtn.addEventListener("click", function(){ copyInstallLink(copyBtn, status, input); });
+      }
+      function addInstallCloseAction(body){
+        var actions = document.createElement("div");
+        actions.className = "install-actions";
+        var closeBtn = installAction(actions, "حسنًا", "btn-line");
+        closeBtn.addEventListener("click", function(){ closeInstallSheet(true); });
+        body.appendChild(actions);
+      }
+      function renderInstallSheet(){
+        var env = installEnvironment();
+        var title = $("#installSheetTitle");
+        var intro = $("#installSheetIntro");
+        var body = $("#installSheetBody");
+        if (!title || !intro || !body) return;
+        body.innerHTML = "";
+
+        if (env.inApp && env.android){
+          title.textContent = "افتح اغتراب في المتصفح أولاً";
+          intro.textContent = "لا يمكن تثبيت التطبيق من داخل إنستغرام أو فيسبوك. افتح الموقع في Chrome أولاً، ثم ثبّته من هناك.";
+          var actions = document.createElement("div");
+          actions.className = "install-actions";
+          body.appendChild(actions);
+          installAction(actions, "افتح في المتصفح", "btn-gold", INSTALL_CHROME_INTENT);
+          addInstallCopy(body, actions, false);
+          var manualTitle = document.createElement("h4");
+          manualTitle.textContent = "أو افتحه يدويًا:";
+          body.appendChild(manualTitle);
+          installSteps(body, [
+            "اضغط قائمة ⋯ في إنستغرام أو فيسبوك.",
+            "اختر «فتح في المتصفح» (Open in browser).",
+            "بعد فتح الموقع في Chrome، اضغط «تحميل التطبيق» أو قائمة ⋮ ثم «تثبيت التطبيق»."
+          ]);
+        } else if (env.inApp && env.ios){
+          title.textContent = "افتح اغتراب في Safari أولاً";
+          intro.textContent = "لا يمكن تثبيت التطبيق من داخل إنستغرام أو فيسبوك. انسخ الرابط والصقه في Safari، ثم أضفه إلى الشاشة الرئيسية.";
+          var iosActions = document.createElement("div");
+          iosActions.className = "install-actions";
+          body.appendChild(iosActions);
+          addInstallCopy(body, iosActions, true);
+          installSteps(body, [
+            "اضغط «انسخ الرابط».",
+            "افتح Safari والصق الرابط في شريط العنوان.",
+            "اضغط زر المشاركة ⬆ في Safari.",
+            "اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة»."
+          ]);
+        } else if (env.inApp){
+          title.textContent = "افتح اغتراب في المتصفح أولاً";
+          intro.textContent = "لا يمكن تثبيت التطبيق من داخل هذا التطبيق. انسخ الرابط وافتحه في متصفح الجهاز، ثم ثبّته من هناك.";
+          var appActions = document.createElement("div");
+          appActions.className = "install-actions";
+          body.appendChild(appActions);
+          addInstallCopy(body, appActions, true);
+          installSteps(body, [
+            "اضغط «انسخ الرابط».",
+            "الصقه في متصفح الجهاز وافتح الموقع.",
+            "اضغط «تحميل التطبيق» أو اختر التثبيت من قائمة المتصفح."
+          ]);
+        } else if (env.ios){
+          title.textContent = "إضافة اغتراب إلى الشاشة الرئيسية";
+          intro.textContent = "على iPhone وiPad لا تظهر نافذة تثبيت تلقائية؛ تتم الإضافة من قائمة المشاركة في Safari.";
+          installSteps(body, [
+            "اضغط زر المشاركة ⬆ في Safari.",
+            "اختر «إضافة إلى الشاشة الرئيسية».",
+            "اضغط «إضافة»."
+          ]);
+          addInstallCloseAction(body);
+        } else {
+          title.textContent = "تثبيت تطبيق اغتراب";
+          intro.textContent = installPromptDismissed
+            ? "يمكنك إكمال التثبيت من قائمة المتصفح:"
+            : "إذا لم تظهر نافذة التثبيت الآن، يمكنك تثبيته من قائمة المتصفح:";
+          installSteps(body, [
+            "اضغط قائمة ⋮ في المتصفح، أو أيقونة التثبيت في شريط العنوان إن ظهرت.",
+            "اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+            "أكّد التثبيت، وسيظهر «اغتراب» على جهازك كتطبيق."
+          ]);
+          addInstallCloseAction(body);
+        }
+      }
+      function openInstallSheet(){
+        var sheet = $("#installSheet");
+        if (!sheet) return;
+        renderInstallSheet();
+        installSheetReturnFocus = $("#installBtn");
+        sheet.hidden = false;
+        document.body.classList.add("install-sheet-open");
+        var closeBtn = $("#installSheetClose");
+        if (closeBtn){
+          try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
+        }
+      }
+
       (function(){
         var av = document.getElementById("view-admin");
-        if (av && window.MutationObserver){ new MutationObserver(refreshInstallBtn).observe(av, { attributes: true, attributeFilter: ["class"] }); }
+        if (window.MutationObserver){
+          var observer = new MutationObserver(refreshInstallBtn);
+          if (av) observer.observe(av, { attributes: true, attributeFilter: ["class"] });
+          observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        }
+        try {
+          var standaloneQuery = window.matchMedia("(display-mode: standalone)");
+          if (standaloneQuery.addEventListener) standaloneQuery.addEventListener("change", refreshInstallBtn);
+          else if (standaloneQuery.addListener) standaloneQuery.addListener(refreshInstallBtn);
+        } catch (e) {}
       })();
       window.addEventListener("beforeinstallprompt", function(e){
-        e.preventDefault(); installPromptEvent = e; refreshInstallBtn();
+        e.preventDefault();
+        installPromptEvent = e;
+        window.__ightirabInstallPromptEvent = e;
+        refreshInstallBtn();
       });
       window.addEventListener("appinstalled", function(){
         installPromptEvent = null;
+        window.__ightirabInstallPromptEvent = null;
+        closeInstallSheet(false);
         var b = $("#installBtn"); if (b) b.style.display = "none";
       });
       (function(){
         var b = $("#installBtn"); if (!b) return;
         refreshInstallBtn();
+        var sheet = $("#installSheet");
+        if (sheet){
+          $("#installSheetClose").addEventListener("click", function(){ closeInstallSheet(true); });
+          sheet.addEventListener("click", function(e){
+            if (e.target === sheet || (e.target.closest && e.target.closest("[data-install-close]"))) closeInstallSheet(true);
+          });
+          document.addEventListener("keydown", function(e){
+            if ((e.key === "Escape" || e.keyCode === 27) && !sheet.hidden) closeInstallSheet(true);
+          });
+        }
         b.addEventListener("click", function(){
-          if (installPromptEvent){
-            var p = installPromptEvent; installPromptEvent = null;
+          var p = installPromptEvent || window.__ightirabInstallPromptEvent;
+          if (p){
+            installPromptEvent = null;
+            window.__ightirabInstallPromptEvent = null;
             try {
-              p.prompt();
-              if (p.userChoice && p.userChoice.then) p.userChoice.then(function(choice){
-                if (choice && choice.outcome === "accepted"){ b.style.display = "none"; }
-              });
-            } catch (e) {}
-          } else {
-            toast("من قائمة المتصفح ⋮ اختر: تثبيت التطبيق — أو أضِف إلى الشاشة الرئيسية");
+              var promptResult = p.prompt();
+              if (promptResult && promptResult.catch){
+                promptResult.catch(function(){ installPromptDismissed = true; });
+              }
+              if (p.userChoice && p.userChoice.then){
+                p.userChoice.then(function(choice){
+                  if (choice && choice.outcome === "accepted"){
+                    closeInstallSheet(false);
+                    b.style.display = "none";
+                  } else {
+                    installPromptDismissed = true;
+                  }
+                }, function(){ installPromptDismissed = true; });
+              }
+            } catch (e) {
+              installPromptDismissed = true;
+              openInstallSheet();
+            }
+            return;
           }
+          openInstallSheet();
         });
       })();
       $("#privacyClose").addEventListener("click", function(){ $("#privacyOverlay").classList.remove("open"); });
