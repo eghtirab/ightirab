@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
-    <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});</script>
+    <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="logo.jpg" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -3669,9 +3669,10 @@
          ONLY when this reader is actually due to hear it, so playback
          starts the instant they first press. Config: welcome.json. */
       var WEL_KEY = "ightirab_welcome_last";
-      var welChecked = false, welAudio = null, welPill = null, welFadeTimer = null;
+      var welAudio = null, welPill = null, welFadeTimer = null;
       var welCfg = null, welPreviewAudio = null;
-      var welEligible = false, welGestureSeen = false, welStarted = false, welCfgPromise = null;
+      var welEligible = false, welGestureSeen = !!window.__welEarlyGesture;
+      var welDone = false, welPlaying = false, welCfgPromise = null, welLastTry = 0;
       function welDefaultCfg(){ return { enabled: true, cooldownHours: 3, clip: null }; }
       function welNormCfg(j){
         var c = welDefaultCfg();
@@ -3705,6 +3706,8 @@
       }
       function welHidePill(){ if (welPill){ welPill.remove(); welPill = null; } }
       function welStop(){
+        if (welPlaying) welDone = true;
+        welPlaying = false;
         if (!welAudio){ welHidePill(); return; }
         var a = welAudio;
         welFadeTo(0, 350, function(){ try { a.pause(); } catch(e){} });
@@ -3740,29 +3743,64 @@
           if (recorded) return; recorded = true;
           try { localStorage.setItem(WEL_KEY, JSON.stringify({ clipId: cfg.clip.id, at: Date.now() })); } catch(e){}
         }
-        a.addEventListener("playing", function(){ record(); welShowPill(); welFadeTo(0.85, 300); });
+        a.addEventListener("playing", function(){ welPlaying = true; welDone = true; record(); welShowPill(); welFadeTo(0.85, 300); });
         a.addEventListener("timeupdate", function(){
           if (isFinite(a.duration) && a.duration > 1.6 && a.duration - a.currentTime <= 0.8 && a.volume > 0.05)
             welFadeTo(0, Math.max(120, (a.duration - a.currentTime) * 1000));
         });
-        a.addEventListener("ended", function(){ welHidePill(); });
-        a.addEventListener("error", function(){ welHidePill(); if (!recorded && welAudio === a) welAudio = null; });
+        a.addEventListener("ended", function(){ welPlaying = false; welHidePill(); });
+        a.addEventListener("error", function(){ welPlaying = false; welHidePill(); if (!recorded && welAudio === a) welAudio = null; });
         try { a.load(); } catch(e){} /* pre-buffer now so play() is instant */
         return a;
       }
-      function welPlay(cfg){
-        if (welStarted) return;
-        if (document.body.classList.contains("adm-mode") || state.view === "admin") return; /* admin: never play */
-        if (welMusicPlaying()) return;
-        welStarted = true;
-        var a = welPrepare(cfg);
-        var p = a.play(); /* immediate — never wait for canplaythrough */
-        if (p && p.catch) p.catch(function(){ welHidePill(); welStarted = false; welChecked = false; welGestureSeen = false; }); /* autoplay-blocked: stay armed for next gesture */
+      function welAdminOpen(){
+        return document.body.classList.contains("adm-mode") || state.view === "admin";
+      }
+      /* Attempt playback NOW. A failed/not-ready attempt never consumes the
+         gesture: listeners stay armed and every later press retries, so one
+         tap can never be wasted. Eligibility (incl. cooldown) is rechecked
+         on every attempt. */
+      function welTryPlay(){
+        if (welDone || welPlaying) return;
+        if (welAdminOpen()) return; /* suppressed only while admin UI is actually open; token alone plays like a reader */
+        if (welMusicPlaying()) return; /* stay armed: a press after the music stops can still start it */
+        if (!welCfg){ welFetchCfg(); return; }
+        if (!welDue(welCfg)){ welEligible = false; return; }
+        welEligible = true;
+        var a = welPrepare(welCfg);
+        if (!a.paused && !a.ended) return;
+        var p;
+        try { p = a.play(); } catch(e){ return; } /* synchronous inside the gesture handler */
+        if (p && p.catch) p.catch(function(){ /* activation not granted yet: stay armed */ });
+      }
+      var welRetryPending = false;
+      function welGesture(e){
+        if (welDone) return;
+        welGestureSeen = true;
+        var type = e && e.type;
+        var now = Date.now();
+        /* Activation-complete events always try; continuous ones (touchmove/
+           wheel) are throttled so attempts never spam. */
+        if (type === "click" || type === "touchend" || type === "pointerup" || type === "keydown" || now - welLastTry >= 200){
+          welLastTry = now;
+          welTryPlay();
+        }
+        /* Root cause of the old failure: on some browsers/WebViews play()
+           during pointerdown/touchstart is rejected (activation is granted
+           at press END, or as sticky activation just after the first press),
+           so the first tap was silently wasted and only a later press (a
+           door) worked. Retry briefly after the press — activation exists by
+           then — so a single tap always starts the clip. */
+        if (!welRetryPending){
+          welRetryPending = true;
+          setTimeout(function(){ if (!welDone) welTryPlay(); }, 150);
+          setTimeout(function(){ welRetryPending = false; if (!welDone) welTryPlay(); }, 700);
+        }
       }
       function welSchedulePreload(){
         function go(){
-          if (!welEligible || !welCfg || welStarted) return;
-          if (document.body.classList.contains("adm-mode") || state.view === "admin") return;
+          if (!welEligible || !welCfg || welDone) return;
+          if (welAdminOpen()) return;
           welPrepare(welCfg);
         }
         function idle(){
@@ -3781,27 +3819,15 @@
             welEligible = welDue(welCfg);
             if (welEligible){
               welSchedulePreload();
-              if (welGestureSeen && !welChecked){ welChecked = true; welPlay(welCfg); }
+              if (welGestureSeen) welTryPlay(); /* press already happened: start now (sticky activation), listeners stay armed regardless */
             }
             return welCfg;
           })
-          .catch(function(){ return null; });
+          .catch(function(){ welCfgPromise = null; return null; }); /* failed fetch never kills the feature: next press retries */
         return welCfgPromise;
       }
-      function welCheck(){
-        if (welChecked || welStarted) return;
-        if (document.body.classList.contains("adm-mode") || state.view === "admin") return; /* admin: stay armed, never play */
-        welGestureSeen = true;
-        if (welMusicPlaying()){ welChecked = true; return; }
-        if (welCfg){
-          welChecked = true;
-          if (welEligible) welPlay(welCfg);
-        } else {
-          welFetchCfg(); /* config still in flight: plays on arrival, gesture already seen */
-        }
-      }
-      ["pointerdown", "touchstart", "keydown"].forEach(function(ev){
-        document.addEventListener(ev, welCheck, { passive: true, capture: true });
+      ["pointerdown", "touchstart", "pointerup", "touchend", "click", "keydown", "wheel", "touchmove"].forEach(function(ev){
+        document.addEventListener(ev, welGesture, { passive: true, capture: true });
       });
       welFetchCfg(); /* tiny config early, so a due clip can pre-buffer before the first press */
       /* reader starting anasheed / feeling music stops the welcome clip */
