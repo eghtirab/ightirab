@@ -727,8 +727,14 @@
       .card-sheet{ background:var(--surface); border:1px solid var(--line); border-radius:20px; max-width:440px; width:100%; padding:1.1rem; }
       .card-sheet h3{ margin:.1rem 0 .8rem; text-align:center; color:var(--gold-w); font-family:var(--font-lit); }
       .card-stage{ touch-action:none; position:relative; aspect-ratio:4/5; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem 1.6rem; box-sizing:border-box; }
-      .card-pattern{ position:absolute; inset:0; pointer-events:none; }
-      .card-frame{ position:absolute; inset:12px; border-radius:8px; pointer-events:none; }
+      .card-photo-bg{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+      .card-photo-bg img{ position:absolute; max-width:none; user-select:none; -webkit-user-drag:none; }
+      .card-photo-bg[hidden], .card-photo-shade[hidden]{ display:none !important; }
+      .card-photo-shade{ position:absolute; inset:0; background:#020B14; pointer-events:none; z-index:1; }
+      .card-pattern{ position:absolute; inset:0; pointer-events:none; z-index:2; }
+      .card-frame{ position:absolute; inset:12px; border-radius:8px; pointer-events:none; z-index:3; }
+      .card-corner{ z-index:4; }
+      .card-text, .card-divider, .card-author{ z-index:5; }
       .card-corner{ position:absolute; font-size:1.5rem; line-height:1; pointer-events:none; }
       .card-corner svg{ width:84px; height:84px; display:block; overflow:visible; }
       .card-divider svg{ width:min(300px, 78vw); height:76px; display:block; margin:0 auto; overflow:visible; }
@@ -772,6 +778,12 @@
       .orn-thumb .ot-div svg{ width:54px; height:16px; display:block; margin:0 auto; overflow:visible; }
       .orn-chip{ border:1px solid var(--line); background:var(--surface2, rgba(255,255,255,.04)); color:var(--ink-soft); border-radius:999px; padding:.28rem .7rem; font-size:.78rem; cursor:pointer; font-family:var(--font-ui); }
       .orn-chip.on{ background:var(--teal); border-color:var(--teal); color:#fff; font-weight:700; }
+      .card-photo-actions{ display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; }
+      .card-photo-main{ border-color:rgba(233,205,138,.75); color:#E9CD8A; font-weight:700; padding:.45rem .9rem; }
+      .card-photo-main:disabled{ opacity:.6; cursor:wait; }
+      .card-photo-note{ color:var(--ink-soft); font-size:.8rem; line-height:1.75; margin:.35rem 0 .2rem; }
+      .card-photo-ctl .fit-row > span:first-child{ min-width:6.2rem; }
+      #cardBgPhotoControls[hidden], #cardBgMoveBtn[hidden], #cardBgRemoveBtn[hidden]{ display:none !important; }
       .card-btns{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1rem; }
       .card-btns button{ flex:1; min-width:100px; }
       .card-result{ width:100%; border-radius:12px; margin-top:.9rem; display:none; }
@@ -1502,6 +1514,8 @@
           </div>
         </div>
         <div class="card-stage" id="cardStage">
+          <div class="card-photo-bg" id="cardPhotoBg" hidden><img id="cardPhotoImg" alt="" draggable="false" /></div>
+          <div class="card-photo-shade" id="cardPhotoShade" hidden></div>
           <div class="card-pattern" id="cardPattern"></div>
           <div class="card-frame" id="cardFrame"></div>
           <span class="card-corner tr" data-corner></span><span class="card-corner tl" data-corner></span>
@@ -1525,7 +1539,7 @@
             <span class="story-time" id="storyTime">0.0 / 15s</span>
           </div>
         </div>
-        <p class="card-hint2">اضغط على النص داخل البطاقة لتعديله في مكانه، واسحبه بيدك لتحريكه، وبإصبعيك كبّر الخط أو صغّره — ولمس أي زخرفة حرّة بإصبعيك معًا يكبّرها أو يصغّرها.</p>
+        <p class="card-hint2">اضغط على النص داخل البطاقة لتعديله في مكانه، واسحبه بيدك لتحريكه، وبإصبعيك كبّر الخط أو صغّره. وإذا اخترت صورة خلفية ففعّل «تحريك الصورة» من تبويب الخلفية لسحبها وتكبيرها بإصبعيك.</p>
         <div class="card-tabs" role="tablist" aria-label="أقسام الاستوديو">
           <button type="button" data-ctab="background" class="on" role="tab" aria-selected="true">الخلفية</button>
           <button type="button" data-ctab="text" role="tab" aria-selected="false">النص والخط</button>
@@ -1533,6 +1547,20 @@
           <button type="button" data-ctab="video" id="cardVideoTab" role="tab" aria-selected="false">الحركة والموسيقى</button>
         </div>
         <div class="card-panel on" data-panel="background">
+          <div class="card-ctl card-photo-ctl">
+            <h4>خلفية من صورتك</h4>
+            <div class="card-photo-actions">
+              <button type="button" class="orn-chip card-photo-main" id="cardBgPhotoBtn">صورة من جهازك</button>
+              <button type="button" class="orn-chip" id="cardBgMoveBtn" aria-pressed="false" hidden>تحريك الصورة</button>
+              <button type="button" class="orn-chip" id="cardBgRemoveBtn" hidden>إزالة الصورة</button>
+              <input type="file" id="cardBgPhotoInput" accept="image/*" hidden aria-label="اختيار صورة خلفية من الجهاز" />
+            </div>
+            <div id="cardBgPhotoControls" hidden>
+              <div class="fit-row"><span>تكبير الصورة</span><input type="range" id="cardBgZoom" min="100" max="300" step="1" value="100" aria-label="تكبير صورة الخلفية" /><span id="cardBgZoomVal">١٠٠٪</span></div>
+              <div class="fit-row"><span>تعتيم الخلفية</span><input type="range" id="cardBgShade" min="0" max="75" step="1" value="42" aria-label="تعتيم صورة الخلفية" /><span id="cardBgShadeVal">٤٢٪</span></div>
+              <p class="card-photo-note">فعّل «تحريك الصورة» ثم اسحبها على المعاينة وبإصبعيك كبّرها أو صغّرها؛ وأوقف التحريك لتعود إيماءات النص والزخارف. الصورة تبقى على جهازك ولا تُرفع إلى أي مكان.</p>
+            </div>
+          </div>
           <div class="card-ctl"><h4>لون خلفية البطاقة</h4><div class="swatches" id="cardSwatches"></div></div>
         </div>
         <div class="card-panel" data-panel="text">
@@ -3066,7 +3094,7 @@
 
       /* ================= events ================= */
             (function(){
-        var ptrs = {}, startDist = 0, startFpct = 100, dragId = null, dragSX = 0, dragSY = 0, dragTX = 0, dragTY = 0, rafPend = false, dragMoved = false, tapCand = null;
+        var ptrs = {}, startDist = 0, startFpct = 100, startBgZoom = 1, dragId = null, dragSX = 0, dragSY = 0, dragTX = 0, dragTY = 0, dragLastX = 0, dragLastY = 0, rafPend = false, photoRafPend = false, dragMoved = false, tapCand = null;
         function pdist(){ var ks = Object.keys(ptrs); if (ks.length < 2) return 0; var a = ptrs[ks[0]], b = ptrs[ks[1]]; var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx*dx + dy*dy); }
         function applyTextStyle(){
           var ct = $("#cardText"); if (!ct) return;
@@ -3079,29 +3107,52 @@
           var fv = $("#cfSizeVal"); if (fv) fv.textContent = Math.round(cardState.fpct || 100) + "٪";
         }
         function scheduleApply(){ if (rafPend) return; rafPend = true; requestAnimationFrame(function(){ rafPend = false; applyTextStyle(); notifyStoryPreview(); }); }
+        function schedulePhotoApply(){ if (photoRafPend) return; photoRafPend = true; requestAnimationFrame(function(){ photoRafPend = false; if (typeof syncCardBgPhotoUI === "function") syncCardBgPhotoUI(); notifyStoryPreview(); }); }
+        function photoMoveMode(){ return !!(cardState.bgPhoto && cardState.bgMove); }
         document.addEventListener("pointerdown", function(e){
           if (!e.target.closest || !e.target.closest("#cardStage")) return;
-          if (e.target.closest(".card-placed, #cardInlineEditor, #cardInlineDone")) return;
+          if (e.target.closest("#cardInlineEditor, #cardInlineDone")) return;
+          if (!photoMoveMode() && e.target.closest(".card-placed")) return;
           if (typeof cardInline !== "undefined" && cardInline.active) return;
           ptrs[e.pointerId] = { x:e.clientX, y:e.clientY };
           var n = Object.keys(ptrs).length;
-          if (n === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; dragId = null; tapCand = null; }
+          if (n === 2){ startDist = pdist(); startFpct = cardState.fpct || 100; startBgZoom = cardState.bgPhoto ? (cardState.bgPhoto.zoom || 1) : 1; dragId = null; tapCand = null; }
           else if (n === 1){
-            dragId = e.pointerId; dragSX = e.clientX; dragSY = e.clientY; dragTX = cardState.tx || 0; dragTY = cardState.ty || 0; dragMoved = false;
-            tapCand = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now(), kind:(typeof inlineHitImage === "function" ? inlineHitImage(e.clientX, e.clientY) : null) };
+            dragId = e.pointerId; dragSX = e.clientX; dragSY = e.clientY; dragLastX = e.clientX; dragLastY = e.clientY; dragTX = cardState.tx || 0; dragTY = cardState.ty || 0; dragMoved = false;
+            tapCand = { id:e.pointerId, x:e.clientX, y:e.clientY, t:Date.now(), kind:(photoMoveMode() ? null : (typeof inlineHitImage === "function" ? inlineHitImage(e.clientX, e.clientY) : null)) };
           }
         });
         document.addEventListener("pointermove", function(e){
           if (!ptrs[e.pointerId]) return;
           ptrs[e.pointerId] = { x:e.clientX, y:e.clientY };
           var n = Object.keys(ptrs).length;
-          if (n === 2 && startDist > 0){ var d = pdist(); if (d > 0){ cardState.fpct = Math.max(50, Math.min(160, startFpct * d / startDist)); scheduleApply(); } }
+          if (n === 2 && startDist > 0){
+            var d = pdist();
+            if (d > 0 && photoMoveMode()){
+              cardState.bgPhoto.zoom = Math.max(1, Math.min(3, startBgZoom * d / startDist));
+              var pst = $("#cardStage");
+              if (pst && typeof clampCardBgPhoto === "function") clampCardBgPhoto(pst.clientWidth, pst.clientHeight);
+              schedulePhotoApply();
+            } else if (d > 0){ cardState.fpct = Math.max(50, Math.min(160, startFpct * d / startDist)); scheduleApply(); }
+          }
           else if (n === 1 && dragId === e.pointerId){
             var dx = e.clientX - dragSX, dy = e.clientY - dragSY, dist = Math.hypot(dx, dy);
             if (!dragMoved && dist <= 8) return;
+            var wasMoved = dragMoved;
             dragMoved = true; tapCand = null;
             var adj = dist > 0 ? Math.max(0, dist - 8) / dist : 0;
-            cardState.tx = dragTX + dx * adj; cardState.ty = dragTY + dy * adj; scheduleApply();
+            if (photoMoveMode()){
+              var st2 = $("#cardStage");
+              if (st2 && typeof moveCardBgPhoto === "function"){
+                var stepX = wasMoved ? (e.clientX - dragLastX) : dx * adj;
+                var stepY = wasMoved ? (e.clientY - dragLastY) : dy * adj;
+                moveCardBgPhoto(stepX, stepY, st2.clientWidth, st2.clientHeight);
+              }
+              schedulePhotoApply();
+            } else {
+              cardState.tx = dragTX + dx * adj; cardState.ty = dragTY + dy * adj; scheduleApply();
+            }
+            dragLastX = e.clientX; dragLastY = e.clientY;
           }
         });
         function endPtr(e){
@@ -3126,6 +3177,7 @@
         document.addEventListener("pointerdown", function(e){
           var el = (e.target && e.target.closest) ? e.target.closest("#cardPlaced .card-placed") : null;
           if (!el) return;
+          if (cardState.bgPhoto && cardState.bgMove) return;
           e.preventDefault();
           var pi = +el.getAttribute("data-pi");
           cardState.selOrn = pi;
@@ -4548,7 +4600,7 @@
         );
         return out;
       })();
-      var cardState = { t:null, mode:"image", stageW:360, color:0, orn:0, off:0, fpct:100, text:null, authorTxt:null, ink:"", font:0, tx:0, ty:0, frame:null, placed:[], selOrn:-1 };
+      var cardState = { t:null, mode:"image", stageW:360, color:0, orn:-1, off:0, fpct:100, text:null, authorTxt:null, ink:"", font:0, tx:0, ty:0, frame:null, placed:[], selOrn:-1, bgPhoto:null, bgMove:false };
       var ORN_NONE = { f:"none", c:"none", d:"none", p:"none" };
       function effOrn(){ var base = cardState.orn < 0 ? ORN_NONE : ORN_PRESETS[cardState.orn]; if (cardState.frame == null) return base; return { f:cardState.frame, c:base.c, d:base.d, p:base.p }; }
       var CARD_TEXTCOLORS = [
@@ -4810,11 +4862,221 @@
         var row = $("#ornCtlRow"); if (row) row.hidden = !(cardState.selOrn >= 0 && !!cardState.placed[cardState.selOrn]);
         var os = $("#ornSize"); if (os && cardState.placed[cardState.selOrn]) os.value = Math.round(cardState.placed[cardState.selOrn].s * 100);
       }
+      /* ===== Custom background photo (device-only) =====
+         The chosen photo is decoded and normalised entirely on the
+         reader's device (EXIF orientation honoured, long edge capped at
+         2048px), kept as a canvas + object URL in cardState, and drawn
+         cover-fit by the image preview, the PNG export and the story
+         engine through drawCardBgPhoto(). It is never uploaded and no
+         network request is made for it. x/y are the focal point of the
+         photo (0..1) aligned to the card centre, so the same framing
+         carries between the 4:5 card and the 9:16 story. */
+      var cardBgLoadSeq = 0;
+      function cardBgPhotoRect(W, H){
+        var p = cardState.bgPhoto;
+        if (!p || !p.img || !W || !H) return null;
+        var scale = Math.max(W / p.w, H / p.h) * (p.zoom || 1);
+        var dw = p.w * scale, dh = p.h * scale;
+        var left = W / 2 - (p.x == null ? .5 : p.x) * dw;
+        var top = H / 2 - (p.y == null ? .5 : p.y) * dh;
+        left = Math.max(W - dw, Math.min(0, left));
+        top = Math.max(H - dh, Math.min(0, top));
+        return { left:left, top:top, width:dw, height:dh };
+      }
+      function clampCardBgPhoto(W, H){
+        var p = cardState.bgPhoto, r = cardBgPhotoRect(W, H);
+        if (!p || !r) return r;
+        p.x = (W / 2 - r.left) / r.width;
+        p.y = (H / 2 - r.top) / r.height;
+        return r;
+      }
+      function moveCardBgPhoto(dx, dy, W, H){
+        var p = cardState.bgPhoto;
+        if (!p || !W || !H) return;
+        var r = clampCardBgPhoto(W, H);
+        if (!r) return;
+        p.x -= dx / r.width;
+        p.y -= dy / r.height;
+        clampCardBgPhoto(W, H);
+      }
+      function drawCardBgPhoto(ctx, W, H){
+        var p = cardState.bgPhoto, r = cardBgPhotoRect(W, H);
+        if (!p || !r) return false;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+        ctx.drawImage(p.img, r.left, r.top, r.width, r.height);
+        if (p.shade > 0){ ctx.fillStyle = "rgba(2,11,20," + p.shade + ")"; ctx.fillRect(0, 0, W, H); }
+        ctx.restore();
+        return true;
+      }
+      function cardBgArabicNum(n){ return String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+      function syncCardBgPhotoUI(){
+        var p = cardState.bgPhoto;
+        var layer = $("#cardPhotoBg"), img = $("#cardPhotoImg"), shade = $("#cardPhotoShade");
+        if (layer) layer.hidden = !p;
+        if (shade){ shade.hidden = !p; if (p) shade.style.opacity = String(p.shade); }
+        if (p && img){
+          if (img.dataset.src !== p.url){ img.src = p.url; img.dataset.src = p.url; }
+          var st = $("#cardStage");
+          if (st && st.clientWidth > 0 && st.clientHeight > 0){
+            var r = cardBgPhotoRect(st.clientWidth, st.clientHeight);
+            if (r){
+              img.style.width = r.width + "px";
+              img.style.height = r.height + "px";
+              img.style.left = r.left + "px";
+              img.style.top = r.top + "px";
+            }
+          }
+        }
+        var btn = $("#cardBgPhotoBtn"), moveBtn = $("#cardBgMoveBtn"), removeBtn = $("#cardBgRemoveBtn"), controls = $("#cardBgPhotoControls");
+        if (btn && !btn.disabled) btn.textContent = p ? "تغيير الصورة" : "صورة من جهازك";
+        if (moveBtn){
+          moveBtn.hidden = !p;
+          moveBtn.classList.toggle("on", !!(p && cardState.bgMove));
+          moveBtn.setAttribute("aria-pressed", p && cardState.bgMove ? "true" : "false");
+          moveBtn.textContent = p && cardState.bgMove ? "إنهاء التحريك" : "تحريك الصورة";
+        }
+        if (removeBtn) removeBtn.hidden = !p;
+        if (controls) controls.hidden = !p;
+        if (p){
+          var zoom = $("#cardBgZoom"), zoomVal = $("#cardBgZoomVal"), shadeIn = $("#cardBgShade"), shadeVal = $("#cardBgShadeVal");
+          if (zoom) zoom.value = String(Math.round((p.zoom || 1) * 100));
+          if (zoomVal) zoomVal.textContent = cardBgArabicNum(Math.round((p.zoom || 1) * 100)) + "٪";
+          if (shadeIn) shadeIn.value = String(Math.round(p.shade * 100));
+          if (shadeVal) shadeVal.textContent = cardBgArabicNum(Math.round(p.shade * 100)) + "٪";
+        }
+      }
+      function clearCardBgPhoto(){
+        cardBgLoadSeq++;
+        var p = cardState.bgPhoto;
+        if (p && p.url){ try { URL.revokeObjectURL(p.url); } catch(e){} }
+        if (p && p.autoInk && cardState.ink === "#F3EBD9") cardState.ink = "";
+        if (p && p.restoreColor != null) cardState.color = p.restoreColor;
+        cardState.bgPhoto = null;
+        cardState.bgMove = false;
+        var input = $("#cardBgPhotoInput");
+        if (input) input.value = "";
+        var img = $("#cardPhotoImg");
+        if (img){ img.removeAttribute("src"); delete img.dataset.src; }
+        syncCardBgPhotoUI();
+      }
+      function cardBgInkLuminance(hex){
+        var h = String(hex || "").replace("#", "");
+        if (h.length === 3) h = h.split("").map(function(c){ return c + c; }).join("");
+        var n = parseInt(h, 16);
+        if (isNaN(n)) return 1;
+        return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+      }
+      async function loadCardBgPhoto(file){
+        if (!file) return;
+        var seq = ++cardBgLoadSeq;
+        if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
+        var btn = $("#cardBgPhotoBtn");
+        if (btn){ btn.disabled = true; btn.textContent = "جارٍ تجهيز الصورة…"; }
+        var bmp = null, sourceUrl = null;
+        try {
+          if (file.type && file.type.indexOf("image/") !== 0) throw new Error("not an image");
+          var drawable = null, srcW = 0, srcH = 0;
+          if (window.createImageBitmap){
+            try { bmp = await createImageBitmap(file, { imageOrientation:"from-image" }); }
+            catch(e1){ bmp = await createImageBitmap(file); }
+            drawable = bmp; srcW = bmp.width; srcH = bmp.height;
+          } else {
+            sourceUrl = URL.createObjectURL(file);
+            drawable = await new Promise(function(resolve, reject){
+              var im = new Image();
+              im.onload = function(){ resolve(im); };
+              im.onerror = reject;
+              im.src = sourceUrl;
+            });
+            srcW = drawable.naturalWidth; srcH = drawable.naturalHeight;
+          }
+          if (!srcW || !srcH) throw new Error("empty image");
+          var scale = Math.min(1, 2048 / Math.max(srcW, srcH));
+          var cv = document.createElement("canvas");
+          cv.width = Math.max(1, Math.round(srcW * scale));
+          cv.height = Math.max(1, Math.round(srcH * scale));
+          var cx = cv.getContext("2d");
+          cx.imageSmoothingEnabled = true;
+          try { cx.imageSmoothingQuality = "high"; } catch(e2){}
+          cx.drawImage(drawable, 0, 0, cv.width, cv.height);
+          if (bmp && bmp.close){ try { bmp.close(); } catch(e3){} bmp = null; }
+          if (sourceUrl){ URL.revokeObjectURL(sourceUrl); sourceUrl = null; }
+          var blob = await new Promise(function(resolve){
+            try { cv.toBlob(resolve, file.type === "image/png" ? "image/png" : "image/jpeg", .92); }
+            catch(e4){ resolve(null); }
+          });
+          if (!blob) throw new Error("encode failed");
+          if (seq !== cardBgLoadSeq){ return; }
+          var old = cardState.bgPhoto;
+          if (old && old.url){ try { URL.revokeObjectURL(old.url); } catch(e5){} }
+          if (old && old.autoInk && cardState.ink === "#F3EBD9") cardState.ink = "";
+          var restoreColor = old && old.restoreColor != null ? old.restoreColor : null;
+          if (restoreColor == null && cardBgInkLuminance(CARD_COLORS[cardState.color].ink) < .45){
+            restoreColor = cardState.color;
+            cardState.color = 0;
+          }
+          cardState.bgPhoto = {
+            img: cv, url: URL.createObjectURL(blob),
+            w: cv.width, h: cv.height,
+            x: .5, y: .5, zoom: 1, shade: .42, restoreColor: restoreColor
+          };
+          cardState.bgMove = false;
+          renderCardPreview();
+          toast("أصبحت صورتك خلفية البطاقة — فعّل «تحريك الصورة» لضبط موضعها");
+        } catch(e){
+          if (seq === cardBgLoadSeq) toast("تعذّرت قراءة هذه الصورة — جرّب صورة أخرى");
+        } finally {
+          if (bmp && bmp.close){ try { bmp.close(); } catch(e6){} }
+          if (sourceUrl){ try { URL.revokeObjectURL(sourceUrl); } catch(e7){} }
+          if (btn) btn.disabled = false;
+          syncCardBgPhotoUI();
+        }
+      }
+      (function bindCardBgPhoto(){
+        var btn = $("#cardBgPhotoBtn"), input = $("#cardBgPhotoInput");
+        var moveBtn = $("#cardBgMoveBtn"), removeBtn = $("#cardBgRemoveBtn");
+        var zoom = $("#cardBgZoom"), shade = $("#cardBgShade");
+        if (!btn || !input) return;
+        btn.addEventListener("click", function(){ input.click(); });
+        input.addEventListener("change", function(){
+          var file = input.files && input.files[0];
+          input.value = "";
+          if (file) loadCardBgPhoto(file);
+        });
+        if (moveBtn) moveBtn.addEventListener("click", function(){
+          if (!cardState.bgPhoto) return;
+          if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
+          cardState.bgMove = !cardState.bgMove;
+          syncCardBgPhotoUI();
+          if (cardState.bgMove) toast("اسحب الصورة على المعاينة وبإصبعيك كبّرها — وأوقف التحريك لتحريك النص");
+        });
+        if (removeBtn) removeBtn.addEventListener("click", function(){
+          if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
+          clearCardBgPhoto();
+          renderCardPreview();
+        });
+        if (zoom) zoom.addEventListener("input", function(){
+          var p = cardState.bgPhoto; if (!p) return;
+          p.zoom = Math.max(1, Math.min(3, (+zoom.value || 100) / 100));
+          if (cardState.mode === "video") clampCardBgPhoto(1080, 1920);
+          else { var st = $("#cardStage"); if (st) clampCardBgPhoto(st.clientWidth, st.clientHeight); }
+          syncCardBgPhotoUI();
+          notifyStoryPreview();
+        });
+        if (shade) shade.addEventListener("input", function(){
+          var p = cardState.bgPhoto; if (!p) return;
+          p.shade = Math.max(0, Math.min(.75, (+shade.value || 0) / 100));
+          syncCardBgPhotoUI();
+          notifyStoryPreview();
+        });
+      })();
       function renderCardPreview(){
         var C = CARD_COLORS[cardState.color], O = effOrn();
         var st = $("#cardStage");
         st.style.background = "linear-gradient(155deg," + C.g[0] + "," + C.g[1] + " 55%," + C.g[2] + ")";
         st.style.color = C.ink;
+        syncCardBgPhotoUI();
         $("#cardPattern").style.cssText = patternCSS(O.p, C.sub);
         $("#cardFrame").style.cssText = frameCSS(O.f, C.sub);
         $$("#cardStage [data-corner]").forEach(function(el){ ornSetCorner(el, O.c, C.sub); });
@@ -4826,7 +5088,9 @@
         ct.style.transform = tr;
         var dv = $("#cardDivider"); ornSetDivider(dv, O.d, C.sub); dv.style.transform = tr; dv.style.fontFamily = cardFontCSS();
         var au = $("#cardAuthor"); var caTxt = cardAuthorShown(); au.textContent = caTxt ? "— " + caTxt : ""; au.style.color = C.sub; au.style.fontFamily = cardFontCSS(); au.style.transform = tr;
-        $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color); });
+        $$("#cardSwatches .swatch").forEach(function(el,i){ el.classList.toggle("on", i===cardState.color && !cardState.bgPhoto); });
+        var opn = $("#ornPresetNone"); if (opn) opn.classList.toggle("on", cardState.orn < 0);
+        var onn = $("#ornNone"); if (onn) onn.classList.toggle("on", cardState.orn < 0 && !cardState.placed.length && (cardState.frame == null || cardState.frame === "none"));
         $$("#cardTextColors .swatch").forEach(function(el,i){ el.classList.toggle("on", !!CARD_TEXTCOLORS[i] && CARD_TEXTCOLORS[i].v === (cardState.ink || "")); });
         $$("#cardFonts .font-chip").forEach(function(el,i){ el.classList.toggle("on", i===cardState.font); });
         $$("#cardFrames .font-chip").forEach(function(el){ el.classList.toggle("on", el.getAttribute("data-frv") === (cardState.frame == null ? "" : cardState.frame)); });
@@ -4858,7 +5122,8 @@
       }
       function openCardStudio(t){
         if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
-        cardState.t = t; cardState.color = 0; cardState.orn = 0; cardState.off = 0; cardState.fpct = 100;
+        clearCardBgPhoto();
+        cardState.t = t; cardState.color = 0; cardState.orn = -1; cardState.off = 0; cardState.fpct = 100;
         cardState.text = null; cardState.authorTxt = cardAttrib(t); cardState.ink = ""; cardState.font = 0; cardState.tx = 0; cardState.ty = 0; cardState.frame = null; cardState.placed = []; cardState.selOrn = -1;
         $("#cardSwatches").innerHTML = CARD_COLORS.map(function(c,i){ return '<button type="button" class="swatch" data-ci="'+i+'" title="'+esc(c.n)+'"><span class="sw-dot" style="background:linear-gradient(150deg,'+c.g[0]+','+c.g[1]+' 55%,'+c.g[2]+')"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
         $("#cardTextColors").innerHTML = CARD_TEXTCOLORS.map(function(c,i){ return '<button type="button" class="swatch" data-tci="'+i+'" title="'+esc(c.n)+'"><span class="tc-dot" style="background:'+(c.v || "linear-gradient(135deg,#F3EBD9 50%,#023549 50%)")+'"></span><span class="sw-nm">'+esc(c.n)+'</span></button>'; }).join("");
@@ -4878,7 +5143,7 @@
         $("#cardOverlay").classList.add("on");
         if (typeof syncCardInlineHint === "function") syncCardInlineHint();
       }
-      function closeCardStudio(){ if (typeof exitCardInlineEdit === "function") exitCardInlineEdit(); if (window.IghtirabStoryVideo && window.IghtirabStoryVideo.close) window.IghtirabStoryVideo.close(); $("#cardOverlay").classList.remove("on"); }
+      function closeCardStudio(){ if (typeof exitCardInlineEdit === "function") exitCardInlineEdit(); clearCardBgPhoto(); if (window.IghtirabStoryVideo && window.IghtirabStoryVideo.close) window.IghtirabStoryVideo.close(); $("#cardOverlay").classList.remove("on"); }
       /* ===== Inline editing inside the card preview =====
          One transparent textarea is moved over the exact text/author
          block in whichever preview is active. Image mode overlays the
@@ -5923,6 +6188,7 @@
         if (lines.length * size * 1.95 > H-460){ H = Math.ceil(lines.length * size * 1.95) + 460; cv.height = H; }
         var gr = ctx.createLinearGradient(0,0,W*.35,H); gr.addColorStop(0,C.g[0]); gr.addColorStop(.55,C.g[1]); gr.addColorStop(1,C.g[2]);
         ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
+        drawCardBgPhoto(ctx, W, H);
         drawPattern(ctx, O.p, C.sub, W, H);
         drawFrame(ctx, O.f, C.sub, W, H);
         drawCorners(ctx, O.c, C.sub, W, H);
@@ -6017,6 +6283,10 @@
         cornerGlyph: ornCornerGlyph,
         renderPreview: renderCardPreview,
         syncFitUI: syncFitUI,
+        drawBgPhoto: drawCardBgPhoto,
+        moveBgPhoto: moveCardBgPhoto,
+        clampBgPhoto: clampCardBgPhoto,
+        syncBgPhotoUI: syncCardBgPhotoUI,
         inlineTap: function(kind, x, y){ return enterCardInlineEdit(kind, x, y); },
         toast: toast
       };
@@ -6049,12 +6319,12 @@
     
 document.addEventListener("click", function(e){
         var sw = e.target.closest("#cardSwatches .swatch");
-        if (sw){ cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
+        if (sw){ if (cardState.bgPhoto) clearCardBgPhoto(); cardState.color = +sw.getAttribute("data-ci"); renderCardPreview(); return; }
         var oc = e.target.closest("#cardOrns .orn-thumb");
         if (oc){ cardState.orn = +oc.getAttribute("data-oi"); renderCardPreview(); return; }
         if (e.target.closest("#cfReset")){ cardState.off = 0; cardState.fpct = 100; cardState.tx = 0; cardState.ty = 0; var rp2 = $("#cfPos"); if (rp2) rp2.value = 0; syncFitUI(); renderCardPreview(); return; }
         var tc = e.target.closest("#cardTextColors .swatch");
-        if (tc){ cardState.ink = CARD_TEXTCOLORS[+tc.getAttribute("data-tci")].v; renderCardPreview(); return; }
+        if (tc){ cardState.ink = CARD_TEXTCOLORS[+tc.getAttribute("data-tci")].v; if (cardState.bgPhoto) cardState.bgPhoto.autoInk = false; renderCardPreview(); return; }
         var fc = e.target.closest("#cardFonts .font-chip");
         if (fc){ var fi = +fc.getAttribute("data-fi"); cardState.font = fi; renderCardPreview(); loadCardFont(fi).then(function(){ renderCardPreview(); }); return; }
         var frc = e.target.closest("#cardFrames .font-chip");
