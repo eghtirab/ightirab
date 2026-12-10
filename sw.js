@@ -11,7 +11,7 @@
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v2';
+var CACHE = 'ightirab-v3';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp)$/i;
 
@@ -103,7 +103,14 @@ function mediaFetch(event, request) {
 /* Network-first: fresh copy whenever the network answers (cached on 200),
    cached copy when the network fails. */
 function networkFirst(request) {
-  return fetch(request).then(function (resp) {
+  /* Revalidate with the server: GitHub Pages sends max-age=600, and a plain
+     fetch(request) would happily return the HTTP-cached (stale) index.html
+     for up to 10 minutes after a publish — devices kept running old code
+     despite this being 'network-first'. */
+  var fresh;
+  try { fresh = fetch(request, { cache: 'no-cache' }); }
+  catch (e) { fresh = fetch(request); }
+  return fresh.then(function (resp) {
     if (resp && resp.status === 200) {
       cachePut(request, resp.clone());
     }
