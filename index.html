@@ -1509,8 +1509,8 @@
             <label><input type="radio" name="welCooldown" value="24" />مرة باليوم</label>
           </div>
           <label class="admin-label" for="welCooldownHours">أو حدّد المدة بنفسك (بالساعات)</label>
-          <input class="admin-input" type="number" id="welCooldownHours" min="0.5" max="720" step="0.5" value="3" inputmode="decimal" />
-          <p class="hint" style="margin:.3rem 0 0">اكتب أي مدة تريدها — ساعتين، خمس ساعات، يومين (٤٨)… المقطع لن يتكرر على جهاز القارئ قبل انقضائها.</p>
+          <input class="admin-input" type="number" id="welCooldownHours" min="0" max="8760" step="any" value="3" inputmode="decimal" />
+          <p class="hint" style="margin:.3rem 0 0">اكتب أي مدة تريدها تمامًا — ربع ساعة (0.25)، نصف ساعة (0.5)، ساعتين، خمس ساعات، يومين (٤٨)… المقطع لن يتكرر على جهاز القارئ قبل انقضائها.</p>
           <label class="admin-label" for="welTitle">عنوان المقطع (اختياري)</label>
           <input class="admin-input" type="text" id="welTitle" placeholder="مثال: تحية اليوم" />
           <label class="admin-label" for="welFile">ملف المقطع (MP3) — اختره فقط عند الرفع أو الاستبدال</label>
@@ -3740,7 +3740,7 @@
         a.addEventListener("ended", function(){ welHidePill(); });
         a.addEventListener("error", function(){ welHidePill(); });
         var p = a.play();
-        if (p && p.catch) p.catch(function(){ welHidePill(); });
+        if (p && p.catch) p.catch(function(){ welHidePill(); welChecked = false; }); /* autoplay-blocked: stay armed for next gesture */
       }
       function welCheck(){
         if (welChecked) return;
