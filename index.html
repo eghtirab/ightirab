@@ -437,6 +437,23 @@
       #view-admin[data-admtab="books"] .admin-card[data-admsec="books"]:not([hidden]),
       #view-admin[data-admtab="anasheed"] .admin-card[data-admsec="anasheed"]:not([hidden]),
       #view-admin[data-admtab="videos"] .admin-card[data-admsec="videos"]:not([hidden]){ display:block; }
+      #view-admin[data-admtab="welcome"] .admin-card[data-admsec="welcome"]:not([hidden]){ display:block; }
+      /* ---------- welcome clip (مقطع الترحيب) ---------- */
+      .wel-stop{ position:fixed; bottom:5.4rem; inset-inline-start:1rem; z-index:64; display:flex; align-items:center; gap:.45rem; background:color-mix(in srgb, var(--surface) 94%, transparent); color:var(--ink); border:1px solid var(--gold); border-radius:999px; padding:.5rem 1rem; font-family:var(--font-ui); font-size:.85rem; font-weight:700; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.35); backdrop-filter:blur(8px); max-width:calc(100vw - 2rem); }
+      .wel-stop svg{ width:1.05em; height:1.05em; color:var(--gold); flex:none; }
+      .wel-stop .wel-t{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      @media (min-width:821px){ .wel-stop{ bottom:1.4rem; } }
+      .adm-welcome-card{ display:none; }
+      body.adm-mode .adm-welcome-card{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; border:1px solid var(--gold); border-radius:16px; padding:1rem 1.2rem; margin-bottom:1.2rem; background:color-mix(in srgb, var(--surface) 92%, transparent); box-shadow:var(--shadow); }
+      .adm-welcome-card h3{ margin:0 0 .25rem; }
+      .adm-welcome-card p{ margin:0; font-size:.9rem; opacity:.85; }
+      .adm-welcome-edit-btn{ background:var(--gold); color:#221a05; border:1px solid rgba(34,26,5,.55); border-radius:999px; font-family:var(--font-ui); font-size:.85rem; font-weight:700; cursor:pointer; padding:.45rem 1.1rem; min-height:2.4rem; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+      .wel-cooldown{ display:flex; gap:.45rem; flex-wrap:wrap; margin:.4rem 0 .2rem; }
+      .wel-cooldown label{ position:relative; border:1px solid var(--line-soft); border-radius:999px; padding:.45rem 1rem; font-weight:700; font-size:.9rem; cursor:pointer; min-height:2.4rem; display:inline-flex; align-items:center; }
+      .wel-cooldown input{ position:absolute; opacity:0; pointer-events:none; }
+      .wel-cooldown label:has(input:checked){ background:var(--gold); border-color:var(--gold); color:#221a05; }
+      .wel-toggle{ display:flex; align-items:center; gap:.6rem; font-weight:700; cursor:pointer; margin:.6rem 0; }
+      .wel-toggle input{ width:1.25rem; height:1.25rem; accent-color:var(--gold); flex:none; }
       .img-preview{ max-width:100%; max-height:220px; object-fit:cover; border-radius:10px; display:block; margin-top:.6rem; }
 
       /* ---------- admin mirror: the app itself, editable in admin mode ---------- */
@@ -1045,6 +1062,13 @@
             <h2>مختارة اليوم</h2>
             <div class="divider" aria-hidden="true"><span>✦</span></div>
           </div>
+          <div class="adm-welcome-card" id="admWelcomeCard">
+            <div>
+              <h3>مقطع الترحيب</h3>
+              <p id="admWelcomeState">المقطع الصوتي الذي يسمعه القارئ عند دخوله — يظهر لك وحدك في وضع المدير.</p>
+            </div>
+            <button type="button" class="adm-welcome-edit-btn" data-adm-welcome-edit="1">✎ تعديل</button>
+          </div>
           <article class="manuscript rise in" id="dailyCard"></article>
         </div>
       </section>
@@ -1315,6 +1339,7 @@
           <button type="button" class="adm-tab" data-admtab="books">الكتب</button>
           <button type="button" class="adm-tab" data-admtab="anasheed">الأناشيد</button>
           <button type="button" class="adm-tab" data-admtab="videos">الفيديوهات</button>
+          <button type="button" class="adm-tab" data-admtab="welcome">الترحيب</button>
         </nav>
 
         <section class="admin-card" data-admsec="texts" aria-labelledby="admDailyH">
@@ -1465,6 +1490,37 @@
             <button type="button" class="btn btn-line" id="vidCancelEditBtn" style="min-height:2.6rem" hidden>إلغاء التعديل</button>
           </div>
           <div class="admin-status" id="vidStatus" role="status"></div>
+        </section>
+
+<section class="admin-card" data-admsec="welcome" aria-labelledby="admWelcomeH">
+          <h3 id="admWelcomeH">مقطع الترحيب</h3>
+          <p class="hint">مقطع صوتي قصير يسمعه القارئ عند دخوله التطبيق وأول ضغطة أو تمرير منه. لا يتكرر عند كل دخول: أنت تحدّد المدة الفاصلة بين كل مرة ومرة، فيتذكّر التطبيق على جهاز كل قارئ آخر مرة سمع فيها المقطع. بدّل المقطع متى شئت — كل يوم إن أحببت — وسيصل الجديد إلى القرّاء بعد انقضاء المدة التي حدّدتها.</p>
+          <p class="hint" id="welCurrent" style="margin:.2rem 0 .6rem">جارٍ تحميل إعدادات مقطع الترحيب…</p>
+          <div class="admin-row" style="margin-top:0">
+            <button type="button" class="btn btn-line" id="welPreviewBtn" style="min-height:2.6rem" hidden>▶ استماع للمعاينة</button>
+          </div>
+          <label class="wel-toggle" for="welEnabled"><input type="checkbox" id="welEnabled" checked /> تشغيل مقطع الترحيب للقرّاء</label>
+          <span class="admin-label" id="welCooldownLbl">المدة الفاصلة بين كل مرة ومرة</span>
+          <div class="wel-cooldown" role="radiogroup" aria-labelledby="welCooldownLbl">
+            <label><input type="radio" name="welCooldown" value="2" />كل ساعتين</label>
+            <label><input type="radio" name="welCooldown" value="3" checked />كل ٣ ساعات</label>
+            <label><input type="radio" name="welCooldown" value="6" />كل ٦ ساعات</label>
+            <label><input type="radio" name="welCooldown" value="12" />كل ١٢ ساعة</label>
+            <label><input type="radio" name="welCooldown" value="24" />مرة باليوم</label>
+          </div>
+          <label class="admin-label" for="welCooldownHours">أو حدّد المدة بنفسك (بالساعات)</label>
+          <input class="admin-input" type="number" id="welCooldownHours" min="0.5" max="720" step="0.5" value="3" inputmode="decimal" />
+          <p class="hint" style="margin:.3rem 0 0">اكتب أي مدة تريدها — ساعتين، خمس ساعات، يومين (٤٨)… المقطع لن يتكرر على جهاز القارئ قبل انقضائها.</p>
+          <label class="admin-label" for="welTitle">عنوان المقطع (اختياري)</label>
+          <input class="admin-input" type="text" id="welTitle" placeholder="مثال: تحية اليوم" />
+          <label class="admin-label" for="welFile">ملف المقطع (MP3) — اختره فقط عند الرفع أو الاستبدال</label>
+          <input class="admin-input" type="file" id="welFile" accept="audio/mpeg,.mp3" />
+          <p class="hint" id="welFileInfo" style="margin:.3rem 0 0"></p>
+          <div class="admin-row">
+            <button type="button" class="btn btn-gold" id="welSaveBtn" style="min-height:2.6rem">حفظ ونشر مقطع الترحيب</button>
+            <button type="button" class="btn btn-line" id="welDeleteBtn" style="min-height:2.6rem" hidden>حذف المقطع</button>
+          </div>
+          <div class="admin-status" id="welStatus" role="status"></div>
         </section>
 
 <section class="admin-card" data-admsec="books" aria-labelledby="admCatsH">
@@ -3605,6 +3661,254 @@
       $("#privacyClose").addEventListener("click", function(){ $("#privacyOverlay").classList.remove("open"); });
       $("#privacyOverlay").addEventListener("click", function(e){ if (e.target===this) this.classList.remove("open"); });
 
+
+      /* ================= welcome clip (مقطع الترحيب) =================
+         A short clip the owner chooses; it plays on the reader's first
+         press/scroll of a visit, at most once per owner-set cooldown
+         (remembered per device in localStorage). Nothing is fetched
+         before that first interaction, and the audio file itself only
+         downloads when the clip is actually due. Config: welcome.json. */
+      var WEL_KEY = "ightirab_welcome_last";
+      var welChecked = false, welAudio = null, welPill = null, welFadeTimer = null;
+      var welCfg = null, welPreviewAudio = null;
+      function welDefaultCfg(){ return { enabled: true, cooldownHours: 3, clip: null }; }
+      function welNormCfg(j){
+        var c = welDefaultCfg();
+        if (!j || typeof j !== "object") return c;
+        c.enabled = j.enabled !== false;
+        var h = parseFloat(j.cooldownHours);
+        if (isFinite(h) && h > 0) c.cooldownHours = h;
+        if (j.clip && typeof j.clip === "object" && j.clip.url){
+          c.clip = { id: String(j.clip.id || ""), url: String(j.clip.url),
+                     title: String(j.clip.title || ""), updatedAt: String(j.clip.updatedAt || "") };
+        }
+        return c;
+      }
+      function welMusicPlaying(){
+        var ids = ["nashAudio", "feelAudio", "feelAudio2", "feelAudio3", "feelAudio4"];
+        for (var i = 0; i < ids.length; i++){
+          var a = document.getElementById(ids[i]);
+          if (a && !a.paused && !a.ended) return true;
+        }
+        return false;
+      }
+      function welFadeTo(target, ms, done){
+        if (!welAudio) return;
+        if (welFadeTimer) clearInterval(welFadeTimer);
+        var a = welAudio, from = a.volume, t0 = Date.now();
+        welFadeTimer = setInterval(function(){
+          var k = Math.min(1, (Date.now() - t0) / ms);
+          try { a.volume = Math.max(0, Math.min(1, from + (target - from) * k)); } catch(e){}
+          if (k >= 1){ clearInterval(welFadeTimer); welFadeTimer = null; if (done) done(); }
+        }, 50);
+      }
+      function welHidePill(){ if (welPill){ welPill.remove(); welPill = null; } }
+      function welStop(){
+        if (!welAudio){ welHidePill(); return; }
+        var a = welAudio;
+        welFadeTo(0, 350, function(){ try { a.pause(); } catch(e){} });
+        welHidePill();
+      }
+      function welShowPill(title){
+        welHidePill();
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "wel-stop";
+        b.setAttribute("aria-label", "إيقاف مقطع الترحيب");
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/></svg>'
+          + '<span class="wel-t">' + esc(title || "مقطع الترحيب") + '</span><span>إيقاف</span>';
+        b.addEventListener("click", function(){ welStop(); });
+        document.body.appendChild(b);
+        welPill = b;
+      }
+      function welPlay(cfg){
+        var a = new Audio();
+        welAudio = a;
+        a.preload = "auto";
+        a.src = cfg.clip.url;
+        a.volume = 0;
+        var recorded = false;
+        function record(){
+          if (recorded) return; recorded = true;
+          try { localStorage.setItem(WEL_KEY, JSON.stringify({ clipId: cfg.clip.id, at: Date.now() })); } catch(e){}
+        }
+        a.addEventListener("playing", function(){ record(); welShowPill(cfg.clip.title); welFadeTo(0.85, 800); });
+        a.addEventListener("timeupdate", function(){
+          if (isFinite(a.duration) && a.duration > 1.6 && a.duration - a.currentTime <= 0.8 && a.volume > 0.05)
+            welFadeTo(0, Math.max(120, (a.duration - a.currentTime) * 1000));
+        });
+        a.addEventListener("ended", function(){ welHidePill(); });
+        a.addEventListener("error", function(){ welHidePill(); });
+        var p = a.play();
+        if (p && p.catch) p.catch(function(){ welHidePill(); });
+      }
+      function welCheck(){
+        if (welChecked) return;
+        if (document.body.classList.contains("adm-mode") || state.view === "admin") return; /* admin: stay armed, never play */
+        welChecked = true;
+        if (welMusicPlaying()) return;
+        fetch("welcome.json", { cache: "no-cache" })
+          .then(function(r){ if (!r.ok) throw new Error("no welcome"); return r.json(); })
+          .then(function(j){
+            var cfg = welNormCfg(j);
+            if (!cfg.enabled || !cfg.clip) return;
+            var last = null;
+            try { last = JSON.parse(localStorage.getItem(WEL_KEY) || "null"); } catch(e){}
+            if (last && last.at && (Date.now() - last.at) < cfg.cooldownHours * 3600000) return;
+            if (welMusicPlaying()) return;
+            welPlay(cfg);
+          })
+          .catch(function(){});
+      }
+      ["pointerdown", "touchstart", "keydown"].forEach(function(ev){
+        document.addEventListener(ev, welCheck, { passive: true, capture: true });
+      });
+      /* reader starting anasheed / feeling music stops the welcome clip */
+      document.addEventListener("play", function(e){
+        var id = e.target && e.target.id;
+        if ((id === "nashAudio" || id === "feelAudio" || id === "feelAudio2" || id === "feelAudio3" || id === "feelAudio4")
+            && welAudio && !welAudio.paused) welStop();
+      }, true);
+
+      /* ---- welcome admin editor (tools tab + mirror sheet share this card) ---- */
+      function welCooldownLabel(h){
+        var map = { 2: "كل ساعتين", 3: "كل ٣ ساعات", 6: "كل ٦ ساعات", 12: "كل ١٢ ساعة", 24: "مرة باليوم" };
+        return map[h] || ("كل " + h + " ساعة");
+      }
+      function welFillEditor(){
+        var cfg = welCfg || welDefaultCfg();
+        var en = $("#welEnabled"); if (en) en.checked = !!cfg.enabled;
+        $$('input[name="welCooldown"]').forEach(function(r){ r.checked = (parseFloat(r.value) === cfg.cooldownHours); });
+        var ch = $("#welCooldownHours"); if (ch && document.activeElement !== ch) ch.value = cfg.cooldownHours;
+        var ti = $("#welTitle"); if (ti && document.activeElement !== ti) ti.value = cfg.clip ? cfg.clip.title : "";
+        var cur = $("#welCurrent");
+        if (cur){
+          if (cfg.clip){
+            var when = "";
+            try { if (cfg.clip.updatedAt) when = " · حُدّث في " + new Date(cfg.clip.updatedAt).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); } catch(e){}
+            cur.textContent = "المقطع الحالي: " + (cfg.clip.title || "بدون عنوان") + when + " · " + (cfg.enabled ? "مفعّل" : "موقوف") + " · يتكرر " + welCooldownLabel(cfg.cooldownHours) + " كحدّ أقصى.";
+          } else {
+            cur.textContent = "لا يوجد مقطع بعد — ارفع ملف MP3 واضغط «حفظ ونشر مقطع الترحيب».";
+          }
+        }
+        var pv = $("#welPreviewBtn"); if (pv) pv.hidden = !cfg.clip;
+        var del = $("#welDeleteBtn"); if (del) del.hidden = !cfg.clip;
+        var st = $("#admWelcomeState");
+        if (st) st.textContent = cfg.clip
+          ? ((cfg.clip.title || "مقطع الترحيب") + " · " + (cfg.enabled ? "مفعّل" : "موقوف") + " · يتكرر " + welCooldownLabel(cfg.cooldownHours) + " كحدّ أقصى — يظهر لك وحدك في وضع المدير.")
+          : "لا يوجد مقطع بعد — اضغط «تعديل» لرفع أول مقطع. يظهر لك وحدك في وضع المدير.";
+      }
+      function loadWelcomeAdmin(){
+        fetch("welcome.json", { cache: "no-cache" })
+          .then(function(r){ if (!r.ok) throw new Error("none"); return r.json(); })
+          .then(function(j){ welCfg = welNormCfg(j); welFillEditor(); })
+          .catch(function(){ welCfg = welDefaultCfg(); welFillEditor(); });
+      }
+      function welPreviewStop(){
+        if (welPreviewAudio){ try { welPreviewAudio.pause(); } catch(e){} welPreviewAudio = null; }
+        var pv = $("#welPreviewBtn"); if (pv) pv.textContent = "▶ استماع للمعاينة";
+      }
+      function welSaveCfg(cfg, msg){
+        return ghPut("welcome.json", utf8ToBase64(JSON.stringify(cfg, null, 1)), msg);
+      }
+      (function(){
+        $$('input[name="welCooldown"]').forEach(function(r){
+          r.addEventListener("change", function(){ var ch = $("#welCooldownHours"); if (ch) ch.value = r.value; });
+        });
+        var fileInput = $("#welFile");
+        if (fileInput) fileInput.addEventListener("change", function(){
+          var f = this.files && this.files[0], info = $("#welFileInfo");
+          if (!info) return;
+          if (!f){ info.textContent = ""; return; }
+          var mb = (f.size / 1048576).toFixed(1);
+          info.textContent = f.size > 25 * 1048576
+            ? "الملف كبير (" + mb + " ميغابايت) — يُفضَّل مقطع قصير خفيف لا يتجاوز بضعة ميغابايتات."
+            : "الملف المختار: " + f.name + " (" + mb + " ميغابايت)";
+        });
+        var pv = $("#welPreviewBtn");
+        if (pv) pv.addEventListener("click", function(){
+          if (welPreviewAudio){ welPreviewStop(); return; }
+          if (!welCfg || !welCfg.clip) return;
+          welPreviewAudio = new Audio(welCfg.clip.url);
+          pv.textContent = "■ إيقاف المعاينة";
+          welPreviewAudio.addEventListener("ended", welPreviewStop);
+          var p = welPreviewAudio.play();
+          if (p && p.catch) p.catch(function(){ welPreviewStop(); });
+        });
+        var save = $("#welSaveBtn");
+        if (save) save.addEventListener("click", function(){
+          if (!getToken()){ adminStatus("welStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+          var enabled = !!($("#welEnabled") && $("#welEnabled").checked);
+          var cdEl = document.querySelector('input[name="welCooldown"]:checked');
+          var chEl = $("#welCooldownHours");
+          var cooldown = chEl ? parseFloat(chEl.value) : NaN;
+          if (!isFinite(cooldown) || cooldown <= 0) cooldown = cdEl ? parseFloat(cdEl.value) : 3;
+          var title = ($("#welTitle") && $("#welTitle").value.trim()) || "";
+          var file = fileInput && fileInput.files && fileInput.files[0];
+          var oldClip = welCfg && welCfg.clip ? welCfg.clip : null;
+          save.disabled = true;
+          var chain = Promise.resolve(null);
+          if (file){
+            var path = "welcome/" + safeFileName(file, "welcome").replace(/\.[a-z0-9]+$/, "") + ".mp3";
+            adminStatus("welStatus", "جارٍ رفع ملف المقطع… لا تغلق الصفحة.", "busy");
+            chain = fileToBase64(file)
+              .then(function(b64){ return ghPut(path, b64, "Upload welcome clip"); })
+              .then(function(){
+                return { id: "w" + Date.now().toString(36), url: path,
+                         title: title || file.name.replace(/\.[a-z0-9]+$/i, ""),
+                         updatedAt: new Date().toISOString() };
+              });
+          }
+          chain.then(function(newClip){
+            var clip = newClip || (oldClip ? { id: oldClip.id, url: oldClip.url,
+                                               title: title || oldClip.title, updatedAt: oldClip.updatedAt } : null);
+            var cfg = { enabled: enabled, cooldownHours: cooldown, clip: clip };
+            adminStatus("welStatus", "جارٍ نشر إعدادات مقطع الترحيب…", "busy");
+            return welSaveCfg(cfg, "Update welcome clip settings").then(function(){ return cfg; });
+          }).then(function(cfg){
+            welCfg = cfg;
+            if (file && oldClip && oldClip.url.indexOf("welcome/") === 0 && cfg.clip && oldClip.url !== cfg.clip.url)
+              return ghDeleteFile(oldClip.url, "Delete replaced welcome clip").catch(function(){ return null; });
+            return null;
+          }).then(function(){
+            save.disabled = false;
+            if (fileInput) fileInput.value = "";
+            var info = $("#welFileInfo"); if (info) info.textContent = "";
+            welFillEditor();
+            adminStatus("welStatus", "تم — نُشر مقطع الترحيب وإعداداته.", "ok");
+          }).catch(function(err){
+            save.disabled = false;
+            adminStatus("welStatus", "تعذّر النشر: " + (err && err.message ? err.message : "خطأ غير معروف"), "err");
+          });
+        });
+        var del = $("#welDeleteBtn");
+        if (del) del.addEventListener("click", function(){
+          if (!getToken()){ adminStatus("welStatus", "احفظ مفتاح GitHub في أعلى اللوحة أولًا.", "err"); return; }
+          var oldClip = welCfg && welCfg.clip ? welCfg.clip : null;
+          if (!oldClip) return;
+          welPreviewStop();
+          del.disabled = true;
+          var cfg = { enabled: welCfg.enabled, cooldownHours: welCfg.cooldownHours, clip: null };
+          adminStatus("welStatus", "جارٍ حذف المقطع ونشر الإعدادات…", "busy");
+          welSaveCfg(cfg, "Remove welcome clip")
+            .then(function(){
+              welCfg = cfg;
+              if (oldClip.url.indexOf("welcome/") === 0)
+                return ghDeleteFile(oldClip.url, "Delete welcome clip file").catch(function(){ return null; });
+              return null;
+            })
+            .then(function(){
+              del.disabled = false;
+              welFillEditor();
+              adminStatus("welStatus", "تم حذف المقطع.", "ok");
+            })
+            .catch(function(err){
+              del.disabled = false;
+              adminStatus("welStatus", "تعذّر الحذف: " + (err && err.message ? err.message : "خطأ غير معروف"), "err");
+            });
+        });
+      })();
+
       /* ================= admin (GitHub auto-publish) ================= */
       var TOKEN_KEY = "ightirab_gh_token";
       var pendingImage = null; /* {name, base64} waiting to upload on publish */
@@ -3747,7 +4051,7 @@
         requestState();
       })();
       function renderAdmin(){
-        loadBooks(); renderAdminBooks(); loadAnasheed(); loadVideos();
+        loadBooks(); renderAdminBooks(); loadAnasheed(); loadVideos(); loadWelcomeAdmin();
         var has = !!getToken();
         var ts = $("#tokenState");
         ts.textContent = has ? "المفتاح محفوظ في هذا الجهاز — يمكنك النشر." : "لا يوجد مفتاح محفوظ في هذا الجهاز بعد.";
@@ -4063,7 +4367,7 @@
          The old tabbed panel remains as «أدوات المدير» for what has no natural
          in-place home (token, add-forms with file uploads, categories, doors,
          the texts manager with its search). The data layer is not touched. */
-      var admMode = false;
+      var admMode = admMode || false;
       var admReaderId = null;
       var admReturnY = 0;
       var admSheetKind = null;
@@ -4073,7 +4377,7 @@
       /* ---- editor sheet: hosts an existing admin card above the mirrored view ---- */
       function admCardEl(kind){
         if (kind === "text") return document.getElementById("adminFormCard");
-        var h = { daily: "admDailyH", doors: "admDoorsH", books: "admBooksH", cats: "admCatsH", nash: "admNashH", vid: "admVidH" }[kind];
+        var h = { daily: "admDailyH", doors: "admDoorsH", books: "admBooksH", cats: "admCatsH", nash: "admNashH", vid: "admVidH", welcome: "admWelcomeH" }[kind];
         var hd = h ? document.getElementById(h) : null;
         return hd ? hd.closest("section") : null;
       }
@@ -4105,6 +4409,7 @@
         if (admSheetKind === "vid") vidFormReset();
         if (admSheetKind === "books") admBkEditReset(false);
         if (admSheetKind === "nash") admNashEditReset(false);
+        if (admSheetKind === "welcome") welPreviewStop();
         admHomeAllCards();
         document.getElementById("admSheet").hidden = true;
         admSheetKind = null;
@@ -4413,6 +4718,12 @@
           var dcid = el.getAttribute("data-adm-cat-del"), dci = -1;
           BOOK_CATS.forEach(function(c, i){ if (c.id === dcid) dci = i; });
           if (dci >= 0){ var cdb = document.querySelector('[data-catdel="' + dci + '"]'); if (cdb) cdb.click(); }
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-welcome-edit]"))){
+          e.preventDefault(); e.stopPropagation();
+          loadWelcomeAdmin();
+          admSheetOpen("welcome", "مقطع الترحيب");
           return;
         }
         if ((el = e.target.closest("[data-adm-add]"))){
