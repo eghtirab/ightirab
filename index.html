@@ -750,6 +750,17 @@
       .card-text{ position:relative; font-family:var(--font-lit); font-size:1.18rem; line-height:2.05; white-space:pre-wrap; }
       .card-divider{ position:relative; margin:.9rem 0 .5rem; font-size:.95rem; }
       .card-author{ position:relative; font-family:var(--font-lit); font-size:1rem; }
+      /* Permanent Ightirab logo signature: circular logo + «اغتراب» in
+         the brand font (--font-art 'Aref Ruqaa') centered beneath it,
+         bottom-left of every share card, above photo/frame/ornaments/
+         text. Not removable: no toggle, no drag (pointer-events none),
+         not part of cardState. Circle 11% of card width, margin 4% of
+         card width (bottom 3.2% of stage height = 4% of width at 4:5).
+         Word size is set from the stage width in sizeCardLogoSig(). */
+      .card-logo-sig{ position:absolute; left:4%; bottom:3.2%; width:11%; z-index:20; display:flex; flex-direction:column; align-items:center; opacity:.95; pointer-events:none; user-select:none; -webkit-user-select:none; }
+      .card-logo-sig img{ width:100%; aspect-ratio:1/1; height:auto; border-radius:50%; object-fit:cover; display:block; background:#04263A; border:2px solid #D8A441; box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 0 0 1px rgba(249,186,38,.35); box-sizing:border-box; }
+      .card-logo-sig span{ font-family:var(--font-art); font-weight:700; font-size:15px; line-height:1.25; color:#E9CD8A; text-shadow:0 1px 3px rgba(0,0,0,.55); margin-top:.1em; white-space:nowrap; }
+
       .card-inline-editor{ position:absolute; z-index:30; box-sizing:border-box; margin:0; padding:0; border:0; border-radius:8px; background:rgba(0,0,0,.08); outline:1.5px dashed rgba(233,205,138,.95); outline-offset:5px; resize:none; overflow:hidden; text-align:center; direction:rtl; white-space:pre-wrap; overflow-wrap:break-word; caret-color:#E9CD8A; touch-action:pan-y; -webkit-user-select:text; user-select:text; }
       .card-inline-editor:focus{ outline-color:#E9CD8A; }
       .card-inline-editor[hidden], .card-inline-done[hidden], .card-inline-hint[hidden]{ display:none !important; }
@@ -1531,6 +1542,7 @@
           <div class="card-divider" id="cardDivider"></div>
           <div class="card-author" id="cardAuthor"></div>
           <div id="cardPlaced"></div>
+          <div class="card-logo-sig" id="cardLogoSig" aria-hidden="true"><img alt="" draggable="false" /><span>اغتراب</span></div>
           <textarea class="card-inline-editor" id="cardInlineEditor" hidden aria-label="تعديل النص داخل البطاقة" spellcheck="false"></textarea>
           <button type="button" class="card-inline-done" id="cardInlineDone" hidden>تم</button>
           <div class="card-inline-hint" data-card-inline-hint hidden>اضغط على النص للتعديل</div>
@@ -5102,6 +5114,71 @@
           notifyStoryPreview();
         });
       })();
+      /* ===== Permanent Ightirab logo signature =====
+         Circular logo picture with «اغتراب» beneath it in the homepage
+         brand font ('Aref Ruqaa', --font-art), bottom-left of every
+         share card (image preview + PNG export + story-video preview/
+         frames via the bridge), drawn LAST above background/photo/
+         frame/ornaments/text/author. No toggle, delete or drag exists
+         for it and it is not part of cardState, so nothing the reader
+         does can remove it. logo.jpg + brand font load lazily only
+         when the studio first opens (logo is normally already cached
+         from the top bar/hero); exports await them with a timeout so
+         a failed/slow load never blocks an export. */
+      var cardLogoImg = null, cardLogoLoad = null;
+      function ensureCardLogo(){
+        if (!cardLogoLoad){
+          var imgP = new Promise(function(resolve){
+            var img = new Image();
+            img.onload = function(){
+              cardLogoImg = img;
+              var el = document.querySelector("#cardLogoSig img");
+              if (el && !el.getAttribute("src")) el.src = "logo.jpg";
+              resolve(img);
+            };
+            img.onerror = function(){ resolve(null); };
+            img.src = "logo.jpg";
+          });
+          var fontP = (document.fonts && document.fonts.load)
+            ? document.fonts.load("700 50px 'Aref Ruqaa'").catch(function(){})
+            : Promise.resolve();
+          cardLogoLoad = Promise.all([imgP, fontP]).then(function(r){ return r[0]; });
+        }
+        return Promise.race([cardLogoLoad, new Promise(function(r){ setTimeout(function(){ r(cardLogoImg); }, 5000); })]);
+      }
+      function sizeCardLogoSig(){
+        var st = $("#cardStage"), sp = document.querySelector("#cardLogoSig span");
+        if (st && sp && st.clientWidth) sp.style.fontSize = (st.clientWidth * 0.046) + "px";
+      }
+      function drawCardLogo(ctx, W, H){
+        if (!cardLogoImg) return;
+        var d = W * 0.11, m = W * 0.04, fs = W * 0.046;
+        var wordH = fs * 1.25, gap = W * 0.012;
+        var x = m, y = H - m - wordH - gap - d, cx = x + d / 2, cy = y + d / 2;
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = W * 0.012; ctx.shadowOffsetY = W * 0.004;
+        ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#04263A"; ctx.fill();
+        ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.clip();
+        var iw = cardLogoImg.naturalWidth || d, ih = cardLogoImg.naturalHeight || d;
+        var s = Math.max(d / iw, d / ih), dw = iw * s, dh = ih * s;
+        ctx.drawImage(cardLogoImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(cx, cy, d / 2 - Math.max(1, W * 0.0016), 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(2, W * 0.0032); ctx.strokeStyle = "#D8A441"; ctx.stroke();
+        var wy = H - m - wordH / 2;
+        var wg = ctx.createLinearGradient(0, wy - fs / 2, 0, wy + fs / 2);
+        wg.addColorStop(0, "#F4DA8C"); wg.addColorStop(0.55, "#D8A441"); wg.addColorStop(1, "#E9CD8A");
+        ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = "700 " + fs + "px 'Aref Ruqaa', serif";
+        ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = W * 0.006; ctx.shadowOffsetY = Math.max(1, W * 0.002);
+        ctx.fillStyle = wg;
+        ctx.fillText("اغتراب", cx, wy + fs * 0.04);
+        ctx.restore();
+      }
       function renderCardPreview(){
         var C = CARD_COLORS[cardState.color], O = effOrn();
         var st = $("#cardStage");
@@ -5140,6 +5217,7 @@
         if (st && st.clientWidth) cardState.stageW = st.clientWidth;
         var fctl2 = $("#cardFitCtl");
         if (fctl2 && cardState.t) fctl2.hidden = !(((cardState.text != null ? cardState.text : cardBodyText(cardState.t)) || "").length > 330);
+        sizeCardLogoSig();
         notifyStoryPreview();
       }
       function ornThumbHTML(o, i){
@@ -5152,6 +5230,7 @@
           + '<span class="ot-div" style="color:'+C.sub+'">'+ornDividerHTML(o.d, C.sub)+'</span></button>';
       }
       function openCardStudio(t){
+        ensureCardLogo();
         if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
         clearCardBgPhoto();
         cardState.t = t; cardState.color = 0; cardState.orn = -1; cardState.off = 0; cardState.fpct = 100;
@@ -5172,6 +5251,7 @@
         setCardMode("image", true);
         if (window.IghtirabStoryVideo && window.IghtirabStoryVideo.resetForText) window.IghtirabStoryVideo.resetForText();
         $("#cardOverlay").classList.add("on");
+        sizeCardLogoSig();
         if (typeof syncCardInlineHint === "function") syncCardInlineHint();
       }
       function closeCardStudio(){ if (typeof exitCardInlineEdit === "function") exitCardInlineEdit(); clearCardBgPhoto(); if (window.IghtirabStoryVideo && window.IghtirabStoryVideo.close) window.IghtirabStoryVideo.close(); $("#cardOverlay").classList.remove("on"); }
@@ -6207,6 +6287,7 @@
       async function renderCardCanvas(){
         var F = CARD_FONTS[cardState.font] || CARD_FONTS[0];
         await loadCardFont(cardState.font);
+        await ensureCardLogo();
         if (document.fonts && document.fonts.load){ try { await document.fonts.load(F.w + " 60px '" + F.f + "'"); await document.fonts.load("400 44px '" + F.f + "'"); } catch(e){} }
         var C = CARD_COLORS[cardState.color], O = effOrn();
         var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -6236,6 +6317,7 @@
         else if (dv && auth){ ctx.font = "34px " + fam; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2 + ox, y + 26); y += 74; }
         if (auth){ ctx.font = "400 42px " + fam; ctx.fillStyle = C.sub; ctx.fillText("— " + auth, W/2 + ox, y + 44); }
         drawPlacedOrns(ctx, W, 1350, C.sub);
+        drawCardLogo(ctx, W, H);
         return cv;
       }
       /* ===== Story video: shared-state bridge + lazy engine loader =====
@@ -6315,6 +6397,8 @@
         renderPreview: renderCardPreview,
         syncFitUI: syncFitUI,
         drawBgPhoto: drawCardBgPhoto,
+        drawLogo: drawCardLogo,
+        ensureLogo: ensureCardLogo,
         moveBgPhoto: moveCardBgPhoto,
         clampBgPhoto: clampCardBgPhoto,
         syncBgPhotoUI: syncCardBgPhotoUI,
