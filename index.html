@@ -1122,7 +1122,7 @@
           <a class="btn btn-line" id="bookDownload" href="#" download>تنزيل الكتاب</a>
         </div>
         <div class="pdf-box" id="pdfBox" hidden>
-          <div class="pdf-loading" id="pdfLoading"><span class="pdf-spin" aria-hidden="true"></span> جارٍ تحميل الكتاب…</div>
+          <div class="pdf-loading" id="pdfLoading"><span class="pdf-spin" aria-hidden="true"></span> <span id="pdfLoadingText">جارٍ تحميل الكتاب…</span></div>
           <canvas class="pdf-canvas" id="pdfCanvas"></canvas>
           <div class="pdf-nav" id="pdfNav" hidden>
             <button type="button" class="btn btn-line" id="pdfPrev">السابق</button>
@@ -2107,7 +2107,7 @@
          the PDF itself) falls back to the previous iframe embed. */
       var PDFJS_SRC = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
       var PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-      var pdfjsPromise = null, pdfDoc = null, pdfPageNum = 1, pdfToken = 0;
+      var pdfjsPromise = null, pdfDoc = null, pdfPageNum = 1, pdfToken = 0, pdfTransport = null;
       function loadPdfJs(){
         if (window.pdfjsLib) { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } catch (e) {} return Promise.resolve(window.pdfjsLib); }
         if (pdfjsPromise) return pdfjsPromise;
@@ -2133,12 +2133,68 @@
         if (fr){ fr.removeAttribute("src"); fr.hidden = true; }
         if (box) box.hidden = false;
         if (loading) loading.hidden = false;
+        var lt0 = $("#pdfLoadingText"); if (lt0) lt0.textContent = "جارٍ تحميل الكتاب…";
         if (nav) nav.hidden = true;
         if (err) err.hidden = true;
         var token = ++pdfToken;
+        if (pdfTransport){ try { pdfTransport.abort(); } catch (e) {} pdfTransport = null; }
         if (pdfDoc){ try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
         loadPdfJs().then(function(lib){
-          return lib.getDocument({ url: file }).promise;
+          function setPct(loaded, total){
+            if (token !== pdfToken || !total) return;
+            var lt = $("#pdfLoadingText");
+            if (lt) lt.textContent = "جارٍ تحميل الكتاب… " + Math.min(100, Math.round((loaded / total) * 100)) + "%";
+          }
+          function urlTask(){
+            var t = lib.getDocument({
+              url: file,
+              disableAutoFetch: true,
+              disableStream: false,
+              disableRange: false,
+              rangeChunkSize: 131072
+            });
+            t.onProgress = function(p){ if (p) setPct(p.loaded, p.total); };
+            return t.promise;
+          }
+          if (!lib.PDFDataRangeTransport || !window.fetch) return urlTask();
+          return fetch(file, { method: "HEAD" }).then(function(r){
+            var len = +(r.headers.get("content-length") || 0);
+            var ranges = (r.headers.get("accept-ranges") || "").toLowerCase();
+            if (!r.ok || !len || ranges.indexOf("bytes") < 0) return urlTask();
+            var loaded = 0;
+            var transport = new lib.PDFDataRangeTransport(len, null, false);
+            var controllers = [];
+            transport.requestDataRange = function(begin, end){
+              var ctrl = null;
+              try { ctrl = new AbortController(); controllers.push(ctrl); } catch (e) {}
+              fetch(file, {
+                headers: { Range: "bytes=" + begin + "-" + (end - 1) },
+                signal: ctrl ? ctrl.signal : undefined
+              }).then(function(resp){
+                if (!resp.ok && resp.status !== 206) throw new Error("range HTTP " + resp.status);
+                return resp.arrayBuffer().then(function(buf){
+                  /* a server ignoring Range answers 200 with the whole file:
+                     hand PDF.js only the slice it asked for */
+                  if (resp.status === 200 && buf.byteLength > end - begin) buf = buf.slice(begin, end);
+                  loaded += buf.byteLength;
+                  setPct(loaded, len);
+                  transport.onDataRange(begin, new Uint8Array(buf));
+                });
+              }).catch(function(){ /* aborted or failed chunk: PDF.js surfaces it via its own timeout/error path */ });
+            };
+            transport.abort = function(){
+              controllers.forEach(function(c){ try { c.abort(); } catch (e) {} });
+              controllers = [];
+            };
+            pdfTransport = transport;
+            return lib.getDocument({
+              range: transport,
+              rangeChunkSize: 131072,
+              disableAutoFetch: true,
+              disableStream: false,
+              disableRange: false
+            }).promise;
+          }).catch(function(){ return urlTask(); });
         }).then(function(doc){
           if (token !== pdfToken){ try { doc.destroy(); } catch (e) {} return; }
           pdfDoc = doc; pdfPageNum = 1;
@@ -2186,6 +2242,7 @@
         pdfPageNum = n;
         var nav = $("#pdfNav"); if (nav) nav.hidden = true;
         var loading = $("#pdfLoading"); if (loading) loading.hidden = false;
+        var lt = $("#pdfLoadingText"); if (lt) lt.textContent = "جارٍ تحميل الصفحة…";
         renderPdfPage();
       }
       (function(){
