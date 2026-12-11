@@ -1473,7 +1473,42 @@
       .nash-empty{ color:#F3E7CF; } .np-perf{ color:#E2D2FF; } .np-seek span{ color:#F3E7CF; }
       .wb-home-label{ background:linear-gradient(180deg,#FFFBEF,#FFE9B0 40%,#FFCE6B 65%,#E8A93D 85%,#FFE3A0); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; filter:drop-shadow(0 1px 2px rgba(20,2,8,.9)) drop-shadow(0 0 10px rgba(255,180,60,.4)); }
       body:has(#view-zad.on) #backBtn{ background:linear-gradient(165deg,#8A2E52,#4A1430 70%); border:1px solid rgba(255,203,105,.85); color:#FFE9B0; box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,231,180,.5); }
-    </style>
+    
+      /* ===== perf: smooth taps/scroll, same luxury look ===== */
+      header.topbar.scrolled{ background:color-mix(in srgb, var(--bg) 97%, transparent); backdrop-filter:none; -webkit-backdrop-filter:none; }
+      .bottomnav{ background:color-mix(in srgb, var(--bg) 97%, transparent); backdrop-filter:none; -webkit-backdrop-filter:none; }
+      .filters{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+      .view.on{ animation:viewIn .28s ease both; }
+      .rise{ transition:opacity .45s ease, transform .45s cubic-bezier(.2,.7,.2,1); }
+      .bgimg video{ animation:none !important; }
+      .tcard{ box-shadow:0 4px 14px rgba(0,0,0,.14); }
+      .zad-card,.zad-item,.nash-card,.book-card,.zad-index-card{ content-visibility:auto; contain-intrinsic-size:auto 120px; }
+      .zad-item{ contain-intrinsic-size:auto 260px; box-shadow:inset 0 1px 0 rgba(241,201,164,.25), 0 5px 16px rgba(0,0,0,.4); }
+      .zad-card{ box-shadow:inset 0 1px 0 rgba(241,201,164,.28), 0 5px 14px rgba(0,0,0,.35); }
+      .nash-band-title,.wb-home-label,.zad-jewel-title{ filter:none !important; }
+      #view-zad.on::before,#view-zad.on::after,#view-anasheed.on::before,#view-anasheed.on::after{ transform:translateZ(0); }
+
+      /* solid bright gold titles (gradient-text rendered black on some phones) */
+      .zad-jewel-title,.zad-title,.nash-band-title,.wb-home-label,#view-anasheed .page-head h2,.wb-ctitle,.wb-cback-word,.wb-word{
+        background:none !important; -webkit-background-clip:initial !important; background-clip:initial !important;
+        color:#FFCE6B !important; -webkit-text-fill-color:#FFCE6B !important;
+        text-shadow:0 1px 0 rgba(58,36,4,.9), 0 2px 6px rgba(0,0,0,.75), 0 0 18px rgba(255,180,60,.35); filter:none !important; }
+      .wb-word{ color:#8A6414 !important; -webkit-text-fill-color:#8A6414 !important; text-shadow:none; }
+      /* open book v2: wide flat real book, quote as ink on page */
+      .wb-spread{ padding:0; aspect-ratio:1.5; background:none; border:none; box-shadow:0 30px 60px rgba(0,0,0,.65), 0 0 44px rgba(255,190,90,.16); overflow:hidden; }
+      .wb-overlay.on .wb-spread{ background:url("images/wordbook-open-ultra.webp") center/cover no-repeat; }
+      .wb-pages{ background:transparent; box-shadow:none; aspect-ratio:auto; height:100%; border-radius:0; }
+      .wb-page{ background:transparent !important; box-shadow:none !important; }
+      .wb-page::after{ display:none !important; }
+      .wb-gutter{ display:none; }
+      .wb-page-r{ padding:12% 17% 7% 3%; box-sizing:border-box; }
+      .wb-leaf .wb-front{ background:transparent !important; box-shadow:none !important; padding:12% 17% 7% 3%; box-sizing:border-box; }
+      .wb-leaf .wb-back{ background:transparent !important; box-shadow:none !important; }
+      .wb-qtext{ color:#5A2E28; mix-blend-mode:multiply; }
+      .wb-eye{ color:#7A5510; mix-blend-mode:multiply; }
+      .wb-ornface .wb-word,.wb-ornface .wb-tag{ display:none; }
+      .wb-ribbon{ display:none; }
+</style>
   </head>
   <body>
 
@@ -2378,7 +2413,8 @@
       function attrib(t){ if (t.own) return "اغتراب"; if (!t.author) return ""; return t.author + " | اغتراب"; }
       function dispAuthor(t){ return t.own ? "اغتراب" : (t.author || ""); }
       function excerpt(t, n){ var b = t.body.replace(/\n+/g," "); return b.length>n ? b.slice(0,n)+"…" : b; }
-      function fmtDate(d){ try { return new Date(d+"T00:00:00").toLocaleDateString("ar-EG",{ year:"numeric", month:"long", day:"numeric" }); } catch(e){ return d; } }
+      var fmtDateCache = {};
+      function fmtDate(d){ if (fmtDateCache[d]) return fmtDateCache[d]; try { return fmtDateCache[d] = new Date(d+"T00:00:00").toLocaleDateString("ar-EG",{ year:"numeric", month:"long", day:"numeric" }); } catch(e){ return d; } }
       var toastTimer = null;
       function toast(msg, ms){
         var el = $("#toast"); el.textContent = msg; el.classList.add("show");
@@ -2508,7 +2544,7 @@
         var nq = norm(q); if (!nq) return [];
         var terms = nq.split(/\s+/).filter(Boolean);
         return TEXTS.map(function(t){
-          var hay = norm(t.title+" "+t.author+" "+t.body+" "+t.topics.join(" ")+" "+DOORS[t.door].name+" "+t.type);
+          var hay = hayOf(t)+" "+norm(DOORS[t.door].name+" "+t.type);
           var score = 0;
           terms.forEach(function(term){ if (hay.indexOf(term)>-1) score++; });
           if (norm(t.title).indexOf(nq)>-1) score += 2;
@@ -2565,13 +2601,23 @@
       }
 
       /* ================= library ================= */
+      var filtersBuilt = false;
       function fillFilters(){
+        if (filtersBuilt){
+          $$("#doorChips .fchip").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-doorfilter")===state.door); });
+          $("#libAuthor").value = state.author; $("#libTopic").value = state.topic;
+          $("#ownToggle").classList.toggle("on", state.ownOnly);
+          $("#ownToggle").setAttribute("aria-pressed", state.ownOnly ? "true" : "false");
+          $("#libSearch").value = state.query;
+          return;
+        }
+        filtersBuilt = true;
         $("#doorChips").innerHTML =
           '<button type="button" class="fchip'+(state.door==="all"?" on":"")+'" data-doorfilter="all">كلّ الأبواب</button>'
           + Object.keys(DOORS).map(function(k){
               return '<button type="button" class="fchip'+(state.door===k?" on":"")+'" data-doorfilter="'+k+'">'+DOORS[k].name+'</button>';
             }).join("");
-        var authors = []; TEXTS.forEach(function(t){ if (authors.indexOf(t.author)<0) authors.push(t.author); });
+        var authors = Array.from(new Set(TEXTS.map(function(t){ return t.author; })));
         $("#libAuthor").innerHTML = '<option value="all">كلّ الكتّاب</option>' + authors.map(function(a){
           return '<option value="'+esc(a)+'"'+(state.author===a?" selected":"")+'>'+esc(a===OWNER ? "اغتراب" : a)+'</option>'; }).join("");
         $("#libTopic").innerHTML = '<option value="all">كلّ الموضوعات</option>' + TOPICS.map(function(tp){
@@ -2580,6 +2626,7 @@
         $("#ownToggle").setAttribute("aria-pressed", state.ownOnly ? "true" : "false");
         $("#libSearch").value = state.query;
       }
+      function hayOf(t){ if (!t._hay) t._hay = norm(t.title+" "+t.author+" "+t.body+" "+t.topics.join(" ")); return t._hay; }
       function filteredTexts(){
         var nq = norm(state.query);
         return TEXTS.filter(function(t){
@@ -2588,7 +2635,7 @@
           if (state.topic!=="all" && t.topics.indexOf(state.topic)<0) return false;
           if (state.ownOnly && !t.own) return false;
           if (nq){
-            var hay = norm(t.title+" "+t.author+" "+t.body+" "+t.topics.join(" "));
+            var hay = hayOf(t);
             var ok = nq.split(/\s+/).every(function(term){ return hay.indexOf(term)>-1; });
             if (!ok) return false;
           }
@@ -2598,13 +2645,17 @@
       var libList = [], libShown = 0;
       function libAppendMore(){
         if (libShown >= libList.length) return;
-        var next = libList.slice(libShown, libShown + 60);
+        var next = libList.slice(libShown, libShown + 30);
         libShown += next.length;
         $("#libGrid").insertAdjacentHTML("beforeend", next.map(function(t){ return cardHTML(t,false); }).join(""));
         syncFavUI();
       }
       var libObs = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){ if (es[0] && es[0].isIntersecting) libAppendMore(); }, { rootMargin: "700px" }) : null;
+      var libKey = "";
       function renderLibrary(){
+        var key = [state.door,state.author,state.topic,state.ownOnly,state.query,TEXTS.length].join("|");
+        if (key === libKey && $("#libGrid").children.length){ fillFilters(); syncFeelMusic(); return; }
+        libKey = key;
         fillFilters();
         var list = filteredTexts();
         var title = "المكتبة الأدبية", kicker = "كلّ النصوص في مكان واحد";
@@ -2621,7 +2672,7 @@
         if (state.topic!=="all" && FEEL_COLORS[state.topic]){ grid.classList.add("feel-mode"); grid.style.setProperty("--feel", FEEL_COLORS[state.topic]); view.classList.add("bg-feel"); view.style.setProperty("--feel", FEEL_COLORS[state.topic]); }
         else if (state.door!=="all" && DOORS[state.door]){ grid.classList.add(DOORS[state.door].cls); view.classList.add("bg-"+state.door); }
         $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
-        libList = list; libShown = Math.min(60, list.length);
+        libList = list; libShown = Math.min(24, list.length);
         $("#libGrid").innerHTML = list.length ? libList.slice(0, libShown).map(function(t){ return cardHTML(t,false); }).join("")
           : '<p class="empty-note" style="grid-column:1/-1">لا نصوص بهذه التصفية بعد — وسّع البحث أو أعد تعيين المرشّحات.</p>';
         syncFavUI();
@@ -2749,7 +2800,7 @@
       }
       function bookCountWord(n){ return n === 1 ? "كتاب واحد" : n === 2 ? "كتابان" : n <= 10 ? n + " كتب" : n + " كتابًا"; }
       function loadBooks(){
-        if (BOOKS){ renderBooks(); renderAdminBooks(); renderBandCovers(); return; }
+        if (BOOKS){ if (!loadBooks.done){ loadBooks.done = true; renderBooks(); renderAdminBooks(); renderBandCovers(); } return; }
         if (booksLoading) return;
         booksLoading = true;
         fetch("books.json", { cache: "no-cache" })
@@ -3220,7 +3271,7 @@
       function nashCountWord(n){ return n === 1 ? "أنشودة واحدة" : n === 2 ? "أنشودتان" : n <= 10 ? n + " أناشيد" : n + " أنشودة"; }
       var NASH_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M17.6 3.4v7.4"/><circle cx="15.7" cy="10.8" r="1.9"/><path d="M17.6 3.4c.9.1 1.7.6 2.2 1.5"/></svg>';
       function loadAnasheed(){
-        if (NASH){ renderAnasheed(); renderAdminAnasheed(); return; }
+        if (NASH){ if (!loadAnasheed.done){ loadAnasheed.done = true; renderAnasheed(); renderAdminAnasheed(); } return; }
         if (nashLoading) return;
         nashLoading = true;
         fetch("anasheed.json", { cache: "no-cache" })
@@ -3612,13 +3663,21 @@
           if (a.closest(".bottomnav")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="bookreader" && a.getAttribute("data-nav")==="books"));
         });
         window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
-        if (v==="library") renderLibrary();
-        if (v==="books") loadBooks();
-        if (v==="anasheed") loadAnasheed();
-        if (v==="zad") loadZad();
-        if (v==="videos") loadVideos();
-        if (v==="favorites") renderFavorites();
-        if (v==="admin") renderAdmin();
+        var renderNow = function(){
+          if (state.view!==v) return;
+          if (v==="library") renderLibrary();
+          if (v==="books") loadBooks();
+          if (v==="anasheed") loadAnasheed();
+          if (v==="zad") loadZad();
+          if (v==="videos") loadVideos();
+          if (v==="favorites") renderFavorites();
+          if (v==="admin") renderAdmin();
+          observeRise();
+        };
+        if ((v==="zad"||v==="anasheed") && !showViewCore.decoded){ showViewCore.decoded = true;
+          ["images/zad-ultra.webp","images/anasheed-ultra.webp"].forEach(function(src){ var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function(){}); }); }
+        if (window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(renderNow); });
+        else renderNow();
         observeRise();
         syncFeelMusic();
       }
@@ -3656,7 +3715,7 @@
         }
         if (p.view === "library" && p.lib){ state.door = p.lib.door; state.topic = p.lib.topic; state.author = p.lib.author; state.ownOnly = p.lib.ownOnly; state.query = p.lib.query; }
         navBusy = true; showViewCore(p.view); navBusy = false;
-        setTimeout(function(){ window.scrollTo(0, p.y || 0); }, 40);
+        setTimeout(function(){ window.scrollTo(0, p.y || 0); }, 140);
         updateBackBtn();
       }
       var bbEl = document.getElementById("backBtn");
@@ -3865,9 +3924,11 @@
       function renderLibrarySoft(){
         var list = filteredTexts();
         $("#libCount").textContent = list.length ? ("عدد النصوص: "+list.length) : "";
-        $("#libGrid").innerHTML = list.length ? list.map(function(t){ return cardHTML(t,false); }).join("")
+        libList = list; libShown = Math.min(24, list.length);
+        $("#libGrid").innerHTML = list.length ? libList.slice(0, libShown).map(function(t){ return cardHTML(t,false); }).join("")
           : '<p class="empty-note" style="grid-column:1/-1">لا نصوص تطابق بحثك — جرّب كلمة أخرى.</p>';
         syncFavUI();
+        if (libObs){ libObs.disconnect(); var snt = $("#libSentinel"); if (snt) libObs.observe(snt); }
       }
 
       /* topbar on scroll */
@@ -7699,7 +7760,7 @@ document.addEventListener("click", function(e){
       function loadZad(){
         var box = document.getElementById("zadBox"); if (!box) return;
         if (!navBusy){ zadScreen = { name: "home" }; zadStack.length = 0; }
-        if (ZAD){ zadRender(); return; }
+        if (ZAD){ if (zadScreen.name==="home" && box.querySelector(".zad-card")) return; zadRender(); return; }
         if (ZAD_LOADING) return;
         ZAD_LOADING = true;
         box.innerHTML = '<p class="zad-note">جارٍ فتح زاد القلوب…</p>';
