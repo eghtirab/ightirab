@@ -945,7 +945,7 @@
       .book-frame{ width:100%; height:60vh; border:1px solid var(--line); border-radius:10px; background:#fff; }
       .pdf-box{ width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; overflow:hidden; }
       .pdf-box[hidden]{ display:none; }
-      .pdf-canvas{ display:block; width:100%; height:auto; background:#fff; }
+      .pdf-canvas{ display:block; width:100%; height:auto; background:#fff; direction:ltr; }
       .pdf-loading{ display:flex; align-items:center; justify-content:center; gap:.6rem; color:#5A4A22; background:#FBF6E9; font-size:.95rem; padding:2.6rem 1rem; text-align:center; }
       .pdf-loading[hidden]{ display:none; }
       .pdf-spin{ width:20px; height:20px; border-radius:50%; border:3px solid rgba(160, 124, 44, .3); border-top-color:#A07C2C; animation:pdfSpin .8s linear infinite; flex:none; }
@@ -2513,6 +2513,12 @@
           cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
           cv.style.height = (vp.height / dpr) + "px";
           var ctx = cv.getContext("2d");
+          /* The page is dir=rtl and a canvas inherits that direction:
+             PDF.js hands the browser pre-shaped glyph runs in visual order,
+             and an RTL canvas re-orders them, scattering the letters of
+             digital (text) books. Scanned pages are images, so they looked
+             fine. Force LTR text direction for the PDF canvas only. */
+          try { ctx.direction = "ltr"; } catch (e) {}
           return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
             if (token !== pdfToken) return;
             if (loading) loading.hidden = true;
