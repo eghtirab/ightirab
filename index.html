@@ -619,6 +619,35 @@
         .install-sheet{ border-bottom:1px solid var(--line); border-radius:24px 24px 0 0; }
       }
 
+
+      /* Instagram in-app-browser notice: only for visitors inside Instagram */
+      .ig-notice{
+        position:fixed; z-index:65; inset-inline:.65rem; bottom:calc(4.75rem + env(safe-area-inset-bottom));
+        max-width:460px; margin-inline:auto; box-sizing:border-box;
+        background:linear-gradient(165deg, color-mix(in srgb, var(--surface2) 96%, transparent), color-mix(in srgb, var(--bg2) 97%, transparent));
+        border:1px solid color-mix(in srgb, var(--gold) 62%, transparent); border-radius:15px;
+        box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(249,215,137,.16);
+        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+        padding:.55rem .85rem .65rem; color:var(--ink);
+        animation:igNoticeIn .45s cubic-bezier(.32,.72,.24,1) both;
+      }
+      .ig-notice::before{ content:""; position:absolute; inset:4px; border:1px solid rgba(208,161,72,.28); border-radius:11px; pointer-events:none; }
+      .ig-notice.leaving{ opacity:0; transform:translateY(14px); transition:opacity .3s ease, transform .3s ease; pointer-events:none; }
+      @keyframes igNoticeIn{ from{ opacity:0; transform:translateY(22px); } to{ opacity:1; transform:none; } }
+      .ig-notice-head{ display:flex; align-items:flex-start; gap:.5rem; position:relative; }
+      .ig-notice-dia{ width:7px; height:7px; flex:none; margin-top:.5rem; transform:rotate(45deg);
+        background:linear-gradient(135deg,#f9e3a1,var(--gold)); box-shadow:0 0 9px rgba(249,186,38,.55); }
+      .ig-notice h3{ font-family:var(--font-art); font-size:1.04rem; font-weight:700; letter-spacing:.01em; line-height:1.55; margin:0; color:var(--ivory); flex:1; }
+      .ig-notice-x{ background:transparent; border:1px solid var(--line); color:var(--ink); border-radius:50%;
+        width:1.9rem; height:1.9rem; font-size:.78rem; cursor:pointer; flex:none; line-height:1; padding:0; }
+      .ig-notice-x:hover{ border-color:var(--gold); }
+      .ig-notice p{ margin:.15rem 0 .55rem; padding-inline-start:1rem; color:var(--ink-soft);
+        font-family:var(--font-lit); font-size:1rem; line-height:1.8; position:relative; }
+      .ig-notice-actions{ display:grid; grid-template-columns:1fr 1.55fr; gap:.45rem; padding-inline-start:1rem; position:relative; }
+      .ig-notice-actions .btn{ min-height:2.5rem; padding:.28rem .5rem; font-family:var(--font-lit); font-weight:700; font-size:.95rem; justify-content:center; text-align:center; white-space:normal; line-height:1.45; }
+      .ig-notice :focus-visible{ outline:2px solid var(--gold-w); outline-offset:3px; }
+      @media (min-width:821px){ .ig-notice{ bottom:1.4rem; } }
+
       .privacy-overlay{ position:fixed; inset:0; z-index:95; background:rgba(1, 14, 24, .62); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; padding:1rem; }
       .privacy-overlay.open{ display:flex; }
       .privacy-box{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:18px; max-width:520px; width:100%; padding:1.8rem; box-shadow:var(--shadow); max-height:86svh; overflow:auto; }
@@ -3868,6 +3897,123 @@
           openInstallSheet();
         });
       })();
+
+      /* ---- Instagram in-app-browser notice ----
+         Shown ONLY inside Instagram's in-app browser, where some buttons
+         and features (install, share, downloads) cannot work. Appears
+         after the welcome box has been passed (or shortly after the page
+         settles when no welcome is due), never in admin mode, and snoozes
+         for 7 days once closed or once the link is copied. Downloading
+         the app also requires leaving Instagram first; the existing
+         install guidance sheet explains that honestly. */
+      (function(){
+        if (!/instagram/i.test(navigator.userAgent || "")) return;
+        var SNOOZE_KEY = "ightirab_ig_notice_snooze_until";
+        var SESSION_KEY = "ightirab_ig_notice_shown";
+        try {
+          if (sessionStorage.getItem(SESSION_KEY)) return;
+          var until = parseInt(localStorage.getItem(SNOOZE_KEY) || "0", 10);
+          if (until && Date.now() < until) return;
+        } catch(e){}
+        var shown = false, sawWelcomeBox = false, startedAt = Date.now();
+        function snooze(){
+          try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + 7 * 24 * 3600000)); } catch(e){}
+          try { sessionStorage.setItem(SESSION_KEY, "1"); } catch(e){}
+        }
+        function dismiss(el){
+          snooze();
+          if (!el) return;
+          el.classList.add("leaving");
+          setTimeout(function(){ el.remove(); }, 340);
+        }
+        function adminOn(){
+          var av = document.getElementById("view-admin");
+          return !!((av && av.classList.contains("on")) || document.body.classList.contains("adm-mode"));
+        }
+        function copyLink(btn, el){
+          function done(){
+            toast("تم نسخ الرابط — الصقه في متصفحك");
+            dismiss(el);
+          }
+          function fallback(){
+            var ta = document.createElement("textarea");
+            ta.value = INSTALL_URL;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch(e){ toast("تعذّر النسخ تلقائيًا — انسخ الرابط من الإرشادات"); }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(INSTALL_URL).then(done, fallback);
+          } else fallback();
+        }
+        function show(){
+          if (shown || adminOn()) return;
+          shown = true;
+          try { sessionStorage.setItem(SESSION_KEY, "1"); } catch(e){}
+          var el = document.createElement("section");
+          el.className = "ig-notice";
+          el.id = "igNotice";
+          el.setAttribute("role", "status");
+          el.setAttribute("aria-label", "تنبيه عن التصفّح داخل إنستغرام");
+          el.innerHTML =
+            '<div class="ig-notice-head">' +
+              '<span class="ig-notice-dia" aria-hidden="true"></span>' +
+              '<h3>أنت تتصفّح داخل إنستغرام</h3>' +
+              '<button type="button" class="ig-notice-x" aria-label="إغلاق التنبيه">✕</button>' +
+            '</div>' +
+            '<p>بعض المزايا والأزرار قد لا تعمل هنا. للتجربة الكاملة افتح اغتراب في متصفحك، أو حمّل التطبيق من الصفحة بعد فتحها خارج إنستغرام.</p>' +
+            '<div class="ig-notice-actions">' +
+              '<button type="button" class="btn btn-gold" data-ig-copy="1">نسخ الرابط</button>' +
+              '<button type="button" class="btn btn-line" data-ig-how="1">كيف أفتحه خارج إنستغرام؟</button>' +
+            '</div>';
+          el.querySelector(".ig-notice-x").addEventListener("click", function(){ dismiss(el); });
+          el.querySelector("[data-ig-copy]").addEventListener("click", function(){ copyLink(this, el); });
+          el.querySelector("[data-ig-how]").addEventListener("click", function(){
+            dismiss(el);
+            openInstallSheet();
+          });
+          document.body.appendChild(el);
+          /* If admin mode is entered while visible, withdraw quietly. */
+          if (window.MutationObserver){
+            var obs = new MutationObserver(function(){
+              if (adminOn()){ obs.disconnect(); el.remove(); }
+              else if (!document.body.contains(el)) obs.disconnect();
+            });
+            obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+          }
+        }
+        function welcomeSettled(){
+          if (document.querySelector(".wel-box-wrap")){
+            sawWelcomeBox = true;
+            return false; /* never overlap the welcome box */
+          }
+          if (sawWelcomeBox) return true; /* shown and now passed */
+          try {
+            if (typeof welDone !== "undefined" && welDone) return true;
+            if (typeof welCfg !== "undefined" && welCfg &&
+                typeof welDue === "function" && !welDue(welCfg)) return true;
+          } catch(e){}
+          /* Welcome config never arrived: after 6s no box can be pending
+             on load; if one appears later it layers above this notice. */
+          return Date.now() - startedAt > 6000;
+        }
+        function poll(){
+          if (shown) return;
+          if (adminOn()) return; /* owner device: never nag */
+          if (welcomeSettled()){
+            setTimeout(function(){
+              if (!document.querySelector(".wel-box-wrap")) show();
+              else setTimeout(poll, 500);
+            }, sawWelcomeBox ? 650 : 0);
+            return;
+          }
+          setTimeout(poll, 400);
+        }
+        setTimeout(poll, 1900);
+      })();
+
       $("#privacyClose").addEventListener("click", function(){ $("#privacyOverlay").classList.remove("open"); });
       $("#privacyOverlay").addEventListener("click", function(e){ if (e.target===this) this.classList.remove("open"); });
 
