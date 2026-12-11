@@ -90,7 +90,7 @@
       ".story-seg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}",
       ".story-seg button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-soft);border-radius:12px;padding:.55rem .25rem;font-family:var(--font-ui);font-size:.86rem;font-weight:700;cursor:pointer;line-height:1.45;min-width:0}",
       ".story-seg button.on{background:rgba(233,205,138,.16);border-color:rgba(233,205,138,.75);color:#E9CD8A}",
-      ".story-track-list{display:grid;gap:.4rem;margin:.4rem 0 .65rem}",
+      ".story-track-list{display:grid;gap:.4rem;margin:.4rem 0 .65rem;max-height:15.5rem;overflow-y:auto;padding-inline-end:.15rem}",
       ".story-track{display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;text-align:right;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--ink);border-radius:12px;padding:.55rem .7rem;font-family:var(--font-ui);cursor:pointer}",
       ".story-track.on{border-color:rgba(233,205,138,.8);background:rgba(233,205,138,.13);color:#E9CD8A}",
       ".story-track small{color:var(--ink-soft);white-space:nowrap}",
@@ -144,7 +144,8 @@
           '<div class="fit-row"><span>مستوى الصوت</span><input type="range" id="storyVolume" min="0" max="100" step="1" value="70" aria-label="مستوى صوت الموسيقى" /><span class="story-range-val" id="storyVolumeVal">٧٠٪</span></div>' +
           '<p class="story-note">يُخفَّض الصوت تلقائياً في أول الفيديو وآخره. لا يُحمَّل أي مقطع إلا بعد اختيارك له.</p>' +
         '</div></div>' +
-      '<div class="card-ctl"><h4>جودة التصدير</h4>' +
+      '<div class="fit-row"><button type="button" class="card-more-btn" id="storyMoreOpts" aria-expanded="false" style="margin:0">المزيد من خيارات الفيديو</button></div>' +
+      '<div class="card-ctl" id="storyQualityCtl" hidden><h4>جودة التصدير</h4>' +
         segHTML("جودة التصدير", [
           { k: "quality", v: "720", label: "720×1280 — أخف" },
           { k: "quality", v: "1080", label: "1080×1920 — عالية" }
@@ -789,6 +790,7 @@
         if (item) chooseTrack({ kind: "nasheed", id: String(item.id), title: item.title, file: item.file, dur: item.dur || 0 });
         return;
       }
+      if (e.target.id === "storyMoreOpts") { var qc = $("#storyQualityCtl"); if (qc) { qc.hidden = !qc.hidden; e.target.setAttribute("aria-expanded", qc.hidden ? "false" : "true"); e.target.textContent = qc.hidden ? "المزيد من خيارات الفيديو" : "عرض أقل"; } return; }
       if (e.target.id === "storyAnasheedRetry") { loadAnasheed().catch(function () {}); return; }
       if (e.target.closest("#storyExportBtn")) {
         exportClip().catch(function (err) { setExportUI(false, 0, ""); B.toast(err.message || "تعذّر إنشاء الفيديو"); });
@@ -805,7 +807,7 @@
       if (e.target.closest("#storyShareBtn")) {
         var file = resultFile(); if (!file) return;
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: "اغتراب" }).catch(function (err) {
+          navigator.share({ files: [file] }).catch(function (err) {
             if (!err || err.name !== "AbortError") B.toast("تعذّرت المشاركة — جرّب التنزيل");
           });
         } else {
@@ -951,6 +953,17 @@
       init();
       syncControls();
       return ensureFont().then(function () { drawPreview(); if (B.ensureLogo) B.ensureLogo().then(function () { drawPreview(); }); });
+    },
+    shareToStory: function () {
+      var file = resultFile(); if (!file) return false;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (err) {
+          if (!err || err.name !== "AbortError") B.toast("تعذّرت المشاركة — جرّب التنزيل");
+        });
+        return true;
+      }
+      B.toast("المشاركة المباشرة غير متاحة هنا — نزّل الفيديو ثم أضفه إلى الستوري من المعرض", 5200);
+      return true;
     },
     leaveMode: function () {
       inlineEditingKind = null;
