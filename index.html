@@ -892,6 +892,13 @@
       .card-action-primary{ display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
       .card-action-primary.single{ grid-template-columns:1fr; }
       .card-action-secondary{ display:grid; grid-template-columns:1fr 1fr; gap:.45rem; margin-top:.45rem; }
+      .card-action-story{ display:grid; grid-template-columns:1fr; margin-bottom:.5rem; }
+      .card-action-story .btn{ font-weight:700; }
+      .more-hidden{ display:none !important; }
+      .card-more-btn{ display:inline-flex; align-items:center; gap:.35rem; margin:.55rem 0 .15rem; padding:.42rem .95rem; border-radius:999px; border:1px solid rgba(216,164,65,.55); background:rgba(216,164,65,.08); color:var(--gold-w,#E9CD8A); font-family:var(--font-ui); font-size:.84rem; font-weight:700; cursor:pointer; }
+      .card-more-btn:active{ transform:scale(.97); }
+      .card-ctl{ background:rgba(255,255,255,.025); border:1px solid rgba(216,164,65,.14); border-radius:14px; padding:.7rem .8rem .8rem; margin:.65rem 0; }
+      .card-ctl h4{ margin:.1rem 0 .55rem !important; font-size:.92rem !important; color:var(--ink) !important; font-weight:700; }
       .card-action-secondary button{ font-size:.86rem; padding:.48rem .35rem; }
       .story-export-progress{ display:none; margin-top:.55rem; color:var(--ink-soft); font-size:.84rem; text-align:center; }
       .story-export-progress.on{ display:block; }
@@ -1824,7 +1831,7 @@
         <div class="card-panel" data-panel="text">
           <div class="card-ctl"><h4>الخط</h4><div class="font-grid" id="cardFonts"></div></div>
           <div class="card-ctl"><h4>لون النص</h4><div class="swatches" id="cardTextColors"></div></div>
-          <div class="card-ctl"><h4>نص البطاقة — يمكنك تعديله قبل التنزيل أو المشاركة</h4><textarea class="card-edit" id="cardEditText" rows="5" aria-label="نص البطاقة"></textarea><div class="fit-row"><button type="button" class="orn-chip" id="cfEditReset">استرجاع النص الأصلي</button></div><div class="fit-row"><span>اسم الكاتب</span><input type="text" class="card-edit-author" id="cardEditAuthor" aria-label="اسم الكاتب" placeholder="اتركه فارغًا لإخفاء الاسم من البطاقة" /></div></div>
+          <div class="card-ctl"><h4>نص البطاقة</h4><div class="fit-row"><button type="button" class="card-more-btn" id="cardTextEditToggle" aria-expanded="false" style="margin:0">تعديل النص والكاتب يدوياً</button></div><div id="cardTextEditBody" hidden><textarea class="card-edit" id="cardEditText" rows="5" aria-label="نص البطاقة"></textarea><div class="fit-row"><button type="button" class="orn-chip" id="cfEditReset">استرجاع النص الأصلي</button></div><div class="fit-row"><span>اسم الكاتب</span><input type="text" class="card-edit-author" id="cardEditAuthor" aria-label="اسم الكاتب" placeholder="اتركه فارغًا لإخفاء الاسم من البطاقة" /></div></div></div>
           <div class="card-ctl"><h4>حجم الخط</h4><div class="fit-row"><span>حجم الخط</span><input type="range" id="cfSize" min="50" max="160" step="1" value="100" aria-label="حجم الخط" /><span id="cfSizeVal">١٠٠٪</span></div></div>
           <div class="card-ctl" id="cardFitCtl" hidden>
             <h4>النص الطويل</h4>
@@ -1855,6 +1862,9 @@
         </div>
         <div class="card-actions" id="cardActions">
           <div id="cardImageActions">
+            <div class="card-action-story">
+              <button type="button" class="btn btn-gold cardStoryShareBtn">مشاركة إلى ستوري إنستغرام</button>
+            </div>
             <div class="card-action-primary">
               <button type="button" class="btn btn-gold" id="cardDlBtn">تنزيل الصورة</button>
               <button type="button" class="btn btn-luxe" id="cardShareImgBtn">مشاركة الصورة</button>
@@ -1865,6 +1875,9 @@
             </div>
           </div>
           <div id="cardVideoActions" hidden>
+            <div class="card-action-story">
+              <button type="button" class="btn btn-gold cardStoryShareBtn">مشاركة إلى ستوري إنستغرام</button>
+            </div>
             <div class="card-action-primary single">
               <button type="button" class="btn btn-gold" id="storyExportBtn">إنشاء فيديو الستوري</button>
             </div>
@@ -5912,7 +5925,7 @@
         $$("#cardTextColors .swatch").forEach(function(el,i){ el.classList.toggle("on", !!CARD_TEXTCOLORS[i] && CARD_TEXTCOLORS[i].v === (cardState.ink || "")); });
         $$("#cardFonts .font-chip").forEach(function(el,i){ el.classList.toggle("on", i===cardState.font); });
         $$("#cardFrames .font-chip").forEach(function(el){ el.classList.toggle("on", el.getAttribute("data-frv") === (cardState.frame == null ? "" : cardState.frame)); });
-        var pg = $("#cardPlaceGrid"); if (pg) pg.innerHTML = PLACEABLE_ORNS.map(function(p){ return placeThumbHTML(p); }).join("");
+        var pg = $("#cardPlaceGrid"); if (pg){ pg.innerHTML = PLACEABLE_ORNS.map(function(p){ return placeThumbHTML(p); }).join(""); if (pg.getAttribute("data-more-limit")) applyCardMore(pg); }
         $$("#cardOrns .orn-thumb").forEach(function(el,i){
           el.classList.toggle("on", i===cardState.orn);
           var o = ORN_PRESETS[i]; if (!o) return;
@@ -5939,6 +5952,54 @@
           + '<span class="ot-corner br" style="color:'+C.sub+'">'+cg+'</span><span class="ot-corner bl" style="color:'+C.sub+'">'+cg+'</span>'
           + '<span class="ot-div" style="color:'+C.sub+'">'+ornDividerHTML(o.d, C.sub)+'</span></button>';
       }
+      /* ترتيب الاستوديو: إظهار تدريجي — صف صغير مرتب افتراضياً،
+         وبقية الخيارات خلف زر «المزيد…». لا يُحذف أي خيار، والخيار
+         المحدد حالياً يبقى ظاهراً دائماً حتى وهو مطوي. */
+      function applyCardMore(box){
+        if (!box) return;
+        var limit = +box.getAttribute("data-more-limit") || 0;
+        var expanded = box.getAttribute("data-more-open") === "1";
+        var kids = Array.prototype.slice.call(box.children);
+        var shown = 0;
+        kids.forEach(function(el){
+          var keep = expanded || shown < limit || el.classList.contains("on");
+          el.classList.toggle("more-hidden", !keep);
+          if (keep && !expanded) shown++;
+        });
+        var btn = box.parentNode ? box.parentNode.querySelector('[data-more-for="' + box.id + '"]') : null;
+        if (btn){
+          btn.textContent = expanded ? "عرض أقل" : box.getAttribute("data-more-label");
+          btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+          btn.hidden = kids.length <= limit;
+        }
+      }
+      function setupCardMore(id, limit, label){
+        var box = document.getElementById(id); if (!box) return;
+        box.setAttribute("data-more-limit", limit);
+        box.setAttribute("data-more-label", label);
+        if (!box.getAttribute("data-more-open")) box.setAttribute("data-more-open", "0");
+        var btn = box.parentNode.querySelector('[data-more-for="' + id + '"]');
+        if (!btn){
+          btn = document.createElement("button");
+          btn.type = "button"; btn.className = "card-more-btn";
+          btn.setAttribute("data-more-for", id);
+          btn.setAttribute("aria-expanded", "false");
+          box.parentNode.insertBefore(btn, box.nextSibling);
+          btn.addEventListener("click", function(){
+            box.setAttribute("data-more-open", box.getAttribute("data-more-open") === "1" ? "0" : "1");
+            applyCardMore(box);
+          });
+        }
+        applyCardMore(box);
+      }
+      function setupStudioDeclutter(){
+        setupCardMore("cardSwatches", 10, "المزيد من الألوان");
+        setupCardMore("cardTextColors", 7, "المزيد من ألوان النص");
+        setupCardMore("cardFonts", 6, "المزيد من الخطوط");
+        setupCardMore("cardFrames", 4, "المزيد من الإطارات");
+        setupCardMore("cardOrns", 12, "المزيد من الزخارف");
+        setupCardMore("cardPlaceGrid", 6, "المزيد من الزخارف الحرّة");
+      }
       function openCardStudio(t){
         ensureCardLogo();
         if (typeof exitCardInlineEdit === "function") exitCardInlineEdit();
@@ -5954,6 +6015,7 @@
         var eax = $("#cardEditAuthor"); if (eax) eax.value = cardAttrib(t) || "";
         $$(".card-tabs [data-ctab]").forEach(function(b, bi){ b.classList.toggle("on", bi === 0); b.setAttribute("aria-selected", bi === 0 ? "true" : "false"); });
         $$(".card-panel").forEach(function(pn, pi){ pn.classList.toggle("on", pi === 0); });
+        setupStudioDeclutter();
         var fctl = $("#cardFitCtl"); if (fctl) fctl.hidden = !(cardBodyText(t).length > 330);
         var rpos = $("#cfPos"); if (rpos) rpos.value = 0; syncFitUI();
         renderCardPreview();
@@ -6994,20 +7056,22 @@
           ctx.restore();
         });
       }
-      async function renderCardCanvas(){
+      async function renderCardCanvas(story){
         var F = CARD_FONTS[cardState.font] || CARD_FONTS[0];
         await loadCardFont(cardState.font);
         await ensureCardLogo();
         if (document.fonts && document.fonts.load){ try { await document.fonts.load(F.w + " 60px '" + F.f + "'"); await document.fonts.load("400 44px '" + F.f + "'"); } catch(e){} }
         var C = CARD_COLORS[cardState.color], O = effOrn();
-        var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var W = 1080, H = story ? 1920 : 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         var ctx = cv.getContext("2d");
         var fam = "'" + F.f + "', serif";
         var body = cardShownText(), size = 57, lines = [];
-        while (true){ ctx.font = F.w + " " + size + "px " + fam; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= H-460 || size <= 30) break; size -= 3; }
+        var fitH = story ? H-620 : H-460;
+        while (true){ ctx.font = F.w + " " + size + "px " + fam; lines = wrapLines(ctx, body, W-230); if (lines.length * size * 1.95 <= fitH || size <= 30) break; size -= 3; }
         var fp = (cardState.fpct || 100) / 100;
         if (fp !== 1){ size = Math.max(24, Math.min(76, Math.round(size * fp))); ctx.font = F.w + " " + size + "px " + fam; lines = wrapLines(ctx, body, W-230); }
-        if (lines.length * size * 1.95 > H-460){ H = Math.ceil(lines.length * size * 1.95) + 460; cv.height = H; }
+        if (story){ while (lines.length * size * 1.95 > fitH && size > 24){ size -= 2; ctx.font = F.w + " " + size + "px " + fam; lines = wrapLines(ctx, body, W-230); } }
+        else if (lines.length * size * 1.95 > H-460){ H = Math.ceil(lines.length * size * 1.95) + 460; cv.height = H; }
         var gr = ctx.createLinearGradient(0,0,W*.35,H); gr.addColorStop(0,C.g[0]); gr.addColorStop(.55,C.g[1]); gr.addColorStop(1,C.g[2]);
         ctx.fillStyle = gr; ctx.fillRect(0,0,W,H);
         drawCardBgPhoto(ctx, W, H);
@@ -7026,7 +7090,7 @@
         if (isNewDivider && auth){ ctx.save(); ctx.translate(ox, 0); drawDividerArt(ctx, O.d, C.sub, W, y + 2); ctx.restore(); y += 108; }
         else if (dv && auth){ ctx.font = "34px " + fam; ctx.fillStyle = C.sub; ctx.fillText(dv, W/2 + ox, y + 26); y += 74; }
         if (auth){ ctx.font = "400 42px " + fam; ctx.fillStyle = C.sub; ctx.fillText("— " + auth, W/2 + ox, y + 44); }
-        drawPlacedOrns(ctx, W, 1350, C.sub);
+        drawPlacedOrns(ctx, W, story ? H : 1350, C.sub);
         drawCardLogo(ctx, W, H);
         return cv;
       }
@@ -7137,6 +7201,32 @@
           downloadCard(blob);
         }, "image/png");
       }
+      /* مشاركة إلى ستوري إنستغرام: صورة عمودية 1080×1920 بنفس تصميم
+         البطاقة والشعار الدائم، وتُشارك كملف فقط — بدون نص أو رابط أو
+         عنوان، لأن إرفاق نص يجعل إنستغرام يعاملها كرسالة/ريل لا ستوري.
+         في وضع الفيديو يُشارك فيديو الستوري المُنشأ كملف فقط كذلك. */
+      async function shareToInstagramStory(){
+        if (cardState.mode === "video"){
+          var eng = window.IghtirabStoryVideo;
+          if (eng && eng.shareToStory && eng.shareToStory()) return;
+          toast("أنشئ فيديو الستوري أولاً بزر «إنشاء فيديو الستوري»، ثم اضغط المشاركة إلى الستوري", 4200);
+          return;
+        }
+        var cv; try { cv = await renderCardCanvas(true); } catch(e){ toast("تعذّر تجهيز صورة الستوري"); return; }
+        showCardResult(cv);
+        cv.toBlob(async function(blob){
+          if (!blob){ toast("تعذّر تجهيز صورة الستوري"); return; }
+          var file = new File([blob], "ightirab-story-" + (cardState.t ? cardState.t.id : "card") + ".png", { type:"image/png" });
+          if (navigator.canShare && navigator.canShare({ files:[file] })){
+            try { await navigator.share({ files:[file] }); return; }
+            catch(e){ if (e && e.name === "AbortError") return; }
+          }
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name;
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+          toast("حُفظت صورة الستوري على جهازك — افتح إنستغرام وأضفها من المعرض إلى الستوري", 5200);
+        }, "image/png");
+      }
       function downloadCard(blob){
         if (blob){ var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = cardFileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400); return; }
         renderCardCanvas().then(function(cv){ showCardResult(cv); if (window.IghtirabNative && IghtirabNative.saveImage){ try { IghtirabNative.saveImage(cv.toDataURL("image/png"), cardFileName()); toast("تم تنزيل الصورة"); return; } catch(e){} } cv.toBlob(function(b){ downloadCard(b); }, "image/png"); }).catch(function(){ toast("تعذّر تجهيز الصورة"); });
@@ -7165,6 +7255,8 @@ document.addEventListener("click", function(e){
         if (modeBtn){ setCardMode(modeBtn.getAttribute("data-card-mode-btn")); return; }
         if (e.target.closest("#cardDlBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); downloadCard(null); return; }
         if (e.target.closest("#cardShareImgBtn")){ toast("جارٍ تجهيز صورة البطاقة…"); shareCardImage(); return; }
+        if (e.target.closest("#cardTextEditToggle")){ var tb = $("#cardTextEditBody"); if (tb){ tb.hidden = !tb.hidden; e.target.closest("#cardTextEditToggle").setAttribute("aria-expanded", tb.hidden ? "false" : "true"); e.target.closest("#cardTextEditToggle").textContent = tb.hidden ? "تعديل النص والكاتب يدوياً" : "إخفاء التعديل اليدوي"; } return; }
+        if (e.target.closest(".cardStoryShareBtn")){ if (cardState.mode !== "video") toast("جارٍ تجهيز صورة الستوري…"); shareToInstagramStory(); return; }
         if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
         if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = (cardState.text != null ? cardState.text : t.body) + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
       });
