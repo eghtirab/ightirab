@@ -3675,6 +3675,7 @@
       var welDone = false, welPlaying = false, welCfgPromise = null, welLastTry = 0;
       var welDbg = /weldebug/.test(location.hash || "");
       var welDbgEl = null, welCtx = null, welFreshTried = false;
+      var welFreshNeeded = false, welCtxRetryAt = 0, welFreshAt = 0, welTouchDown = false;
       function welLog(m){
         if (!welDbg) return;
         try {
@@ -3690,7 +3691,9 @@
           welDbgEl.textContent += new Date().toISOString().slice(11,19) + " " + m +
             " | view=" + (typeof state !== "undefined" ? state.view : "?") + " admMode=" + adm + " token=" + tok +
             " cfg=" + (welCfg ? "loaded" : "null") + " due=" + (welCfg ? welDue(welCfg) : "-") +
-            " done=" + welDone + " playing=" + welPlaying + "\n";
+            " done=" + welDone + " playing=" + welPlaying +
+            " ua=" + (navigator.userActivation ? navigator.userActivation.isActive : "?") +
+            " ctx=" + (welCtx ? welCtx.state : "none") + "\n";
           welDbgEl.scrollTop = welDbgEl.scrollHeight;
         } catch(e){}
       }
@@ -3699,7 +3702,17 @@
           var AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
           if (!welCtx) welCtx = new AC();
-          if (welCtx.state === "suspended") welCtx.resume();
+          if (welCtx.state === "suspended"){
+            var pr = welCtx.resume();
+            if (pr && pr.then) pr.then(function(){
+              welLog("ctx resume resolved");
+              var now = Date.now();
+              if (!welDone && !welPlaying && welGestureSeen && now - welCtxRetryAt >= 300){
+                welCtxRetryAt = now;
+                welTryPlay();
+              }
+            }, function(e){ welLog("ctx resume REJECTED " + (e && e.name)); });
+          }
         } catch(e){}
       }
       function welDefaultCfg(){ return { enabled: true, cooldownHours: 3, clip: null }; }
@@ -3800,6 +3813,7 @@
         if (!welDue(welCfg)){ welEligible = false; welLog("try: not due (cooldown/disabled/no clip)"); return; }
         welEligible = true;
         welUnlockAudio(); /* WebView: unlock audio inside the gesture itself */
+        if (welFreshNeeded && Date.now() - welFreshAt >= 5000){ welFreshNeeded = false; welFreshAt = Date.now(); welAudio = null; welLog("fresh element created synchronously in gesture"); }
         var a = welPrepare(welCfg);
         if (!a.paused && !a.ended){ welLog("try: already playing"); return; }
         var p;
@@ -3809,6 +3823,7 @@
           welLog("play() REJECTED " + (err && err.name) + ": " + (err && err.message));
           /* Some WebViews refuse an element created/loaded before the
              gesture. Retry once with a FRESH element made right now. */
+          welFreshNeeded = true;
           if (!welFreshTried && !welDone){
             welFreshTried = true;
             try {
@@ -3824,6 +3839,9 @@
       }
       var welRetryPending = false;
       function welGesture(e){
+        if (e && e.type === "scroll" && (e.target !== document || !welTouchDown)) return;
+        if (e && (e.type === "touchstart" || e.type === "pointerdown")) welTouchDown = true;
+        if (e && (e.type === "touchend" || e.type === "touchcancel")) welTouchDown = false;
         if (welDbg && e) welLog("gesture " + e.type + " on " + (e.target && (e.target.tagName + "." + String(e.target.className || "").slice(0,40))));
         if (welDone) return;
         /* Taps on admin controls themselves never start the clip (the tap
@@ -3834,7 +3852,7 @@
         var now = Date.now();
         /* Activation-complete events always try; continuous ones (touchmove/
            wheel) are throttled so attempts never spam. */
-        if (type === "click" || type === "touchend" || type === "pointerup" || type === "pointercancel" || type === "keydown" || now - welLastTry >= 200){
+        if (type === "click" || type === "touchend" || type === "pointerup" || type === "pointercancel" || type === "keydown" || now - welLastTry >= (type === "touchmove" || type === "scroll" ? 150 : 200)){
           welLastTry = now;
           welTryPlay();
         }
@@ -3881,7 +3899,7 @@
           .catch(function(){ welCfgPromise = null; return null; }); /* failed fetch never kills the feature: next press retries */
         return welCfgPromise;
       }
-      ["pointerdown", "touchstart", "pointerup", "pointercancel", "touchend", "click", "keydown", "wheel", "touchmove"].forEach(function(ev){
+      ["pointerdown", "touchstart", "pointerup", "pointercancel", "touchend", "click", "keydown", "wheel", "touchmove", "scroll"].forEach(function(ev){
         document.addEventListener(ev, welGesture, { passive: true, capture: true });
       });
       welFetchCfg(); /* tiny config early, so a due clip can pre-buffer before the first press */
