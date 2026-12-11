@@ -1046,7 +1046,79 @@
       .np-seek input[type="range"]{ flex:1; accent-color:var(--gold); min-width:0; }
       @media (max-width:560px){ .nash-player{ flex-wrap:wrap; } .np-seek{ flex:1 1 100%; order:9; } }
 .books-crumb .cnt{ color:var(--ink-soft); font-size:.9rem; }
-</style>
+
+      /* ===== زاد القلوب ===== */
+      .zad-band{ background:linear-gradient(160deg,#2b1a2b,#211620 55%,#1a1119); border-block:1px solid rgba(206,151,111,.35); }
+      .zad-band-in{ text-align:center; padding:2.2rem 1rem; }
+      .zad-band-sun{ color:#F1C9A4; font-size:1.7rem; line-height:1; text-shadow:0 0 18px rgba(241,201,164,.55); }
+      .zad-band-title{ color:#F5E7DD; font-family:var(--font-art,serif); font-size:2rem; margin:.4rem 0 .3rem; }
+      .zad-band-desc{ color:rgba(245,231,221,.78); max-width:34rem; margin:0 auto 1.1rem; line-height:1.9; }
+      .zad-btn{ background:linear-gradient(180deg,#dca87e,#CE976F 55%,#b57f57); color:#2a1608; border:1px solid rgba(241,201,164,.7); border-radius:999px; padding:.65rem 1.9rem; font-weight:800; font-family:var(--font-ui); cursor:pointer; display:inline-block; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.45); }
+      #view-zad{ background:radial-gradient(130% 55% at 50% -5%, #4A2738 0%, #2b1a2b 42%, #211620 78%); min-height:100vh; }
+      .zad-wrap{ max-width:760px; margin:0 auto; padding:1.2rem 1rem 6.5rem; color:#F5E7DD; }
+      .zad-head{ text-align:center; padding:1rem 0 .4rem; }
+      .zad-sun{ color:#F1C9A4; font-size:2rem; line-height:1; text-shadow:0 0 22px rgba(241,201,164,.6); }
+      .zad-title{ font-family:var(--font-art,serif); font-size:2.5rem; color:#F5E7DD; margin:.35rem 0 .2rem; text-shadow:0 2px 0 rgba(74,39,56,.9), 0 0 26px rgba(206,151,111,.25); }
+      .zad-sub{ color:rgba(245,231,221,.72); line-height:1.9; margin:0 auto; max-width:30rem; }
+      .zad-path{ display:flex; align-items:center; gap:.4rem; margin:1.2rem auto .4rem; max-width:520px; }
+      .zad-path .track{ flex:1; height:3px; border-radius:3px; background:linear-gradient(90deg,transparent,#CE976F,transparent); box-shadow:0 0 10px rgba(206,151,111,.5); }
+      .zad-path .node{ color:#F1C9A4; font-size:1.05rem; text-shadow:0 0 12px rgba(241,201,164,.7); }
+      .zad-path .node.moon{ color:#CE976F; }
+      .zad-search{ width:100%; box-sizing:border-box; margin:1rem 0; padding:.8rem 1.1rem; border-radius:999px; border:1px solid rgba(206,151,111,.45); background:rgba(74,39,56,.45); color:#F5E7DD; font-family:var(--font-ui); font-size:1rem; outline:none; }
+      .zad-search::placeholder{ color:rgba(245,231,221,.5); }
+      .zad-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.8rem; margin:1rem 0; }
+      @media (max-width:380px){ .zad-grid{ grid-template-columns:1fr 1fr; gap:.55rem; } }
+      .zad-card{ position:relative; text-align:right; cursor:pointer; border:1px solid rgba(206,151,111,.4); border-radius:18px; padding:1rem; color:#F5E7DD; font-family:var(--font-ui);
+        background:linear-gradient(155deg, rgba(74,39,56,.85), rgba(33,22,32,.92)); box-shadow:inset 0 1px 0 rgba(241,201,164,.28), 0 10px 24px rgba(0,0,0,.35); }
+      .zad-card:active{ transform:scale(.985); }
+      .zad-card .ic{ color:#CE976F; font-size:1.45rem; display:block; margin-bottom:.35rem; }
+      .zad-card h3{ margin:0 0 .25rem; font-size:1.05rem; color:#F5E7DD; }
+      .zad-card p{ margin:0; font-size:.82rem; color:rgba(245,231,221,.66); line-height:1.7; }
+      .zad-hero-card{ grid-column:1/-1; text-align:center; padding:1.3rem 1rem; background:linear-gradient(160deg,#4A2738,#2b1a2b 70%); border-color:rgba(241,201,164,.55); }
+      .zad-hero-card h3{ font-family:var(--font-art,serif); font-size:1.5rem; color:#F1C9A4; }
+      .zad-sec{ font-family:var(--font-art,serif); color:#F1C9A4; font-size:1.35rem; margin:1.6rem 0 .7rem; text-align:center; }
+      .zad-row{ position:relative; display:flex; align-items:center; gap:.7rem; width:100%; box-sizing:border-box; text-align:right; cursor:pointer; margin:0 0 .55rem;
+        border:1px solid rgba(206,151,111,.32); border-radius:14px; padding:.8rem 1rem; color:#F5E7DD; font-family:var(--font-ui); font-size:1rem;
+        background:linear-gradient(150deg, rgba(74,39,56,.6), rgba(33,22,32,.9)); box-shadow:inset 0 1px 0 rgba(241,201,164,.18); }
+      .zad-row .n{ margin-inline-start:auto; color:#CE976F; font-size:.8rem; white-space:nowrap; }
+      .zad-back{ background:none; border:1px solid rgba(206,151,111,.5); color:#F1C9A4; border-radius:999px; padding:.4rem 1.1rem; cursor:pointer; font-family:var(--font-ui); font-weight:700; margin-bottom:1rem; }
+      .zad-item{ position:relative; border:1px solid rgba(206,151,111,.38); border-radius:20px; padding:1.3rem 1.15rem 1rem; margin:0 0 1rem;
+        background:linear-gradient(165deg, rgba(74,39,56,.75), rgba(33,22,32,.96)); box-shadow:inset 0 1px 0 rgba(241,201,164,.25), 0 12px 28px rgba(0,0,0,.4); }
+      .zad-item h3{ color:#F1C9A4; font-family:var(--font-art,serif); margin:0 0 .6rem; font-size:1.2rem; text-align:center; }
+      .zad-text{ font-family:var(--font-text,serif); font-size:1.32rem; line-height:2.15; color:#F5E7DD; text-align:justify; margin:0; }
+      .zad-src{ color:rgba(241,201,164,.85); font-size:.85rem; margin:.8rem 0 0; line-height:1.8; }
+      .zad-virtue{ color:rgba(245,231,221,.68); font-size:.88rem; line-height:1.9; margin:.4rem 0 0; border-top:1px dashed rgba(206,151,111,.35); padding-top:.6rem; }
+      .zad-tools{ display:flex; align-items:center; gap:.6rem; margin-top:1rem; flex-wrap:wrap; }
+      .zad-count{ position:relative; border:0; cursor:pointer; font-family:var(--font-ui); font-weight:800; color:#2a1608; border-radius:999px; padding:.6rem 1.4rem;
+        background:linear-gradient(180deg,#dca87e,#CE976F 55%,#b57f57); box-shadow:0 6px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5); }
+      .zad-count.done{ background:linear-gradient(180deg,#F1C9A4,#e5b98d); }
+      .zad-tool{ background:rgba(74,39,56,.7); border:1px solid rgba(206,151,111,.45); color:#F1C9A4; border-radius:999px; padding:.5rem 1rem; cursor:pointer; font-family:var(--font-ui); font-weight:700; }
+      .zad-tool.on{ color:#211620; background:#CE976F; }
+      .zad-prog{ height:5px; border-radius:5px; background:rgba(74,39,56,.9); margin-top:.9rem; overflow:hidden; }
+      .zad-prog i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#CE976F,#F1C9A4); transition:width .25s; }
+      .zad-tasbeeh{ text-align:center; padding:1rem 0; }
+      .zad-bead{ width:210px; height:210px; margin:1.2rem auto; border-radius:50%; cursor:pointer; border:2px solid rgba(241,201,164,.65); color:#F5E7DD;
+        background:radial-gradient(circle at 35% 30%, #4A2738, #211620 72%); box-shadow:0 0 0 10px rgba(74,39,56,.45), 0 0 44px rgba(206,151,111,.35), inset 0 2px 14px rgba(241,201,164,.25);
+        font-family:var(--font-art,serif); }
+      .zad-bead:active{ transform:scale(.97); }
+      .zad-bead .word{ display:block; font-size:1.5rem; color:#F1C9A4; padding:0 1rem; }
+      .zad-bead .num{ display:block; font-size:2.6rem; font-weight:800; font-family:var(--font-ui); margin-top:.3rem; }
+      .zad-chips{ display:flex; gap:.5rem; flex-wrap:wrap; justify-content:center; margin:.8rem 0; }
+      .zad-chip{ border:1px solid rgba(206,151,111,.5); background:rgba(74,39,56,.6); color:#F5E7DD; border-radius:999px; padding:.45rem 1rem; cursor:pointer; font-family:var(--font-ui); font-weight:700; }
+      .zad-chip.on{ background:#CE976F; color:#211620; }
+      .zad-ayahs{ font-family:var(--font-text,serif); font-size:1.45rem; line-height:2.4; text-align:justify; color:#F5E7DD; }
+      .zad-ayahs .an{ color:#CE976F; font-size:1rem; }
+      .zad-note{ text-align:center; color:rgba(245,231,221,.55); font-size:.8rem; line-height:1.9; margin-top:2rem; }
+      .zad-adm{ display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.8rem; }
+      .zad-editor{ position:fixed; inset:0; z-index:200; background:rgba(20,12,19,.82); display:flex; align-items:flex-end; justify-content:center; }
+      .zad-editor-box{ width:min(640px,100%); max-height:92vh; overflow:auto; background:#2b1a2b; border:1px solid rgba(206,151,111,.55); border-radius:22px 22px 0 0; padding:1.2rem; color:#F5E7DD; box-sizing:border-box; }
+      .zad-editor-box h3{ font-family:var(--font-art,serif); color:#F1C9A4; margin:.2rem 0 1rem; text-align:center; }
+      .zad-editor-box label{ display:block; font-size:.85rem; color:rgba(245,231,221,.75); margin:.7rem 0 .3rem; }
+      .zad-editor-box input,.zad-editor-box textarea,.zad-editor-box select{ width:100%; box-sizing:border-box; background:#211620; border:1px solid rgba(206,151,111,.45); border-radius:12px; color:#F5E7DD; padding:.65rem .8rem; font-family:var(--font-ui); font-size:1rem; }
+      .zad-editor-box textarea{ min-height:130px; line-height:2; font-family:var(--font-text,serif); }
+      @media (max-width:560px){ .bottomnav button{ min-width:0; flex:1; padding:.35rem .1rem; font-size:.56rem; white-space:nowrap; } }
+
+    </style>
   </head>
   <body>
 
@@ -1062,6 +1134,7 @@
           <a href="#" class="navlink" data-nav="library">المكتبة</a>
           <a href="#" class="navlink" data-nav="books">كتبٌ من نور</a>
             <a href="#" class="navlink" data-nav="anasheed">أناشيد</a>
+          <a href="#" class="navlink" data-nav="zad">زاد القلوب</a>
           <a href="#" class="navlink" data-nav="qalami">بقلمي</a>
           <a href="#" class="navlink" data-nav="search">البحث</a>
           <button type="button" class="linklike" data-nav="favorites">المفضلة</button>
@@ -1175,6 +1248,15 @@
             <p class="nash-band-desc">أناشيدُ تُسمَع بالقلب قبل الأذن — أصواتٌ تُضيء ليالي الاغتراب وتُؤنس وحشة الطريق.</p>
             <a class="btn btn-gold" href="#" data-nav="anasheed">استمع الآن</a>
           </div>
+        </div>
+      </section>
+
+<section class="blk zad-band" id="zadBand">
+        <div class="wrap zad-band-in">
+          <div class="zad-band-sun" aria-hidden="true">☀</div>
+          <h2 class="zad-band-title">زاد القلوب</h2>
+          <p class="zad-band-desc">أذكارُ الصباح والمساء، وأدعيةٌ بحسب الحال، والمصحف كاملًا، وسُبحةٌ هادئة — زادُ قلبك في كلِّ وقت.</p>
+          <a class="zad-btn" href="#" data-nav="zad">ادخل زاد القلوب</a>
         </div>
       </section>
 
@@ -1347,6 +1429,10 @@
         <p class="vid-count" id="vidCount"></p>
         <div id="vidBox"><p class="empty-note">جارٍ تحميل الفيديوهات…</p></div>
       </div>
+    </main>
+
+<main class="view" id="view-zad">
+      <div class="zad-wrap"><div id="zadBox"><p class="zad-note">جارٍ فتح زاد القلوب…</p></div></div>
     </main>
 
 <main class="view" id="view-admin">
@@ -1611,6 +1697,7 @@
         <button type="button" data-nav="favorites"><span class="ic">♡</span>المفضلة</button>
         <button type="button" data-nav="books"><span class="ic">📖</span>الكتب</button>
         <button type="button" data-nav="anasheed"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em;vertical-align:-.12em"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/><path d="M17.6 3.4v7.4"/><circle cx="15.7" cy="10.8" r="1.9"/><path d="M17.6 3.4c.9.1 1.7.6 2.2 1.5"/></svg></span>أناشيد</button>
+        <button type="button" data-nav="zad"><span class="ic" style="color:#F1C9A4">☀</span>زاد القلوب</button>
         <button type="button" id="refreshBtn"><span class="ic">↻</span>تحديث</button>
       </nav>
     </div>
@@ -3164,6 +3251,7 @@
         if (v==="library") renderLibrary();
         if (v==="books") loadBooks();
         if (v==="anasheed") loadAnasheed();
+        if (v==="zad") loadZad();
         if (v==="videos") loadVideos();
         if (v==="favorites") renderFavorites();
         if (v==="admin") renderAdmin();
@@ -7015,6 +7103,304 @@ document.addEventListener("click", function(e){
         if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
         if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = (cardState.text != null ? cardState.text : t.body) + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
       });
+
+      /* ================= زاد القلوب ================= */
+      var ZAD = null, ZAD_LOADING = false, ZQ = null, ZQ_LOADING = false;
+      var zadScreen = { name: "home" };
+      var zadCounts = {};
+      var zadFavs = {};
+      try { zadFavs = JSON.parse(localStorage.getItem("ightirab_zad_favs") || "{}") || {}; } catch(e){ zadFavs = {}; }
+      function zadSaveFavs(){ try { localStorage.setItem("ightirab_zad_favs", JSON.stringify(zadFavs)); } catch(e){} }
+      function zadCats(){
+        var map = {}, order = [];
+        (ZAD.items || []).forEach(function(it){
+          if (!map[it.c]){ map[it.c] = { id: it.c, title: it.ct, items: [] }; order.push(map[it.c]); }
+          map[it.c].items.push(it);
+        });
+        order.forEach(function(c){ c.items.sort(function(a,b){ return (a.o||0)-(b.o||0); }); });
+        return order;
+      }
+      function zadCat(id){ var cs = zadCats(); for (var i=0;i<cs.length;i++) if (String(cs[i].id)===String(id)) return cs[i]; return null; }
+      function zadItem(id){ var a = ZAD.items || []; for (var i=0;i<a.length;i++) if (a[i].id===id) return a[i]; return null; }
+      function zadAdm(){ return (typeof admMode !== "undefined" && admMode); }
+      function loadZad(){
+        var box = document.getElementById("zadBox"); if (!box) return;
+        if (ZAD){ zadRender(); return; }
+        if (ZAD_LOADING) return;
+        ZAD_LOADING = true;
+        box.innerHTML = '<p class="zad-note">جارٍ فتح زاد القلوب…</p>';
+        fetch("zad.json", { cache: "no-cache" })
+          .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+          .then(function(j){ ZAD = { items: j.items || [], themes: j.themes || [] }; ZAD_LOADING = false; zadRender(); })
+          .catch(function(){ ZAD_LOADING = false; box.innerHTML = '<p class="zad-note">تعذّر تحميل زاد القلوب الآن — تحقّق من الاتصال ثم أعد الدخول إلى التبويب.</p>'; });
+      }
+      function zadGo(screen){ zadScreen = screen; zadRender(); window.scrollTo({ top: 0 }); }
+      function zadHead(){
+        return '<div class="zad-head"><div class="zad-sun" aria-hidden="true">☀</div>' +
+          '<h2 class="zad-title">زاد القلوب</h2>' +
+          '<p class="zad-sub">أذكارٌ وأدعيةٌ ومصحفٌ وسُبحة — زادُ قلبك في كلِّ وقت، بروح اغتراب.</p>' +
+          '<div class="zad-path" aria-hidden="true"><span class="node">☀</span><span class="track"></span><span class="node moon">☾</span></div></div>';
+      }
+      function zadAdmBtns(kind, id){
+        if (!zadAdm()) return "";
+        return '<span class="zad-adm"><button type="button" class="adm-edit-btn" data-zad-edit="' + kind + '" data-zad-id="' + esc(String(id)) + '">✎ تعديل</button>' +
+          '<button type="button" class="adm-del-btn" data-zad-del="' + kind + '" data-zad-id="' + esc(String(id)) + '">حذف</button></span>';
+      }
+      function zadRender(){
+        var box = document.getElementById("zadBox"); if (!box || !ZAD) return;
+        var s = zadScreen;
+        if (s.name === "home") box.innerHTML = zadHomeHTML();
+        else if (s.name === "cats") box.innerHTML = zadCatsHTML();
+        else if (s.name === "cat") box.innerHTML = zadCatHTML(s.id);
+        else if (s.name === "themes") box.innerHTML = zadThemesHTML();
+        else if (s.name === "theme") box.innerHTML = zadThemeHTML(s.id);
+        else if (s.name === "tasbeeh") box.innerHTML = zadTasbeehHTML();
+        else if (s.name === "quran") box.innerHTML = zadQuranHTML();
+        else if (s.name === "surah") box.innerHTML = zadSurahHTML(s.n);
+        else if (s.name === "favs") box.innerHTML = zadFavsHTML();
+        else if (s.name === "search") box.innerHTML = zadSearchHTML(s.q);
+        else box.innerHTML = zadHomeHTML();
+        zadBind(box);
+      }
+      function zadHomeHTML(){
+        var cats = zadCats();
+        var h = zadHead();
+        h += '<input class="zad-search" id="zadSearch" type="search" placeholder="ابحث في الأذكار والأدعية…" aria-label="بحث في زاد القلوب">';
+        h += '<div class="zad-grid">';
+        h += '<button type="button" class="zad-card zad-hero-card" data-zad-go="cat" data-zad-id="1"><span class="ic">☀</span><h3>أذكار الصباح والمساء</h3><p>ابدأ يومك واختمه بحصنٍ من الذكر</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="cat" data-zad-id="3"><span class="ic">✦</span><h3>أذكار الاستيقاظ</h3><p>أولُّ ما يقوله القلب عند الفجر</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="cat" data-zad-id="2"><span class="ic">☾</span><h3>أذكار النوم</h3><p>سكينةُ الليل قبل المنام</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="cats"><span class="ic">▦</span><h3>فهرس الأذكار</h3><p>' + cats.length + ' بابًا من حصن المسلم</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="themes"><span class="ic">♡</span><h3>أدعية بحسب الحال</h3><p>' + (ZAD.themes||[]).length + ' موضوعًا من أدعية القرآن</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="quran"><span class="ic">📖</span><h3>المصحف</h3><p>القرآن الكريم كاملًا — ١١٤ سورة</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="tasbeeh"><span class="ic">◉</span><h3>السُّبحة</h3><p>عدّاد تسبيحٍ هادئ بيدك</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="favs"><span class="ic">♡</span><h3>مفضّلتي</h3><p>ما حفظه قلبك من الأذكار</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="cat" data-zad-id="1000"><span class="ic">✿</span><h3>أدعية من القرآن</h3><p>' + (zadCat(1000) ? zadCat(1000).items.length : 0) + ' دعاءً من كتاب الله</p></button>';
+        h += '</div>';
+        if (zadAdm()) h += '<div class="zad-adm" style="justify-content:center"><button type="button" class="adm-edit-btn" data-zad-add="item">+ إضافة ذكر</button><button type="button" class="adm-edit-btn" data-zad-add="cat">+ إضافة باب</button></div>';
+        h += '<p class="zad-note">محتوى زاد القلوب يُحمَّل عند دخولك هذا التبويب فقط، فلا يُثقل صفحة اغتراب.</p>';
+        return h;
+      }
+      function zadCatsHTML(){
+        var cats = zadCats();
+        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button>';
+        h += '<h3 class="zad-sec">فهرس الأذكار — ' + cats.length + ' بابًا</h3>';
+        if (zadAdm()) h += '<div class="zad-adm"><button type="button" class="adm-edit-btn" data-zad-add="cat">+ إضافة باب</button></div>';
+        cats.forEach(function(c){
+          h += '<div class="zad-row" data-zad-go="cat" data-zad-id="' + esc(String(c.id)) + '" role="button" tabindex="0"><span>' + esc(c.title) + '</span><span class="n">' + c.items.length + ' ذكرًا</span>' + zadAdmBtns("cat", c.id) + '</div>';
+        });
+        return h;
+      }
+      function zadItemHTML(it){
+        var cnt = zadCounts[it.id] || 0, target = it.n || 1, done = cnt >= target;
+        var h = '<article class="zad-item" data-zad-item="' + esc(it.id) + '">';
+        if (it.t) h += '<h3>' + esc(it.t) + '</h3>';
+        h += '<p class="zad-text">' + esc(it.x) + '</p>';
+        if (it.r) h += '<p class="zad-src">' + esc(it.r) + '</p>';
+        if (it.tf) h += '<p class="zad-virtue">' + esc(it.tf) + '</p>';
+        if (it.s) h += '<p class="zad-src">' + esc(it.s) + '</p>';
+        h += '<div class="zad-tools">';
+        h += '<button type="button" class="zad-count' + (done ? " done" : "") + '" data-zad-count="' + esc(it.id) + '">' + (done ? "تمّ ✓ " : "عدّ ") + cnt + ' / ' + target + '</button>';
+        h += '<button type="button" class="zad-tool' + (zadFavs[it.id] ? " on" : "") + '" data-zad-fav="' + esc(it.id) + '">' + (zadFavs[it.id] ? "♥ في المفضلة" : "♡ مفضلة") + '</button>';
+        h += '<button type="button" class="zad-tool" data-zad-copy="' + esc(it.id) + '">نسخ</button>';
+        h += zadAdmBtns("item", it.id);
+        h += '</div><div class="zad-prog"><i style="width:' + Math.min(100, Math.round(cnt/target*100)) + '%"></i></div></article>';
+        return h;
+      }
+      function zadCatHTML(id){
+        var c = zadCat(id);
+        if (!c) return '<button type="button" class="zad-back" data-zad-go="cats">↩ الفهرس</button><p class="zad-note">هذا الباب غير موجود.</p>';
+        var h = '<button type="button" class="zad-back" data-zad-go="cats">↩ فهرس الأذكار</button>';
+        h += '<h3 class="zad-sec">' + esc(c.title) + '</h3>';
+        if (zadAdm()) h += '<div class="zad-adm"><button type="button" class="adm-edit-btn" data-zad-add="item" data-zad-id="' + esc(String(c.id)) + '">+ إضافة ذكر في هذا الباب</button></div>';
+        c.items.forEach(function(it){ h += zadItemHTML(it); });
+        return h;
+      }
+      function zadThemesHTML(){
+        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">أدعية بحسب الحال</h3><div class="zad-grid">';
+        (ZAD.themes||[]).forEach(function(t){
+          h += '<button type="button" class="zad-card" data-zad-go="theme" data-zad-id="' + esc(t.id) + '"><span class="ic">♡</span><h3>' + esc(t.title) + '</h3><p>' + ((t.duas||[]).length) + ' دعاءً</p></button>';
+        });
+        return h + '</div>';
+      }
+      function zadThemeHTML(id){
+        var t = null; (ZAD.themes||[]).forEach(function(x){ if (x.id===id) t=x; });
+        if (!t) return zadThemesHTML();
+        var h = '<button type="button" class="zad-back" data-zad-go="themes">↩ الأدعية</button><h3 class="zad-sec">' + esc(t.title) + '</h3>';
+        (t.duas||[]).forEach(function(did){ var it = zadItem(did); if (it) h += zadItemHTML(it); });
+        (t.cats||[]).forEach(function(cid){ var c = zadCat(cid); if (c) h += '<div class="zad-row" data-zad-go="cat" data-zad-id="' + esc(String(c.id)) + '" role="button" tabindex="0"><span>' + esc(c.title) + '</span><span class="n">' + c.items.length + ' ذكرًا</span></div>'; });
+        return h;
+      }
+      var zadTas = { word: "سُبْحَانَ الله", count: 0, target: 33 };
+      try { var _zt = JSON.parse(localStorage.getItem("ightirab_zad_tasbeeh") || "null"); if (_zt && _zt.word) zadTas = _zt; } catch(e){}
+      function zadTasbeehHTML(){
+        var words = ["سُبْحَانَ الله","الْحَمْدُ لِلَّه","اللهُ أَكْبَر","لَا إِلَهَ إِلَّا الله","أَسْتَغْفِرُ الله","سُبْحَانَ اللهِ وَبِحَمْدِهِ"];
+        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><div class="zad-tasbeeh"><h3 class="zad-sec">السُّبحة</h3><div class="zad-chips">';
+        words.forEach(function(w){ h += '<button type="button" class="zad-chip' + (zadTas.word===w?" on":"") + '" data-zad-word="' + esc(w) + '">' + esc(w) + '</button>'; });
+        h += '</div><div class="zad-chips">';
+        [33,100,500,1000].forEach(function(n){ h += '<button type="button" class="zad-chip' + (zadTas.target===n?" on":"") + '" data-zad-target="' + n + '">الهدف ' + n + '</button>'; });
+        h += '</div><button type="button" class="zad-bead" id="zadBead" aria-label="عدّ التسبيح"><span class="word">' + esc(zadTas.word) + '</span><span class="num">' + zadTas.count + '</span></button>';
+        h += '<p class="zad-note">اضغط الخرزة للعدّ — الهدف ' + zadTas.target + '</p>';
+        h += '<button type="button" class="zad-tool" id="zadTasReset">تصفير العدّاد</button></div>';
+        return h;
+      }
+      function zadQuranHTML(){
+        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">المصحف — فهرس السور</h3>';
+        if (!ZQ){
+          if (!ZQ_LOADING){
+            ZQ_LOADING = true;
+            fetch("zad-quran.json", { cache: "no-cache" })
+              .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+              .then(function(j){ ZQ = j; ZQ_LOADING = false; if (zadScreen.name==="quran" || zadScreen.name==="surah") zadRender(); })
+              .catch(function(){ ZQ_LOADING = false; var b=document.getElementById("zadBox"); if (b && zadScreen.name==="quran") b.innerHTML = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><p class="zad-note">تعذّر تحميل المصحف الآن.</p>'; zadBind(b); });
+          }
+          return h + '<p class="zad-note">جارٍ تحميل المصحف…</p>';
+        }
+        ZQ.forEach(function(s){
+          h += '<div class="zad-row" data-zad-go="surah" data-zad-id="' + esc(String(s.n)) + '" role="button" tabindex="0"><span>' + esc(String(s.n)) + ' — سورة ' + esc(s.name) + '</span><span class="n">' + (s.a||[]).length + ' آية</span></div>';
+        });
+        return h;
+      }
+      function zadSurahHTML(n){
+        if (!ZQ) return zadQuranHTML();
+        var s = null; ZQ.forEach(function(x){ if (String(x.n)===String(n)) s=x; });
+        if (!s) return zadQuranHTML();
+        var h = '<button type="button" class="zad-back" data-zad-go="quran">↩ فهرس السور</button><h3 class="zad-sec">سورة ' + esc(s.name) + '</h3><div class="zad-item"><p class="zad-ayahs">';
+        (s.a||[]).forEach(function(a,i){ h += esc(a) + ' <span class="an">﴿' + (i+1) + '﴾</span> '; });
+        return h + '</p></div>';
+      }
+      function zadFavsHTML(){
+        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">مفضّلتي</h3>';
+        var list = (ZAD.items||[]).filter(function(it){ return zadFavs[it.id]; });
+        if (!list.length) return h + '<p class="zad-note">لا شيء في المفضلة بعد — اضغط ♡ على أي ذكر لحفظه هنا.</p>';
+        list.forEach(function(it){ h += zadItemHTML(it); });
+        return h;
+      }
+      function zadSearchHTML(q){
+        var nq = norm(q || "");
+        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">نتائج البحث</h3>';
+        if (!nq) return h + '<p class="zad-note">اكتب كلمة للبحث.</p>';
+        var list = (ZAD.items||[]).filter(function(it){ return norm(it.x+" "+(it.t||"")+" "+it.ct).indexOf(nq) >= 0; }).slice(0, 60);
+        if (!list.length) return h + '<p class="zad-note">لا نتائج عن «' + esc(q) + '».</p>';
+        list.forEach(function(it){ h += zadItemHTML(it); });
+        return h;
+      }
+      function zadPublish(msg){
+        return ghPut("zad.json", utf8ToBase64(JSON.stringify({ items: ZAD.items, themes: ZAD.themes })), msg || "زاد القلوب: تحديث المحتوى");
+      }
+      function zadEditor(kind, id, presetCat){
+        var old = document.getElementById("zadEditor"); if (old) old.remove();
+        var isCat = kind === "cat";
+        var it = (!isCat && id) ? zadItem(id) : null;
+        var cat = isCat && id ? zadCat(id) : null;
+        var wrap = document.createElement("div");
+        wrap.className = "zad-editor"; wrap.id = "zadEditor";
+        var cats = zadCats();
+        var opts = cats.map(function(c){ return '<option value="' + esc(String(c.id)) + '"' + ((it && String(it.c)===String(c.id)) || (presetCat && String(presetCat)===String(c.id)) ? " selected" : "") + '>' + esc(c.title) + '</option>'; }).join("");
+        wrap.innerHTML = '<div class="zad-editor-box"><h3>' + (isCat ? (cat ? "تعديل باب" : "باب جديد") : (it ? "تعديل ذكر" : "ذكر جديد")) + '</h3>' +
+          (isCat
+            ? '<label>اسم الباب</label><input id="zeCatTitle" value="' + esc(cat ? cat.title : "") + '">'
+            : '<label>العنوان (اختياري)</label><input id="zeTitle" value="' + esc(it && it.t ? it.t : "") + '">' +
+              '<label>الباب</label><select id="zeCat">' + opts + '</select>' +
+              '<label>نص الذكر</label><textarea id="zeText">' + esc(it ? it.x : "") + '</textarea>' +
+              '<label>عدد التكرار</label><input id="zeN" type="number" min="1" value="' + (it ? (it.n||1) : 1) + '">' +
+              '<label>المصدر / الفضل (اختياري)</label><input id="zeSrc" value="' + esc(it && it.r ? it.r : "") + '">') +
+          '<div class="zad-tools" style="justify-content:center;margin-top:1.2rem"><button type="button" class="zad-count" id="zeSave">حفظ ونشر</button>' +
+          '<button type="button" class="zad-tool" id="zeCancel">إلغاء</button></div>' +
+          '<p class="zad-note" id="zeStatus"></p></div>';
+        document.body.appendChild(wrap);
+        wrap.addEventListener("click", function(e){ if (e.target === wrap) wrap.remove(); });
+        document.getElementById("zeCancel").addEventListener("click", function(){ wrap.remove(); });
+        document.getElementById("zeSave").addEventListener("click", function(){
+          var st = document.getElementById("zeStatus"); st.textContent = "جارٍ النشر…";
+          if (isCat){
+            var title = document.getElementById("zeCatTitle").value.trim();
+            if (!title){ st.textContent = "اكتب اسم الباب أولًا."; return; }
+            if (cat){ ZAD.items.forEach(function(x){ if (String(x.c)===String(cat.id)) x.ct = title; }); }
+            else {
+              var maxC = 0; ZAD.items.forEach(function(x){ if (+x.c > maxC && +x.c < 1000) maxC = +x.c; });
+              ZAD.items.push({ id: "z" + Date.now(), k: "hisn", c: maxC + 1, ct: title, o: 1, x: "…", n: 1 });
+            }
+          } else {
+            var text = document.getElementById("zeText").value.trim();
+            if (!text){ st.textContent = "اكتب نص الذكر أولًا."; return; }
+            var sel = document.getElementById("zeCat");
+            var cObj = zadCat(sel.value);
+            var data = { t: document.getElementById("zeTitle").value.trim(), x: text, n: Math.max(1, parseInt(document.getElementById("zeN").value,10)||1), r: document.getElementById("zeSrc").value.trim(), c: cObj ? cObj.id : 1, ct: cObj ? cObj.title : "" };
+            if (it){ Object.keys(data).forEach(function(k){ if (data[k]) it[k] = data[k]; else delete it[k]; }); it.c = data.c; it.ct = data.ct; it.x = data.x; it.n = data.n; }
+            else { data.id = "z" + Date.now(); data.k = "hisn"; data.o = 999; ZAD.items.push(data); }
+          }
+          zadPublish().then(function(){ wrap.remove(); toast("نُشر تعديل زاد القلوب ✓"); zadRender(); })
+            .catch(function(err){ st.textContent = "تعذّر النشر: " + (err.message || err); });
+        });
+      }
+      function zadBind(box){
+        if (!box) return;
+        var search = document.getElementById("zadSearch");
+        if (search) search.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); zadGo({ name: "search", q: search.value }); } });
+        box.querySelectorAll("[data-zad-go]").forEach(function(el){
+          el.addEventListener("click", function(e){
+            if (e.target.closest("[data-zad-edit],[data-zad-del]")) return;
+            var go = el.getAttribute("data-zad-go"), id = el.getAttribute("data-zad-id");
+            if (go === "cat") zadGo({ name: "cat", id: id });
+            else if (go === "theme") zadGo({ name: "theme", id: id });
+            else if (go === "surah") zadGo({ name: "surah", n: id });
+            else zadGo({ name: go });
+          });
+        });
+        box.querySelectorAll("[data-zad-count]").forEach(function(el){
+          el.addEventListener("click", function(){
+            var it = zadItem(el.getAttribute("data-zad-count")); if (!it) return;
+            zadCounts[it.id] = (zadCounts[it.id] || 0) + 1;
+            if (zadCounts[it.id] === (it.n || 1) && navigator.vibrate) navigator.vibrate(60);
+            zadRender();
+          });
+        });
+        box.querySelectorAll("[data-zad-fav]").forEach(function(el){
+          el.addEventListener("click", function(){
+            var id = el.getAttribute("data-zad-fav");
+            if (zadFavs[id]) delete zadFavs[id]; else zadFavs[id] = 1;
+            zadSaveFavs(); zadRender();
+          });
+        });
+        box.querySelectorAll("[data-zad-copy]").forEach(function(el){
+          el.addEventListener("click", function(){ var it = zadItem(el.getAttribute("data-zad-copy")); if (it) copyText(it.x, "نُسخ الذكر ✓"); });
+        });
+        box.querySelectorAll("[data-zad-word]").forEach(function(el){
+          el.addEventListener("click", function(){ zadTas.word = el.getAttribute("data-zad-word"); zadTas.count = 0; zadSaveTas(); zadRender(); });
+        });
+        box.querySelectorAll("[data-zad-target]").forEach(function(el){
+          el.addEventListener("click", function(){ zadTas.target = parseInt(el.getAttribute("data-zad-target"),10)||33; zadSaveTas(); zadRender(); });
+        });
+        var bead = document.getElementById("zadBead");
+        if (bead) bead.addEventListener("click", function(){
+          zadTas.count++;
+          if (zadTas.count >= zadTas.target){ if (navigator.vibrate) navigator.vibrate([80,60,80]); toast("أتممت " + zadTas.target + " — تقبّل الله ✓"); zadTas.count = 0; }
+          zadSaveTas(); zadRender();
+        });
+        var rst = document.getElementById("zadTasReset");
+        if (rst) rst.addEventListener("click", function(){ zadTas.count = 0; zadSaveTas(); zadRender(); });
+        box.querySelectorAll("[data-zad-edit]").forEach(function(el){
+          el.addEventListener("click", function(e){ e.stopPropagation(); zadEditor(el.getAttribute("data-zad-edit"), el.getAttribute("data-zad-id")); });
+        });
+        box.querySelectorAll("[data-zad-add]").forEach(function(el){
+          el.addEventListener("click", function(){ zadEditor(el.getAttribute("data-zad-add"), null, el.getAttribute("data-zad-id")); });
+        });
+        box.querySelectorAll("[data-zad-del]").forEach(function(el){
+          el.addEventListener("click", function(e){
+            e.stopPropagation();
+            if (!el.dataset.arm){ el.dataset.arm = "1"; el.textContent = "تأكيد الحذف؟"; setTimeout(function(){ el.dataset.arm=""; el.textContent="حذف"; }, 3500); return; }
+            var kind = el.getAttribute("data-zad-del"), id = el.getAttribute("data-zad-id");
+            if (kind === "cat") ZAD.items = ZAD.items.filter(function(x){ return String(x.c) !== String(id); });
+            else ZAD.items = ZAD.items.filter(function(x){ return x.id !== id; });
+            el.textContent = "جارٍ الحذف…";
+            zadPublish("زاد القلوب: حذف").then(function(){ toast("حُذف ونُشر ✓"); zadRender(); })
+              .catch(function(err){ toast("تعذّر الحذف: " + (err.message || err)); zadRender(); });
+          });
+        });
+      }
+      function zadSaveTas(){ try { localStorage.setItem("ightirab_zad_tasbeeh", JSON.stringify(zadTas)); } catch(e){} }
+
       })();
 </script>
   
