@@ -1134,6 +1134,23 @@
       .zad-sheet .row button{ font-size:1rem; padding:.65rem 1.4rem; }
       .zad-prog{ height:5px; border-radius:5px; background:rgba(74,39,56,.9); margin-top:.9rem; overflow:hidden; }
       .zad-prog i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#CE976F,#F1C9A4); transition:width .25s; }
+
+      .zad-tas-mode{ display:flex; gap:.35rem; justify-content:center; margin:.4rem auto 1rem; padding:.35rem; width:fit-content; max-width:100%;
+        background:rgba(33,22,32,.75); border:1px solid rgba(206,151,111,.5); border-radius:999px; box-shadow:inset 0 1px 0 rgba(241,201,164,.18), 0 8px 22px rgba(0,0,0,.35); }
+      .zad-tas-mode button{ border:0; background:transparent; color:rgba(245,231,221,.78); font-family:var(--font-ui); font-weight:800; font-size:.98rem;
+        border-radius:999px; padding:.55rem 1.35rem; cursor:pointer; white-space:nowrap; }
+      .zad-tas-mode button.on{ color:#2a1608; background:linear-gradient(180deg,#F6D9B8,#CE976F 58%,#a9764f);
+        box-shadow:0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 5px rgba(90,50,20,.35); }
+      .zad-misbaha-wrap{ position:relative; margin:.2rem auto 0; width:min(420px,100%); border-radius:28px; overflow:hidden;
+        background:radial-gradient(120% 90% at 50% 0%, #4A2738 0%, #2c1a2c 52%, #211620 100%);
+        border:1px solid rgba(206,151,111,.45); box-shadow:inset 0 1px 0 rgba(241,201,164,.28), inset 0 -30px 60px rgba(0,0,0,.45), 0 18px 44px rgba(0,0,0,.45); }
+      .zad-misbaha-wrap canvas{ display:block; width:100%; height:540px; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+      .zad-misbaha-wrap canvas:active{ cursor:grabbing; }
+      .zad-misbaha-center{ position:absolute; left:50%; top:41%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; width:62%; }
+      .zad-misbaha-center .word{ display:block; font-family:var(--font-art,serif); font-size:1.45rem; color:#F1C9A4; text-shadow:0 2px 14px rgba(0,0,0,.6); }
+      .zad-misbaha-center .num{ display:block; font-family:var(--font-ui); font-weight:800; font-size:2.9rem; line-height:1.15; color:#F5E7DD; text-shadow:0 3px 18px rgba(0,0,0,.65); }
+      .zad-misbaha-center .of{ display:block; font-size:.85rem; color:rgba(241,201,164,.8); font-family:var(--font-ui); font-weight:700; }
+      @media (max-width:420px){ .zad-misbaha-wrap canvas{ height:500px; } .zad-misbaha-center .num{ font-size:2.5rem; } }
       .zad-tasbeeh{ text-align:center; padding:1rem 0; }
       .zad-bead{ width:210px; height:210px; margin:1.2rem auto; border-radius:50%; cursor:pointer; border:2px solid rgba(241,201,164,.65); color:#F5E7DD;
         background:radial-gradient(circle at 35% 30%, #4A2738, #211620 72%); box-shadow:0 0 0 10px rgba(74,39,56,.45), 0 0 44px rgba(206,151,111,.35), inset 0 2px 14px rgba(241,201,164,.25);
@@ -7314,16 +7331,254 @@ document.addEventListener("click", function(e){
       }
       var zadTas = { word: "سُبْحَانَ الله", count: 0, target: 33 };
       try { var _zt = JSON.parse(localStorage.getItem("ightirab_zad_tasbeeh") || "null"); if (_zt && _zt.word) zadTas = _zt; } catch(e){}
+      if (!zadTas.mode) zadTas.mode = "classic";
+      if (zadTas.sound === undefined) zadTas.sound = true;
+      if (!zadTas.rounds) zadTas.rounds = 0;
+      if (zadTas.vibrate === undefined) zadTas.vibrate = true;
       function zadTasbeehHTML(){
         var words = ["سُبْحَانَ الله","الْحَمْدُ لِلَّه","اللهُ أَكْبَر","لَا إِلَهَ إِلَّا الله","أَسْتَغْفِرُ الله","سُبْحَانَ اللهِ وَبِحَمْدِهِ"];
-        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><div class="zad-tasbeeh"><h3 class="zad-sec">السُّبحة</h3><div class="zad-chips">';
+        var mis = zadTas.mode === "misbaha";
+        var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><div class="zad-tasbeeh"><h3 class="zad-sec">السُّبحة</h3>';
+        h += '<div class="zad-tas-mode" role="tablist" aria-label="نوع السبحة">' +
+          '<button type="button" data-zad-tasmode="classic" class="' + (mis ? "" : "on") + '">◉ السبحة</button>' +
+          '<button type="button" data-zad-tasmode="misbaha" class="' + (mis ? "on" : "") + '">مسبحة حقيقية</button></div>';
+        h += '<div class="zad-chips">';
         words.forEach(function(w){ h += '<button type="button" class="zad-chip' + (zadTas.word===w?" on":"") + '" data-zad-word="' + esc(w) + '">' + esc(w) + '</button>'; });
         h += '</div><div class="zad-chips">';
         [33,100,500,1000].forEach(function(n){ h += '<button type="button" class="zad-chip' + (zadTas.target===n?" on":"") + '" data-zad-target="' + n + '">الهدف ' + n + '</button>'; });
-        h += '</div><button type="button" class="zad-bead" id="zadBead" aria-label="عدّ التسبيح"><span class="word">' + esc(zadTas.word) + '</span><span class="num">' + zadTas.count + '</span></button>';
-        h += '<p class="zad-note">اضغط الخرزة للعدّ — الهدف ' + zadTas.target + '</p>';
-        h += '<button type="button" class="zad-tool" id="zadTasReset">تصفير العدّاد</button></div>';
+        h += '</div>';
+        if (!mis){
+          h += '<button type="button" class="zad-bead" id="zadBead" aria-label="عدّ التسبيح"><span class="word">' + esc(zadTas.word) + '</span><span class="num">' + zadTas.count + '</span></button>';
+          h += '<p class="zad-note">اضغط الخرزة للعدّ — الهدف ' + zadTas.target + '</p>';
+          h += '<div class="zad-chips"><button type="button" class="zad-chip' + (zadTas.vibrate ? " on" : "") + '" id="zadTasVib">' + (zadTas.vibrate ? "📳 الاهتزاز" : "الاهتزاز") + '</button></div>';
+          h += '<button type="button" class="zad-tool" id="zadTasReset">تصفير العدّاد</button></div>';
+          return h;
+        }
+        h += '<div class="zad-misbaha-wrap"><canvas id="zadMisbaha" aria-label="مسبحة حقيقية — اسحب الحبة بإصبعك للعدّ"></canvas>' +
+          '<div class="zad-misbaha-center"><span class="word">' + esc(zadTas.word) + '</span>' +
+          '<span class="num" id="zadMisNum">' + zadTas.count + '</span>' +
+          '<span class="of" id="zadMisOf">من ' + zadTas.target + (zadTas.rounds ? ' — أتممت ' + zadTas.rounds + ' مرة' : '') + '</span></div></div>';
+        h += '<p class="zad-note">اسحب الحبّة بإصبعك حبّةً حبّة، واسمع طقطقتها — أو انقر الحبّة السفلى</p>';
+        h += '<div class="zad-chips"><button type="button" class="zad-chip' + (zadTas.sound ? " on" : "") + '" id="zadMisSound">' + (zadTas.sound ? "🔔 صوت الحبّات" : "🔕 صوت الحبّات") + '</button>' +
+          '<button type="button" class="zad-chip' + (zadTas.vibrate ? " on" : "") + '" id="zadTasVib">' + (zadTas.vibrate ? "📳 الاهتزاز" : "الاهتزاز") + '</button>' +
+          '<button type="button" class="zad-tool" id="zadMisReset">تصفير العدّاد</button></div></div>';
         return h;
+      }
+      var zadMis = { raf: 0, ctx: null, clacks: 0 };
+      function zadMisAudio(){
+        if (!zadMis.ctx){ try { zadMis.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+        if (zadMis.ctx && zadMis.ctx.state === "suspended") zadMis.ctx.resume();
+        return zadMis.ctx;
+      }
+      function zadMisClack(strong){
+        zadMis.clacks++;
+        if (!zadTas.sound) return;
+        var ac = zadMisAudio(); if (!ac) return;
+        var t = ac.currentTime, v = 0.92 + Math.random() * 0.16;
+        function tick(at, freq, gain, dur){
+          var len = Math.max(1, (ac.sampleRate * dur) | 0);
+          var buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+          var src = ac.createBufferSource(); src.buffer = buf;
+          var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 7;
+          var g = ac.createGain(); g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+          src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(at);
+        }
+        function body(at, freq, gain, dur){
+          var o = ac.createOscillator(); o.type = "triangle"; o.frequency.setValueAtTime(freq, at);
+          o.frequency.exponentialRampToValueAtTime(freq * 0.72, at + dur);
+          var g = ac.createGain(); g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+          o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + dur + 0.02);
+        }
+        tick(t, 2100 * v, strong ? 0.55 : 0.42, 0.045);
+        body(t, 640 * v, strong ? 0.22 : 0.15, 0.075);
+        tick(t + 0.024, 2700 * v, 0.13, 0.03);
+      }
+      function zadMisComplete(){
+        zadMisClack(true);
+        if (!zadTas.sound) return;
+        var ac = zadMisAudio(); if (!ac) return;
+        var t = ac.currentTime + 0.09;
+        [1174.7, 1568].forEach(function(f, i){
+          var o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f;
+          var g = ac.createGain(); var at = t + i * 0.13;
+          g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.11, at + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.9);
+          o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + 1);
+        });
+      }
+      function zadMisInit(){
+        var cv = document.getElementById("zadMisbaha"); if (!cv) return;
+        if (zadMis.raf) cancelAnimationFrame(zadMis.raf);
+        var g = cv.getContext("2d"), N = 33, STEP = Math.PI * 2 / N;
+        var offset = zadTas.count % N, target = offset, vel = 0, sway = 0, swayV = 0, pulse = 0;
+        var drag = null, last = performance.now(), W = 0, H = 0, dpr = 1;
+        function resize(){
+          dpr = Math.min(2, window.devicePixelRatio || 1);
+          W = cv.clientWidth; H = cv.clientHeight;
+          cv.width = W * dpr; cv.height = H * dpr;
+        }
+        resize();
+        function beadPos(i, off){
+          var cx = W / 2, cy = H * 0.415, rx = Math.min(W * 0.365, 158), ry = H * 0.315;
+          var a = Math.PI / 2 - STEP * 1.15 + (i - off) * STEP;
+          var depth = 0.5 + 0.5 * Math.sin(a);
+          return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a), a: a, s: 0.78 + 0.34 * depth, depth: depth };
+        }
+        function drawBead(x, y, r, seed, counted, active){
+          var hue = (seed * 37 % 13) - 6;
+          g.save();
+          g.beginPath(); g.ellipse(x + r * 0.18, y + r * 0.85, r * 0.92, r * 0.34, 0, 0, 7);
+          g.fillStyle = "rgba(10,4,10,.42)"; g.fill();
+          var grad = g.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.12, x, y, r * 1.12);
+          grad.addColorStop(0, "hsl(" + (32 + hue) + ",72%," + (counted ? 74 : 68) + "%)");
+          grad.addColorStop(0.38, "hsl(" + (26 + hue) + ",58%," + (counted ? 52 : 47) + "%)");
+          grad.addColorStop(0.78, "hsl(" + (18 + hue) + ",52%,30%)");
+          grad.addColorStop(1, "hsl(" + (14 + hue) + ",48%,19%)");
+          g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = grad; g.fill();
+          g.beginPath(); g.arc(x, y, r - 0.6, Math.PI * 0.15, Math.PI * 0.85);
+          g.strokeStyle = "rgba(241,201,164,.4)"; g.lineWidth = r * 0.14; g.stroke();
+          g.beginPath(); g.arc(x, y, r * 0.97, Math.PI * 1.05, Math.PI * 1.75);
+          g.strokeStyle = "rgba(255,235,210,.16)"; g.lineWidth = r * 0.1; g.stroke();
+          var sp = g.createRadialGradient(x - r * 0.4, y - r * 0.46, 0, x - r * 0.4, y - r * 0.46, r * 0.5);
+          sp.addColorStop(0, "rgba(255,250,238,.95)"); sp.addColorStop(0.35, "rgba(255,240,214,.4)"); sp.addColorStop(1, "rgba(255,240,214,0)");
+          g.beginPath(); g.ellipse(x - r * 0.4, y - r * 0.46, r * 0.34, r * 0.22, -0.6, 0, 7); g.fillStyle = sp; g.fill();
+          g.beginPath(); g.arc(x + r * 0.42, y + r * 0.5, r * 0.13, 0, 7); g.fillStyle = "rgba(241,201,164,.28)"; g.fill();
+          if (counted){ g.beginPath(); g.arc(x, y, r + 2.2, 0, 7); g.strokeStyle = "rgba(241,201,164,.35)"; g.lineWidth = 1.4; g.stroke(); }
+          if (active){ g.beginPath(); g.arc(x, y, r + 4.5 + Math.sin(performance.now() / 420) * 1.6, 0, 7);
+            g.strokeStyle = "rgba(241,201,164,.75)"; g.lineWidth = 1.8; g.stroke(); }
+          g.restore();
+        }
+        function draw(){
+          g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+          var cx = W / 2, cy = H * 0.415, rx = Math.min(W * 0.365, 158), ry = H * 0.315;
+          var glow = g.createRadialGradient(cx, cy, 10, cx, cy, ry * 1.35);
+          glow.addColorStop(0, "rgba(241,201,164,.14)"); glow.addColorStop(0.6, "rgba(206,151,111,.06)"); glow.addColorStop(1, "rgba(206,151,111,0)");
+          g.fillStyle = glow; g.fillRect(0, 0, W, H);
+          g.save(); g.translate(cx, cy); g.rotate(offset * 0.012);
+          g.beginPath(); g.ellipse(0, 0, rx + 26, ry + 26, 0, 0, 7);
+          g.strokeStyle = "rgba(206,151,111,.16)"; g.lineWidth = 1; g.setLineDash([2, 7]); g.stroke(); g.restore(); g.setLineDash([]);
+          g.beginPath(); g.ellipse(cx, cy + ry + 44, rx * 0.82, 15, 0, 0, 7); g.fillStyle = "rgba(8,3,8,.4)"; g.fill();
+          g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7);
+          g.strokeStyle = "#3a2118"; g.lineWidth = 4.5; g.stroke();
+          g.beginPath(); g.ellipse(cx, cy - 1.4, rx, ry, 0, 0, 7);
+          g.strokeStyle = "rgba(206,151,111,.5)"; g.lineWidth = 1.4; g.stroke();
+          var inRound = zadTas.count % N, items = [];
+          for (var i = 0; i < N; i++){
+            var p = beadPos(i, offset);
+            var rel = ((i - (zadTas.count - inRound)) % N + N) % N;
+            items.push({ p: p, i: i, counted: rel < inRound, active: rel === inRound });
+            if (i % 11 === 10){ var q = beadPos(i + 0.5, offset); items.push({ p: q, sep: true }); }
+          }
+          items.sort(function(a, b){ return a.p.depth - b.p.depth; });
+          items.forEach(function(it){
+            var r = Math.min(W * 0.045, 18.5) * it.p.s;
+            if (it.sep){
+              g.save(); g.beginPath(); g.arc(it.p.x, it.p.y, r * 0.42, 0, 7);
+              var sg = g.createRadialGradient(it.p.x - 2, it.p.y - 2, 0, it.p.x, it.p.y, r * 0.5);
+              sg.addColorStop(0, "#F6D9B8"); sg.addColorStop(0.55, "#CE976F"); sg.addColorStop(1, "#7c4f2e");
+              g.fillStyle = sg; g.fill(); g.restore(); return;
+            }
+            drawBead(it.p.x, it.p.y, r, it.i + 1, it.counted, it.active && !drag);
+          });
+          var ix = cx, iy = cy + ry + 16;
+          g.beginPath(); g.moveTo(cx - 7, cy + ry - 4); g.quadraticCurveTo(cx - 5, iy - 8, ix - 4, iy + 4);
+          g.moveTo(cx + 7, cy + ry - 4); g.quadraticCurveTo(cx + 5, iy - 8, ix + 4, iy + 4);
+          g.strokeStyle = "#3a2118"; g.lineWidth = 3.4; g.stroke();
+          g.save(); g.translate(ix, iy); g.rotate(sway * 0.05);
+          var ig = g.createLinearGradient(-11, 0, 11, 0);
+          ig.addColorStop(0, "#5e3524"); ig.addColorStop(0.32, "#CE976F"); ig.addColorStop(0.52, "#F6D9B8"); ig.addColorStop(0.75, "#b57f57"); ig.addColorStop(1, "#4a2a1c");
+          g.beginPath();
+          g.moveTo(0, -14); g.bezierCurveTo(10, -8, 11, 8, 7, 22); g.bezierCurveTo(4, 31, -4, 31, -7, 22);
+          g.bezierCurveTo(-11, 8, -10, -8, 0, -14); g.fillStyle = ig; g.fill();
+          g.beginPath(); g.ellipse(-3.4, 2, 2.6, 11, 0.18, 0, 7); g.fillStyle = "rgba(255,246,228,.5)"; g.fill();
+          g.beginPath(); g.arc(0, -15, 4.6, 0, 7); g.fillStyle = "#CE976F"; g.fill();
+          g.beginPath(); g.arc(-1.4, -16.6, 1.5, 0, 7); g.fillStyle = "rgba(255,250,238,.9)"; g.fill();
+          for (var s2 = -5; s2 <= 5; s2++){
+            var swayX = Math.sin(performance.now() / 640 + s2 * 0.55) * 2.2 + sway * 7;
+            g.beginPath(); g.moveTo(s2 * 1.15, 29);
+            g.bezierCurveTo(s2 * 1.7 + swayX * 0.4, 46, s2 * 2.3 + swayX * 0.8, 58, s2 * 2.7 + swayX, 74 - Math.abs(s2) * 1.6);
+            g.strokeStyle = s2 % 2 ? "rgba(206,151,111,.85)" : "rgba(241,201,164,.75)";
+            g.lineWidth = 1.7; g.stroke();
+          }
+          g.beginPath(); g.ellipse(0, 29, 8.5, 4.4, 0, 0, 7); g.fillStyle = "#8a5a38"; g.fill();
+          g.beginPath(); g.ellipse(-2, 27.6, 3.4, 1.6, -0.3, 0, 7); g.fillStyle = "rgba(246,217,184,.65)"; g.fill();
+          g.restore();
+          if (pulse > 0){
+            g.beginPath(); g.arc(cx, cy, ry * (1.12 - pulse * 0.35), 0, 7);
+            g.strokeStyle = "rgba(241,201,164," + (pulse * 0.55) + ")"; g.lineWidth = 2.4; g.stroke();
+          }
+        }
+        function frame(now){
+          if (!cv.isConnected){ zadMis.raf = 0; return; }
+          var dt = Math.min(0.04, (now - last) / 1000); last = now;
+          if (!drag){
+            var acc = (target - offset) * 110 - vel * 13.5;
+            vel += acc * dt; offset += vel * dt;
+            if (Math.abs(target - offset) < 0.001 && Math.abs(vel) < 0.01){ offset = target; vel = 0; }
+          }
+          swayV += (-sway * 26 - swayV * 3.4 + vel * 1.5) * dt; sway += swayV * dt;
+          if (pulse > 0) pulse = Math.max(0, pulse - dt * 1.1);
+          draw();
+          zadMis.raf = requestAnimationFrame(frame);
+        }
+        zadMis.raf = requestAnimationFrame(frame);
+        function refreshNums(){
+          var n = document.getElementById("zadMisNum"), o = document.getElementById("zadMisOf");
+          if (n) n.textContent = zadTas.count;
+          if (o) o.textContent = "من " + zadTas.target + (zadTas.rounds ? " — أتممت " + zadTas.rounds + " مرة" : "");
+          cv.dataset.count = zadTas.count;
+        }
+        refreshNums();
+        function commit(n){
+          for (var k = 0; k < n; k++){
+            zadTas.count++;
+            (function(kk){ setTimeout(function(){ zadMisClack(false); if (zadTas.vibrate && navigator.vibrate) navigator.vibrate(16); }, kk * 85); })(k);
+            if (zadTas.count >= zadTas.target){
+              zadTas.count = 0; zadTas.rounds++; pulse = 1;
+              if (zadTas.vibrate && navigator.vibrate) navigator.vibrate([70, 50, 70, 50, 140]);
+              toast("أتممت " + zadTas.target + " — تقبّل الله ✓");
+              setTimeout(zadMisComplete, n * 85);
+            }
+          }
+          target += n; zadSaveTas(); refreshNums();
+        }
+        cv.addEventListener("pointerdown", function(e){
+          e.preventDefault(); zadMisAudio();
+          try { cv.setPointerCapture(e.pointerId); } catch(err){}
+          drag = { y: e.clientY, x: e.clientX, t: performance.now(), base: target, moved: 0 };
+          vel = 0;
+        });
+        cv.addEventListener("pointermove", function(e){
+          if (!drag) return;
+          var dy = e.clientY - drag.y, dx = e.clientX - drag.x;
+          drag.moved = Math.max(drag.moved, Math.abs(dy) + Math.abs(dx));
+          var steps = dy / 52;
+          offset = drag.base + Math.max(-0.25, Math.min(4.2, steps));
+        });
+        function release(e){
+          if (!drag) return;
+          var dy = e.clientY - drag.y, dtMs = performance.now() - drag.t, d = drag; drag = null;
+          if (d.moved < 9 && dtMs < 450){ commit(1); return; }
+          var n = Math.floor(dy / 52 + 0.45);
+          n = Math.max(0, Math.min(5, n));
+          if (n > 0) commit(n); else { target = d.base; }
+        }
+        cv.addEventListener("pointerup", release);
+        cv.addEventListener("pointercancel", function(){ if (drag){ target = drag.base; drag = null; } });
+        var snd = document.getElementById("zadMisSound");
+        if (snd) snd.addEventListener("click", function(){
+          zadTas.sound = !zadTas.sound; zadSaveTas();
+          snd.className = "zad-chip" + (zadTas.sound ? " on" : "");
+          snd.textContent = zadTas.sound ? "🔔 صوت الحبّات" : "🔕 صوت الحبّات";
+          if (zadTas.sound) zadMisClack(false);
+        });
+        var rst2 = document.getElementById("zadMisReset");
+        if (rst2) rst2.addEventListener("click", function(){
+          zadTas.count = 0; zadTas.rounds = 0; offset = 0; target = 0; vel = 0; zadSaveTas(); refreshNums();
+        });
+        window.__zadMisbaha = { clacks: function(){ return zadMis.clacks; },
+          state: function(){ return { count: zadTas.count, target: zadTas.target, rounds: zadTas.rounds, mode: zadTas.mode, offset: offset, goal: target }; } };
       }
       function zadQuranHTML(){
         var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">المصحف — فهرس السور</h3>';
@@ -7524,11 +7779,23 @@ document.addEventListener("click", function(e){
         var bead = document.getElementById("zadBead");
         if (bead) bead.addEventListener("click", function(){
           zadTas.count++;
-          if (zadTas.count >= zadTas.target){ if (navigator.vibrate) navigator.vibrate([80,60,80]); toast("أتممت " + zadTas.target + " — تقبّل الله ✓"); zadTas.count = 0; }
+          if (zadTas.count >= zadTas.target){ if (zadTas.vibrate && navigator.vibrate) navigator.vibrate([70,50,70,50,140]); toast("أتممت " + zadTas.target + " — تقبّل الله ✓"); zadTas.count = 0; }
+          else if (zadTas.vibrate && navigator.vibrate) navigator.vibrate(16);
           zadSaveTas(); zadRender();
         });
         var rst = document.getElementById("zadTasReset");
         if (rst) rst.addEventListener("click", function(){ zadTas.count = 0; zadSaveTas(); zadRender(); });
+        box.querySelectorAll("[data-zad-tasmode]").forEach(function(el){
+          el.addEventListener("click", function(){ zadTas.mode = el.getAttribute("data-zad-tasmode"); zadSaveTas(); zadRender(); });
+        });
+        var vibBtn = document.getElementById("zadTasVib");
+        if (vibBtn) vibBtn.addEventListener("click", function(){
+          zadTas.vibrate = !zadTas.vibrate; zadSaveTas();
+          vibBtn.className = "zad-chip" + (zadTas.vibrate ? " on" : "");
+          vibBtn.textContent = zadTas.vibrate ? "📳 الاهتزاز" : "الاهتزاز";
+          if (zadTas.vibrate && navigator.vibrate) navigator.vibrate(25);
+        });
+        if (document.getElementById("zadMisbaha")) zadMisInit();
         box.querySelectorAll("[data-zad-edit]").forEach(function(el){
           el.addEventListener("click", function(e){ e.stopPropagation(); zadEditor(el.getAttribute("data-zad-edit"), el.getAttribute("data-zad-id")); });
         });
