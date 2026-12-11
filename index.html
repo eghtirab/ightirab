@@ -1520,16 +1520,28 @@
       .wb-spread{ container-type:inline-size; aspect-ratio:1.3; }
       .wb-overlay.on .wb-spread{ background-size:100% 100%; }
       .wb-stage{ width:min(96vw, 640px); }
-      #wbPageR{ position:absolute; inset:0; z-index:3; padding:11.1cqw 15.9cqw 10.9cqw 17.9cqw; box-sizing:border-box; }
+      #wbPageR{ position:absolute; inset:0; z-index:3; padding:13.6cqw 19.5cqw 12.6cqw 19.4cqw; box-sizing:border-box; }
       .wb-page-l .wb-dia{ display:none; }
       #wbPageR .wb-eye,.wb-leaf .wb-eye{ display:none !important; }
       #wbPageR .wb-qwrap{ overflow:hidden; }
       #wbPageR .wb-qwrap.scroll{ overflow-y:auto; overflow-x:hidden; margin-bottom:3.2cqw; }
-      #wbPageR .wb-qtext{ columns:2; column-gap:7.8cqw; column-fill:balance; height:auto; max-height:100%; min-width:0; box-sizing:border-box; overflow-wrap:break-word; text-align:start; }
+      /* v4: LONG text fills the RIGHT page first (column-fill:auto with a
+         definite height), then continues on the LEFT page. SHORT text gets
+         .one on #wbPageR: a single column the width of one page, pinned to
+         the right page and vertically centred, left page left empty. */
+      #wbPageR .wb-qwrap{ align-items:stretch; touch-action:none; }
+      #wbPageR .wb-qwrap.scroll{ touch-action:pan-y; }
+      #wbPageR .wb-qtext{ columns:2; column-gap:13.7cqw; column-fill:auto; height:100%; max-height:100%; min-width:0; box-sizing:border-box; overflow-wrap:break-word; text-align:start; }
+      #wbPageR.one .wb-qtext{ columns:1; width:38.8%; flex:none; height:auto; max-height:100%; margin:auto 0 auto auto; }
+      #wbPageR .wb-qwrap.scroll .wb-qtext{ columns:2; column-fill:balance; }
+      /* v4 zoom: the whole spread (book artwork + text) scales as ONE unit */
+      .wb-spread{ position:relative; z-index:2; transform-origin:center center; will-change:transform; }
+      .wb-actions{ position:relative; z-index:3; }
       #wbPageR .wb-qtext.poem{ text-align:center; }
       #wbPageR .wb-qwrap.scroll{ display:block; }
       #wbPageR .wb-qwrap.scroll .wb-qtext{ height:auto; max-height:none; margin:0; }
-      .wb-leaf .wb-front{ padding:11.6cqw 16.1cqw 11.4cqw 4.5cqw; box-sizing:border-box; }
+      #wbPageR.one .wb-qwrap.scroll .wb-qtext{ columns:1; width:38.8%; }
+      .wb-leaf .wb-front{ padding:13.6cqw 19.5cqw 12.6cqw 6.8cqw; box-sizing:border-box; }
       .wb-leaf .wb-qtext{ columns:1; min-width:0; box-sizing:border-box; overflow-wrap:break-word; }
       .wb-leaf .wb-eye{ margin:0 0 .35rem; font-size:.84rem; line-height:1.5; color:#7A3B1E; }
 </style>
@@ -2249,10 +2261,10 @@
           <svg id="wbIcoSndOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
           <svg id="wbIcoSndOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M16 9l6 6M22 9l-6 6"/></svg>
         </button>
-        <div class="wb-fs" role="group" aria-label="حجم النص">
-          <button type="button" id="wbFsMinus" aria-label="تصغير النص">−</button>
+        <div class="wb-fs" role="group" aria-label="تكبير الكتاب">
+          <button type="button" id="wbFsMinus" aria-label="تصغير الكتاب">−</button>
           <span class="wb-fs-val" id="wbFsVal">100٪</span>
-          <button type="button" id="wbFsPlus" aria-label="تكبير النص">+</button>
+          <button type="button" id="wbFsPlus" aria-label="تكبير الكتاب">+</button>
         </div>
       </div>
       <div class="wb-stage">
@@ -2304,26 +2316,8 @@
             <button type="button" class="btn btn-gold" id="wbNext">اقتباس آخر</button>
             <button type="button" class="btn wb-act" id="wbRead">قراءة النص كاملاً</button>
             <button type="button" class="btn wb-act" id="wbShare">مشاركة</button>
-            <button type="button" class="btn wb-act" id="wbCustomBtn" aria-haspopup="true" aria-expanded="false"><svg class="wb-custom-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg>تخصيص</button>
+            <button type="button" class="btn wb-act" id="wbDlBtn">تنزيل الصورة</button>
           </div>
-        </div>
-      </div>
-      <div class="wb-sheet-bg" id="wbSheetBg"></div>
-      <div class="wb-sheet" id="wbSheet" role="dialog" aria-label="تخصيص الكتاب">
-        <div class="wb-sheet-head">
-          <span>تخصيص الكتاب</span>
-          <button type="button" class="wb-sheet-x" id="wbSheetClose" aria-label="إغلاق التخصيص">✕</button>
-        </div>
-        <div class="wb-sheet-group">
-          <h4>الخط</h4>
-          <div class="wb-font-row" id="wbFonts"></div>
-        </div>
-        <div class="wb-sheet-group">
-          <h4>لون الحبر</h4>
-          <div class="wb-ink-row" id="wbInks"></div>
-        </div>
-        <div class="wb-sheet-group">
-          <button type="button" class="btn btn-gold wb-dl" id="wbDlBtn">تنزيل الصورة</button>
         </div>
       </div>
     </div>
@@ -6837,33 +6831,15 @@
          every quote until changed; the default is the original look
          (Aref Ruqaa, blue-black ink), so nothing changes for readers who
          never open the bar. ci = index into CARD_FONTS. ---- */
-      var WB_FONTS = [
-        { key: "ruqaa", ci: 3 },        /* Aref Ruqaa — the default */
-        { key: "amiri", ci: 0 },        /* Amiri */
-        { key: "naskh", ci: 2 },        /* Noto Naskh Arabic */
-        { key: "scheherazade", ci: 1 }, /* Scheherazade New */
-        { key: "lateef", ci: 7 },       /* Lateef */
-        { key: "katibeh", ci: 8 },      /* Katibeh */
-        { key: "rakkas", ci: 10 }       /* Rakkas */
-      ];
-      var WB_FONT_BY_KEY = {};
-      WB_FONTS.forEach(function (e) { WB_FONT_BY_KEY[e.key] = e; });
-      var WB_INKS = [
-        { c: "#232A35", n: "حبر أزرق مسودّ" },
-        { c: "#2E2019", n: "أسود دافئ" },
-        { c: "#57182A", n: "عنّابي" },
-        { c: "#14352A", n: "أخضر قارورة" },
-        { c: "#1C2B4A", n: "كحلي غامق" },
-        { c: "#5A3A22", n: "بني سيبيا" },
-        { c: "#7C5A13", n: "ذهبي عتيق" },
-        { c: "#3A2340", n: "برقوقي غامق" }
-      ];
-      var wbState = { cur: null, lastId: null, flipping: false, opened: false, sounds: null, muted: false, scalePct: 100, base: 0, leafBase: 0, panX: 0, panY: 0, fading: false, fadeTimer: null, lastTapT: 0, fontKey: "ruqaa", ink: "#57182A" };
+      /* v4 (Ibrahim's order): the book font is FIXED — Amiri, burgundy ink.
+         Readers cannot change font or ink inside the book, so nobody can
+         spoil the layout; there is no customization panel at all. */
+      var WB_FONTS = [ { key: "amiri", ci: 0 } ];
+      var WB_FONT_BY_KEY = { amiri: WB_FONTS[0] };
+      var WB_INKS = [ { c: "#57182A", n: "عنّابي" } ];
+      var wbState = { cur: null, lastId: null, flipping: false, opened: false, sounds: null, muted: false, scalePct: 100, base: 0, leafBase: 0, panX: 0, panY: 0, fading: false, fadeTimer: null, lastTapT: 0, fontKey: "amiri", ink: "#57182A", mode: "one" };
       try { wbState.muted = localStorage.getItem("ightirab_book_sound") === "off"; } catch (e) {}
-      try { var wbFsSaved = parseInt(localStorage.getItem("ightirab_book_fontscale"), 10); if (wbFsSaved >= 80 && wbFsSaved <= 200) wbState.scalePct = wbFsSaved; } catch (e) {}
-      try { var wbFontSaved = localStorage.getItem("ightirab_book_font"); if (wbFontSaved && WB_FONT_BY_KEY[wbFontSaved]) wbState.fontKey = wbFontSaved; } catch (e) {}
-      try { var wbInkSaved = localStorage.getItem("ightirab_book_ink"); if (wbInkSaved) { for (var wbi = 0; wbi < WB_INKS.length; wbi++) { if (WB_INKS[wbi].c.toLowerCase() === String(wbInkSaved).toLowerCase()) { wbState.ink = WB_INKS[wbi].c; break; } } } } catch (e) {}
-      function wbPool(){ return TEXTS.filter(function (t) { return t && t.body && String(t.body).trim(); }); }
+      function wbPool(){ return TEXTS.filter(function (t) { return t && t.body && wbBookBody(t).trim().length >= 3; }); }
       function wbPick(){
         var pool = wbPool(); if (!pool.length) return null;
         var t = pool[Math.floor(Math.random() * pool.length)], guard = 0;
@@ -6876,41 +6852,119 @@
       /* Caps only stop absurd sizes for tiny quotes; the real size is
          MEASURED below so the text block fills the two pages. */
       function wbCap(len){ return len <= 25 ? 2.7 : len <= 40 ? 2.45 : len <= 90 ? 2.05 : len <= 180 ? 1.9 : len <= 300 ? 1.7 : len <= 500 ? 1.5 : len <= 900 ? 1.25 : 1.05; }
-      function wbLineH(size){ return size < 0.85 ? 1.5 : size < 1.1 ? 1.58 : size < 1.4 ? 1.66 : 1.74; }
+      function wbLineH(size){ return size < 0.85 ? 1.56 : size < 1.1 ? 1.64 : size < 1.4 ? 1.72 : 1.8; }
       /* Overflow in the two-column layout shows up as extra columns
          (scrollWidth beyond the box) and/or excess height. */
       function wbOverflows(qw, qt){
-        return qt.scrollWidth > qt.clientWidth + 2 || qt.scrollHeight > qw.clientHeight + 2 || qt.offsetHeight > qw.clientHeight + 1;
+        var pg = qw.closest ? qw.closest("#wbPageR") : null;
+        var one = !!(pg && pg.classList.contains("one"));
+        if (qt.scrollWidth > qt.clientWidth + 2) return true;
+        /* Safety margin (v3): at most 92% of the safe height in one-page
+           mode, so device/font metric differences can never push a line
+           onto the ornate frame. In two-page sequential mode the columns
+           are exactly the safe height by construction (column-fill:auto
+           breaks before exceeding it); a third column is the overflow
+           signal, caught by scrollWidth above and line rects below. */
+        if (one && qt.offsetHeight > qw.clientHeight * 0.92 + 1) return true;
+        try {
+          var qr = qw.getBoundingClientRect();
+          var leftBound = one ? (qr.right - qt.getBoundingClientRect().width - 2) : qr.left;
+          var range = document.createRange(); range.selectNodeContents(qt);
+          var rects = range.getClientRects();
+          for (var i = 0; i < rects.length; i++) {
+            var r = rects[i];
+            if (r.width < 1 || r.height < 1) continue;
+            if (r.left < leftBound - 1 || r.right > qr.right + 1 || r.top < qr.top - 1 || r.bottom > qr.bottom + 1) return true;
+          }
+        } catch (e) {}
+        return false;
       }
-      function wbApplySize(qt, size){ qt.style.fontSize = size.toFixed(2) + "rem"; qt.style.lineHeight = wbLineH(size); }
+      function wbApplySize(qt, size){ qt.style.fontSize = size.toFixed(2) + "rem"; qt.style.lineHeight = wbState.lhOverride || wbLineH(size); }
       /* The fit runs ONCE per quote, at 100%: it derives the quote's BASE size,
          which wbSetPage stores in wbState.base. The displayed size is ALWAYS
          base x user scale, computed in wbRenderQuote; scaling never re-runs the
          fit. (The old code re-measured on every button press, and the measured
          base drifted with font/layout state, so + could jump wildly or shrink.) */
+      /* v4 layout decision, measured at 100% zoom:
+         1) Try ONE page: if the text fits the right page alone at a
+            suitable readable size (>= WB_ONE_MIN), it stays there,
+            vertically centred, left page empty.
+         2) Otherwise TWO pages, sequential: the right page fills (or
+            nearly fills) first, then the text continues on the left —
+            never balanced columns. Largest size that fits both frames.
+         3) Extremely long: readable size, scroll inside the frames. */
+      var WB_ONE_MIN = 0.82;
       function wbMeasureBase(container){
         var qw = container.querySelector(".wb-qwrap"), qt = container.querySelector(".wb-qtext");
         if (!qw || !qt) return 0;
         qw.classList.remove("scroll"); qt.style.margin = "";
-        /* Auto-fit at 100%: binary-search the largest font whose two
-           balanced columns still fit inside both page frames, so the
-           quote fills the spread harmoniously at any length. The user
-           scale (+/-/pinch) then multiplies this base. */
-        var lo = WB_FLOOR, hi = wbCap(qt.textContent.length);
-        wbApplySize(qt, lo);
-        if (wbOverflows(qw, qt)) {
-          /* Extremely long: readable size, scroll inside the frames. */
+        wbState.lhOverride = 0;
+        var tlen = qt.textContent.length;
+        var cap = tlen <= 25 ? 1.6 : tlen <= 40 ? 1.75 : Math.min(wbCap(tlen), 2.0);
+        function search(lo, hi){
+          wbApplySize(qt, lo);
+          if (wbOverflows(qw, qt)) return 0;
+          for (var i = 0; i < 16; i++) {
+            var mid = (lo + hi) / 2;
+            wbApplySize(qt, mid);
+            if (wbOverflows(qw, qt)) hi = mid; else lo = mid;
+          }
+          return Math.floor(lo * 100) / 100;
+        }
+        container.classList.add("one");
+        var oneSize = search(WB_FLOOR, cap);
+        if (oneSize >= WB_ONE_MIN) {
+          wbState.mode = "one";
+          wbApplySize(qt, oneSize);
+          return oneSize;
+        }
+        container.classList.remove("one");
+        wbState.mode = "two";
+        var twoSize = search(WB_FLOOR, wbCap(qt.textContent.length));
+        /* Ibrahim: right page must fill or nearly fill before the left.
+           Max font can leave a near-line-height gap at the right page
+           bottom (span ~72-76%); step the size down to find the largest
+           size whose right column span is >=92% of the text area (~85% of frame height). */
+        if (twoSize) {
+          var spanOf = function () {
+            var qr = qw.getBoundingClientRect(), mid = qr.left + qr.width / 2;
+            var range = document.createRange(); range.selectNodeContents(qt);
+            var rects = range.getClientRects(), top = 1e9, bot = -1e9;
+            for (var i = 0; i < rects.length; i++) {
+              var r = rects[i];
+              if (r.width < 1 || r.height < 1) continue;
+              if ((r.left + r.right) / 2 > mid) { top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); }
+            }
+            return bot > top ? (bot - top) / qw.clientHeight : 0;
+          };
+          wbApplySize(qt, twoSize);
+          if (spanOf() < 0.92) {
+            var found = false;
+            for (var cand = twoSize - 0.02; cand >= WB_FLOOR; cand -= 0.02) {
+              wbApplySize(qt, cand);
+              if (!wbOverflows(qw, qt) && spanOf() >= 0.92) { twoSize = Math.floor(cand * 100) / 100; found = true; break; }
+            }
+            if (!found) {
+              /* Fixed verse lines can leave a gap no font size fills:
+                 stretch line-height (capped) so the right page fills. */
+              wbApplySize(qt, twoSize);
+              for (var lh = wbLineH(twoSize) + 0.04; lh <= 2.35; lh += 0.04) {
+                wbState.lhOverride = Math.round(lh * 100) / 100;
+                wbApplySize(qt, twoSize);
+                if (wbOverflows(qw, qt)) { wbState.lhOverride = Math.round((lh - 0.04) * 100) / 100; wbApplySize(qt, twoSize); break; }
+                if (spanOf() >= 0.92) break;
+              }
+              if (wbState.lhOverride && wbState.lhOverride <= wbLineH(twoSize)) wbState.lhOverride = 0;
+            }
+          }
+        }
+        if (!twoSize) {
           qw.classList.add("scroll"); qt.style.margin = "0"; qw.scrollTop = 0;
+          wbApplySize(qt, 0.8);
           return 0.8;
         }
-        for (var i = 0; i < 16; i++) {
-          var mid = (lo + hi) / 2;
-          wbApplySize(qt, mid);
-          if (wbOverflows(qw, qt)) hi = mid; else lo = mid;
-        }
-        var size = Math.floor(lo * 100) / 100;
-        wbApplySize(qt, size);
-        return size;
+        wbApplySize(qt, twoSize);
+        return twoSize;
       }
       /* Mode-independent overflow test, used for EVERY mode decision after a
          scale change. It measures in the NEUTRAL state — scroll class off,
@@ -6938,18 +6992,20 @@
         var qw = pg.querySelector(".wb-qwrap"), qt = pg.querySelector(".wb-qtext");
         if (!qw || !qt) return;
         wbApplyFontInk(qt);
-        var eff = Math.round(wbState.base * (wbState.scalePct / 100) * 100) / 100;
-        wbApplySize(qt, eff);
-        var isScroll = qw.classList.contains("scroll");
-        var need = wbNeedsScroll(qw, qt);
-        if (need && !isScroll) { qw.classList.add("scroll"); qt.style.margin = "0"; qw.scrollTop = 0; }
-        if (!need && isScroll) { qw.classList.remove("scroll"); qt.style.margin = ""; }
-        qt.style.transform = (wbState.panX || wbState.panY) ? "translate(" + wbState.panX + "px, " + wbState.panY + "px)" : "";
+        wbApplySize(qt, wbState.base);
         var leaf = $("#wbLeaf");
         if (leaf && !leaf.hidden && wbState.leafBase) {
           var lq = leaf.querySelector(".wb-qtext");
-          if (lq) { wbApplyFontInk(lq); wbApplySize(lq, Math.round(wbState.leafBase * 0.92 * (wbState.scalePct / 100) * 100) / 100); }
+          if (lq) { wbApplyFontInk(lq); wbApplySize(lq, wbState.leafBase); }
         }
+        wbApplyZoom();
+      }
+      /* v4: zoom the WHOLE BOOK + TEXT together as one unit. */
+      function wbApplyZoom(){
+        var sp = document.querySelector(".wb-spread"); if (!sp) return;
+        var z = wbState.scalePct / 100;
+        sp.style.transform = (z !== 1 || wbState.panX || wbState.panY)
+          ? "translate(" + wbState.panX + "px, " + wbState.panY + "px) scale(" + z + ")" : "";
       }
       function wbApplyLeafSize(base){
         var leaf = $("#wbLeaf"); if (!leaf || !base) return;
@@ -6957,7 +7013,7 @@
         if (!qw || !qt) return;
         wbApplyFontInk(qt);
         qw.classList.remove("scroll"); qt.style.margin = "";
-        var lsize = base * 0.92 * (wbState.scalePct / 100), lguard = 0;
+        var lsize = base * 0.92, lguard = 0;
         wbApplySize(qt, lsize);
         while (qt.scrollHeight > qw.clientHeight + 2 && lsize > 0.58 && lguard < 40) {
           lsize = Math.max(0.58, lsize - 0.04); wbApplySize(qt, lsize); lguard++;
@@ -6968,7 +7024,7 @@
       function wbBookBody(t){
         var body = String(t.body || "");
         try {
-          var m = body.match(/(^|\s)(#[^\s#]+)\s*$/);
+          var m = body.match(/(^|[\s\u200e\u200f\u061c])(#[^\s#]+)\s*$/);
           if (m) {
             var cand = norm(m[2].slice(1).replace(/_/g, " "));
             if (cand && (cand === norm(t.author) || cand === norm(dispAuthor(t)))) {
@@ -6977,6 +7033,7 @@
             }
           }
         } catch (e) {}
+        body = body.replace(/(^|[\s\u200e\u200f\u061c])#[^\s#]+/g, "$1").replace(/\n{3,}/g, "\n\n").replace(/[ \t]+\n/g, "\n").trim();
         return body;
       }
       function wbQuoteHTML(t){
@@ -6986,8 +7043,7 @@
         return '<div class="wb-qwrap"><div class="wb-qtext' + (poem ? " poem" : "") + '">' + esc(body) + '</div></div>';
       }
       function wbSetPage(t, fade){
-        wbState.scalePct = 100;
-        try { localStorage.setItem("ightirab_book_fontscale", "100"); } catch (e) {}
+        wbState.scalePct = 100; wbState.panX = 0; wbState.panY = 0;
         if (typeof wbSyncFs === "function") wbSyncFs();
         var pg = $("#wbPageR"); pg.innerHTML = wbQuoteHTML(t);
         var nqt = pg.querySelector(".wb-qtext"); if (nqt) wbApplyFontInk(nqt);
@@ -6996,6 +7052,17 @@
         wbState.base = wbMeasureBase(pg);
         wbRenderQuote();
         if (fade) wbPrepFade(pg);
+        /* If the quote font was still loading, the fit above used fallback
+           metrics; re-fit once the true font is in. */
+        try {
+          var fe = wbFontEntry(wbState.fontKey);
+          var refit = function () {
+            var ov = $("#wbOverlay");
+            if (ov && ov.classList.contains("on") && wbState.cur) wbRemeasure();
+          };
+          if (fe) loadCardFont(fe.ci).then(refit);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+        } catch (e) {}
       }
       /* ---- sounds: dedicated elements, preloaded at overlay open; no pause() before play() ---- */
       function wbInitSounds(){
@@ -7042,22 +7109,20 @@
       function wbSyncFs(){
         var v = $("#wbFsVal"); if (v) v.textContent = wbState.scalePct + "٪";
         var mn = $("#wbFsMinus"), pl = $("#wbFsPlus");
-        if (mn) mn.classList.toggle("off", wbState.scalePct <= 80);
-        if (pl) pl.classList.toggle("off", wbState.scalePct >= 200);
+        if (mn) mn.classList.toggle("off", wbState.scalePct <= 100);
+        if (pl) pl.classList.toggle("off", wbState.scalePct >= 250);
       }
       function wbSetScale(pct){
-        pct = Math.max(80, Math.min(200, Math.round(pct)));
-        if (pct === wbState.scalePct) { wbSyncFs(); wbRenderQuote(); return; }
+        pct = Math.max(100, Math.min(250, Math.round(pct)));
+        if (pct === 100) { wbState.panX = 0; wbState.panY = 0; }
         wbState.scalePct = pct;
-        try { localStorage.setItem("ightirab_book_fontscale", String(pct)); } catch (e) {}
         wbSyncFs();
         wbFinishFade();
-        wbRenderQuote();
+        wbApplyZoom();
       }
       function wbResetZoom(){
         wbState.panX = 0; wbState.panY = 0;
-        wbSetScale(100);
-        wbRenderQuote();
+        wbSetScale(wbState.scalePct > 100 ? 100 : 150);
       }
       /* ---- customization bar: fonts, ink, spread download ----
          The base size is per font+text: switching fonts re-runs the same
@@ -7087,60 +7152,6 @@
         if (leaf && !leaf.hidden) wbApplyLeafSize(wbState.leafBase);
         wbRenderQuote();
       }
-      function wbSetFont(key){
-        var e = wbFontEntry(key); if (!e) return;
-        if (wbState.fontKey !== e.key) {
-          wbState.fontKey = e.key;
-          try { localStorage.setItem("ightirab_book_font", e.key); } catch (err) {}
-        }
-        wbSyncSheet();
-        wbRemeasure();
-        loadCardFont(e.ci).then(function () { wbRemeasure(); });
-      }
-      function wbSetInk(c){
-        var hit = null;
-        WB_INKS.forEach(function (x) { if (x.c.toLowerCase() === String(c).toLowerCase()) hit = x; });
-        if (!hit) return;
-        wbState.ink = hit.c;
-        try { localStorage.setItem("ightirab_book_ink", hit.c); } catch (err) {}
-        wbSyncSheet();
-        var pg = $("#wbPageR");
-        if (pg) { var qt = pg.querySelector(".wb-qtext"); if (qt) wbApplyFontInk(qt); }
-        var leaf = $("#wbLeaf");
-        if (leaf && !leaf.hidden) { var lq = leaf.querySelector(".wb-qtext"); if (lq) wbApplyFontInk(lq); }
-      }
-      function wbSyncSheet(){
-        $$("#wbFonts .wb-fchip").forEach(function (b) { b.classList.toggle("sel", b.getAttribute("data-fk") === wbState.fontKey); });
-        $$("#wbInks .wb-swatch").forEach(function (b) { b.classList.toggle("sel", (b.getAttribute("data-ink") || "").toLowerCase() === wbState.ink.toLowerCase()); });
-      }
-      var wbFontsKicked = false;
-      function wbBuildSheet(){
-        var fr = $("#wbFonts"), ir = $("#wbInks");
-        if (fr) fr.innerHTML = WB_FONTS.map(function (e) {
-          var F = CARD_FONTS[e.ci];
-          return '<button type="button" class="wb-fchip" data-fk="' + e.key + '" style="font-family:\'' + F.f + '\',serif">' + esc(F.n) + '</button>';
-        }).join("");
-        if (ir) ir.innerHTML = WB_INKS.map(function (x) {
-          return '<button type="button" class="wb-swatch" data-ink="' + x.c + '" style="background:' + x.c + '" aria-label="' + x.n + '" title="' + x.n + '"></button>';
-        }).join("");
-        wbSyncSheet();
-      }
-      function wbOpenSheet(){
-        var sh = $("#wbSheet"); if (!sh) return;
-        wbSyncSheet();
-        sh.classList.add("on");
-        var bg = $("#wbSheetBg"); if (bg) bg.classList.add("on");
-        var btn = $("#wbCustomBtn"); if (btn) btn.setAttribute("aria-expanded", "true");
-        if (!wbFontsKicked) {
-          wbFontsKicked = true;
-          WB_FONTS.forEach(function (e) { loadCardFont(e.ci); });
-        }
-      }
-      function wbCloseSheet(){
-        var sh = $("#wbSheet"); if (sh) sh.classList.remove("on");
-        var bg = $("#wbSheetBg"); if (bg) bg.classList.remove("on");
-        var btn = $("#wbCustomBtn"); if (btn) btn.setAttribute("aria-expanded", "false");
-      }
       /* Render the open spread to a PNG canvas: burgundy cover frame, two
          ivory pages with the gutter shading, the ornament page on the left,
          and on the right the eyebrow + the current quote fitted into the
@@ -7150,7 +7161,7 @@
       function wbBookCanvas(){
         var t = wbState.cur; if (!t) return Promise.reject(new Error("no quote"));
         var fe = wbFontEntry();
-        var jobs = [loadCardFont(fe.ci), loadCardFont(0), loadCardFont(3)];
+        var jobs = [loadCardFont(0)];
         if (document.fonts && document.fonts.load) jobs.push(document.fonts.load("700 31px 'Tajawal'").catch(function () {}));
         return Promise.all(jobs).then(function () {
           var W = 1620, H = 1080;
@@ -7216,29 +7227,37 @@
           var startPx = (qtEl ? parseFloat(getComputedStyle(qtEl).fontSize) : 16) * K;
           if (!isFinite(startPx) || startPx <= 0) startPx = 64; startPx = Math.min(startPx, 118);
           var qTop = py + 84, availH = (py + ph - 84) - qTop;
-          var size = startPx, lines = [], lhPx = 0, guard = 0;
+          /* Mirror the on-screen v4 layout: short text right page only,
+             vertically centred; long text fills the right page first
+             (perCol = lines that fit the page height), then the left. */
+          var oneMode = wbState.mode === "one";
+          var size = 9, lines = [], lhPx = 0;
+          function linesAt(sz){ ctx.font = sz + "px '" + F.f + "', serif"; return wrapLines(ctx, body, rw2); }
+          function perColAt(sz){ return Math.max(1, Math.floor(availH * 0.92 / (sz * wbLineH(sz / (16 * K))))); }
           function canvasFits(sz){
-            ctx.font = sz + "px '" + F.f + "', serif";
-            var ls = wrapLines(ctx, body, rw2);
-            return Math.ceil(ls.length / 2) * sz * wbLineH(sz / (16 * K)) <= availH;
+            var ls = linesAt(sz);
+            return oneMode ? ls.length <= perColAt(sz) : ls.length <= perColAt(sz) * 2;
           }
           var clo = 9, chi = 150;
           if (canvasFits(clo)) {
             for (var ci = 0; ci < 18; ci++) { var cmid = (clo + chi) / 2; if (canvasFits(cmid)) clo = cmid; else chi = cmid; }
             size = clo;
           } else size = clo;
-          ctx.font = size + "px '" + F.f + "', serif";
-          lines = wrapLines(ctx, body, rw2);
+          lines = linesAt(size);
           lhPx = size * wbLineH(size / (16 * K));
           ctx.font = size + "px '" + F.f + "', serif";
           ctx.fillStyle = wbState.ink; ctx.direction = "rtl";
           ctx.textAlign = poem ? "center" : "right";
-          var perCol = Math.ceil(lines.length / 2);
-          var yy = qTop + Math.max(0, (availH - perCol * lhPx) / 2) + lhPx / 2;
+          var perCol = oneMode ? lines.length : perColAt(size);
+          var rowsR = Math.min(perCol, lines.length);
+          var yyR = oneMode
+            ? qTop + Math.max(0, (availH - rowsR * lhPx) / 2) + lhPx / 2
+            : qTop + lhPx / 2;
+          var yyL = qTop + lhPx / 2;
           lines.forEach(function (ln, i) {
             var col = i < perCol ? 0 : 1, row = col ? i - perCol : i;
             var colCx = col ? cxL : cxR, colRight = col ? (px + 92 + rw2) : (rx0 + rw2);
-            ctx.fillText(ln, poem ? colCx : colRight, yy + row * lhPx);
+            ctx.fillText(ln, poem ? colCx : colRight, (col ? yyL : yyR) + row * lhPx);
           });
           return cv;
         });
@@ -7303,7 +7322,6 @@
       }
       /* ---- open / close / turn ---- */
       function wbReset(){
-        wbCloseSheet();
         if (wbState.fadeTimer) { clearTimeout(wbState.fadeTimer); wbState.fadeTimer = null; }
         wbState.fading = false; wbState.leafBase = 0;
         wbPtrs.clear(); wbGesture = null;
@@ -7381,25 +7399,20 @@
       });
       $("#wbFsMinus").addEventListener("click", function () { wbSetScale(wbState.scalePct - 10); });
       $("#wbFsPlus").addEventListener("click", function () { wbSetScale(wbState.scalePct + 10); });
-      $("#wbCustomBtn").addEventListener("click", function () {
-        var sh = $("#wbSheet");
-        if (sh && sh.classList.contains("on")) wbCloseSheet(); else wbOpenSheet();
-      });
-      $("#wbSheetClose").addEventListener("click", wbCloseSheet);
-      $("#wbSheetBg").addEventListener("click", wbCloseSheet);
-      $("#wbFonts").addEventListener("click", function (e) {
-        var b = e.target && e.target.closest ? e.target.closest("[data-fk]") : null;
-        if (b) wbSetFont(b.getAttribute("data-fk"));
-      });
-      $("#wbInks").addEventListener("click", function (e) {
-        var b = e.target && e.target.closest ? e.target.closest("[data-ink]") : null;
-        if (b) wbSetInk(b.getAttribute("data-ink"));
-      });
       $("#wbDlBtn").addEventListener("click", function () {
         if (!wbState.cur || !wbState.opened) { toast("افتح الكتاب أولاً"); return; }
         wbBookCanvas().then(function (cv) { wbSaveCanvas(cv); }).catch(function () { toast("تعذّر تجهيز الصورة"); });
       });
-      wbBuildSheet();
+      var wbResizeT = null;
+      function wbOnResize(){
+        if (wbResizeT) clearTimeout(wbResizeT);
+        wbResizeT = setTimeout(function () {
+          var ov = $("#wbOverlay");
+          if (ov && ov.classList.contains("on") && wbState.cur) wbRemeasure();
+        }, 180);
+      }
+      window.addEventListener("resize", wbOnResize);
+      window.addEventListener("orientationchange", wbOnResize);
       /* ---- quote gestures: pinch to scale, drag to move, double-tap to reset.
          Pointer Events with capture on the static right page; events from the
          quote area bubble up to it. .wb-qwrap has touch-action:pan-y, so the
@@ -7442,11 +7455,13 @@
           var dx = e.clientX - wbGesture.lastX, dy = e.clientY - wbGesture.lastY;
           wbGesture.lastX = e.clientX; wbGesture.lastY = e.clientY;
           if (Math.abs(e.clientX - wbGesture.startX) + Math.abs(e.clientY - wbGesture.startY) > 8) wbGesture.moved = true;
-          var qw = $("#wbPageR .wb-qwrap"); if (!qw) return;
-          var limX = qw.clientWidth * 0.1, limY = qw.clientHeight * 0.1;
+          if (wbState.scalePct <= 100) return;
+          var sp = document.querySelector(".wb-spread"); if (!sp) return;
+          var z = wbState.scalePct / 100;
+          var limX = sp.offsetWidth * (z - 1) / 2 + 30, limY = sp.offsetHeight * (z - 1) / 2 + 30;
           wbState.panX = Math.max(-limX, Math.min(limX, wbState.panX + dx));
-          if (!qw.classList.contains("scroll")) wbState.panY = Math.max(-limY, Math.min(limY, wbState.panY + dy));
-          wbRenderQuote();
+          wbState.panY = Math.max(-limY, Math.min(limY, wbState.panY + dy));
+          wbApplyZoom();
         }
       });
       function wbPtrEnd(e) {
