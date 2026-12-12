@@ -1732,11 +1732,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       <!-- سماء اغتراب -->
       <section class="blk" id="skySec" style="padding-top:1rem" aria-label="سماء اغتراب">
         <div class="wrap">
-          <button type="button" class="sky-entry rise" id="skyEntryBtn">
-            <span class="sky-planet" aria-hidden="true"></span><span class="sky-moon" aria-hidden="true"></span>
-            <h2>سماءُ اغتراب</h2>
-            <p>كلُّ نصٍّ نجمة، وكلُّ شعورٍ كوكب — تجوّل بين كواكب المشاعر في سماءٍ من <span class="sky-count" id="skyEntryCount">نجوم الأدب</span>، والمس نجمةً لتقرأ نصّها.</p>
-            <span class="sky-go">✦ ادخل السماء</span>
+          <button type="button" class="sky-entry rise" id="skyEntryBtn" aria-label="سماء اغتراب — ادخل السماء" style="padding:0;border:none;background:none">
+            <img src="sky-cover.webp" alt="سماء اغتراب — كل نص نجمة وكل شعور كوكب" style="display:block;width:100%;height:auto;border-radius:26px" loading="lazy">
           </button>
         </div>
       </section>
@@ -7698,7 +7695,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if (skyEnginePromise) return skyEnginePromise;
         skyEnginePromise = new Promise(function(resolve, reject){
           var sc = document.createElement("script");
-          sc.src = "sky3.js";
+          sc.src = "sky6.js";
           sc.async = true;
           sc.onload = function(){
             if (window.IghtirabSky) resolve(window.IghtirabSky);
