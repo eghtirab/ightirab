@@ -1554,11 +1554,20 @@ background:
  radial-gradient(2.2px 2.2px at 44% 16%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 61% 42%,#BFEFE7 50%,transparent 51%),
  radial-gradient(2px 2px at 76% 20%,#FFE9B0 50%,transparent 51%),radial-gradient(1.7px 1.7px at 88% 58%,#fff 50%,transparent 51%),
  radial-gradient(1.4px 1.4px at 7% 78%,#BFEFE7 50%,transparent 51%),radial-gradient(1.8px 1.8px at 93% 84%,#FFE9B0 50%,transparent 51%),
- radial-gradient(60% 90% at 18% 0%,rgba(55,169,158,.28),transparent 60%),
- radial-gradient(55% 85% at 86% 10%,rgba(122,74,206,.30),transparent 62%),
+ radial-gradient(1.3px 1.3px at 20% 40%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 52% 78%,#FFE9B0 50%,transparent 51%),
+ radial-gradient(1.5px 1.5px at 69% 66%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 35% 88%,#BFEFE7 50%,transparent 51%),
+ radial-gradient(46px 46px at 88% 118%,rgba(55,169,158,.55),transparent 70%),
+ radial-gradient(60% 90% at 18% 0%,rgba(55,169,158,.30),transparent 60%),
+ radial-gradient(55% 85% at 86% 10%,rgba(122,74,206,.34),transparent 62%),
+ linear-gradient(115deg,transparent 30%,rgba(235,203,139,.10) 46%,rgba(55,169,158,.12) 54%,transparent 72%),
  linear-gradient(180deg,#03142a,#020a1c 62%,#04263a);
 box-shadow:0 22px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(235,203,139,.14),inset 0 -34px 44px rgba(4,38,58,.65)}
 .sky-entry:active{transform:scale(.99)}
+.sky-entry .sky-planet{position:absolute;bottom:-34px;inset-inline-start:-16px;width:118px;height:118px;border-radius:50%;opacity:.95;
+background:radial-gradient(circle at 34% 28%,#BFEFE7 0%,#37A99E 34%,#0d4a56 62%,#02101e 96%);
+box-shadow:0 0 42px rgba(55,169,158,.55),inset -18px -14px 34px rgba(0,0,0,.75),inset 6px 8px 18px rgba(255,255,255,.28)}
+.sky-entry .sky-planet::after{content:"";position:absolute;inset:38% -34% auto -34%;height:26%;border-radius:50%;
+border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:rotate(-14deg)}
 .sky-entry .sky-moon{position:absolute;top:1.05rem;inset-inline-end:1.25rem;width:30px;height:30px;border-radius:50%;box-shadow:9px 3px 0 0 #F3E3B3;transform:rotate(-24deg);opacity:.95}
 .sky-entry h2{font-family:'Aref Ruqaa',serif;color:#EBCB8B;font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.5;margin:.2rem 0 .3rem;text-shadow:0 0 22px rgba(212,175,55,.5)}
 .sky-entry p{margin:0 auto .9rem;max-width:30rem;color:rgba(243,235,217,.86);font-size:.98rem;line-height:1.9}
@@ -1724,9 +1733,9 @@ box-shadow:0 22px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(235,203,139,.14),inse
       <section class="blk" id="skySec" style="padding-top:1rem" aria-label="سماء اغتراب">
         <div class="wrap">
           <button type="button" class="sky-entry rise" id="skyEntryBtn">
-            <span class="sky-moon" aria-hidden="true"></span>
+            <span class="sky-planet" aria-hidden="true"></span><span class="sky-moon" aria-hidden="true"></span>
             <h2>سماءُ اغتراب</h2>
-            <p>كلُّ نصٍّ نجمة، وكلُّ شعورٍ كوكبة — تجوّل في سماءٍ من <span class="sky-count" id="skyEntryCount">نجوم الأدب</span>، والمس نجمةً لتقرأ نصّها.</p>
+            <p>كلُّ نصٍّ نجمة، وكلُّ شعورٍ كوكب — تجوّل بين كواكب المشاعر في سماءٍ من <span class="sky-count" id="skyEntryCount">نجوم الأدب</span>، والمس نجمةً لتقرأ نصّها.</p>
             <span class="sky-go">✦ ادخل السماء</span>
           </button>
         </div>
@@ -7689,7 +7698,7 @@ box-shadow:0 22px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(235,203,139,.14),inse
         if (skyEnginePromise) return skyEnginePromise;
         skyEnginePromise = new Promise(function(resolve, reject){
           var sc = document.createElement("script");
-          sc.src = "sky.js";
+          sc.src = "sky3.js";
           sc.async = true;
           sc.onload = function(){
             if (window.IghtirabSky) resolve(window.IghtirabSky);
