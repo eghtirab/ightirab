@@ -13,7 +13,7 @@
 
 var CACHE = 'ightirab-v3';
 var BOOK_CACHE = 'ightirab-books-v1';
-var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp)$/i;
+var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
