@@ -4245,26 +4245,20 @@
          Shown ONLY inside Instagram's in-app browser, where some buttons
          and features (install, share, downloads) cannot work. Appears
          after the welcome box has been passed (or shortly after the page
-         settles when no welcome is due), never in admin mode, and snoozes
-         for 7 days once closed or once the link is copied. Downloading
+         settles when no welcome is due), never in admin mode, and shows
+         on EVERY visit from Instagram (owner's order): closing it, copying
+         the link or opening the guidance hides it only for that page view,
+         and the next open shows it again. Downloading
          the app also requires leaving Instagram first; the existing
          install guidance sheet explains that honestly. */
       (function(){
         if (!/instagram/i.test(navigator.userAgent || "")) return;
-        var SNOOZE_KEY = "ightirab_ig_notice_snooze_until";
-        var SESSION_KEY = "ightirab_ig_notice_shown";
-        try {
-          if (sessionStorage.getItem(SESSION_KEY)) return;
-          var until = parseInt(localStorage.getItem(SNOOZE_KEY) || "0", 10);
-          if (until && Date.now() < until) return;
-        } catch(e){}
+        /* Clear the old 7-day snooze/session keys so previously-snoozed
+           visitors see the notice again immediately, every open. */
+        try { localStorage.removeItem("ightirab_ig_notice_snooze_until"); } catch(e){}
+        try { sessionStorage.removeItem("ightirab_ig_notice_shown"); } catch(e){}
         var shown = false, sawWelcomeBox = false, startedAt = Date.now();
-        function snooze(){
-          try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + 7 * 24 * 3600000)); } catch(e){}
-          try { sessionStorage.setItem(SESSION_KEY, "1"); } catch(e){}
-        }
         function dismiss(el){
-          snooze();
           if (!el) return;
           el.classList.add("leaving");
           setTimeout(function(){ el.remove(); }, 340);
@@ -4294,7 +4288,6 @@
         function show(){
           if (shown || adminOn()) return;
           shown = true;
-          try { sessionStorage.setItem(SESSION_KEY, "1"); } catch(e){}
           var el = document.createElement("section");
           el.className = "ig-notice";
           el.id = "igNotice";
