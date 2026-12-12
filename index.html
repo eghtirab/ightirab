@@ -1545,7 +1545,27 @@
       .wb-leaf .wb-qtext{ columns:1; min-width:0; box-sizing:border-box; overflow-wrap:break-word; }
       .wb-leaf .wb-eye{ margin:0 0 .35rem; font-size:.84rem; line-height:1.5; color:#7A3B1E; }
 </style>
-  </head>
+  <style>
+/* سماء اغتراب — homepage entry only; the sky itself lives in sky.js,
+   requested on first tap and then cached on the reader's device. */
+.sky-entry{position:relative;display:block;width:100%;text-align:center;border:1px solid rgba(212,175,55,.55);border-radius:26px;cursor:pointer;overflow:hidden;padding:2.1rem 1.2rem 1.9rem;color:#F3EBD9;font-family:inherit;
+background:
+ radial-gradient(2px 2px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 28% 64%,#FFE9B0 50%,transparent 51%),
+ radial-gradient(2.2px 2.2px at 44% 16%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 61% 42%,#BFEFE7 50%,transparent 51%),
+ radial-gradient(2px 2px at 76% 20%,#FFE9B0 50%,transparent 51%),radial-gradient(1.7px 1.7px at 88% 58%,#fff 50%,transparent 51%),
+ radial-gradient(1.4px 1.4px at 7% 78%,#BFEFE7 50%,transparent 51%),radial-gradient(1.8px 1.8px at 93% 84%,#FFE9B0 50%,transparent 51%),
+ radial-gradient(60% 90% at 18% 0%,rgba(55,169,158,.28),transparent 60%),
+ radial-gradient(55% 85% at 86% 10%,rgba(122,74,206,.30),transparent 62%),
+ linear-gradient(180deg,#03142a,#020a1c 62%,#04263a);
+box-shadow:0 22px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(235,203,139,.14),inset 0 -34px 44px rgba(4,38,58,.65)}
+.sky-entry:active{transform:scale(.99)}
+.sky-entry .sky-moon{position:absolute;top:1.05rem;inset-inline-end:1.25rem;width:30px;height:30px;border-radius:50%;box-shadow:9px 3px 0 0 #F3E3B3;transform:rotate(-24deg);opacity:.95}
+.sky-entry h2{font-family:'Aref Ruqaa',serif;color:#EBCB8B;font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.5;margin:.2rem 0 .3rem;text-shadow:0 0 22px rgba(212,175,55,.5)}
+.sky-entry p{margin:0 auto .9rem;max-width:30rem;color:rgba(243,235,217,.86);font-size:.98rem;line-height:1.9}
+.sky-entry .sky-go{display:inline-block;border:1px solid rgba(235,203,139,.75);color:#EBCB8B;border-radius:999px;padding:.5rem 1.5rem;font-weight:700;font-size:.92rem;background:rgba(212,175,55,.12)}
+.sky-entry .sky-count{color:#9fd8cf;font-weight:700}
+</style>
+</head>
   <body>
 
     <!-- ======= top bar ======= -->
@@ -1697,6 +1717,18 @@
             <div class="divider" aria-hidden="true"><span>✦</span></div>
           </div>
           <div class="feel-cloud rise" id="feelCloud"></div>
+        </div>
+      </section>
+
+      <!-- سماء اغتراب -->
+      <section class="blk" id="skySec" style="padding-top:1rem" aria-label="سماء اغتراب">
+        <div class="wrap">
+          <button type="button" class="sky-entry rise" id="skyEntryBtn">
+            <span class="sky-moon" aria-hidden="true"></span>
+            <h2>سماءُ اغتراب</h2>
+            <p>كلُّ نصٍّ نجمة، وكلُّ شعورٍ كوكبة — تجوّل في سماءٍ من <span class="sky-count" id="skyEntryCount">نجوم الأدب</span>، والمس نجمةً لتقرأ نصّها.</p>
+            <span class="sky-go">✦ ادخل السماء</span>
+          </button>
         </div>
       </section>
 
@@ -2408,7 +2440,7 @@
         TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
       }
       applyData(EMBEDDED_DATA);
-      function renderAllPublic(){ renderDaily(); renderDoors(); renderFeelings(); renderLatest(); syncFavUI(); observeRise(); }
+      function renderAllPublic(){ renderDaily(); renderDoors(); renderFeelings(); renderLatest(); syncFavUI(); observeRise(); var skc=document.getElementById("skyEntryCount"); if(skc) skc.textContent = TEXTS.length.toLocaleString("en-US") + " نجمة"; }
 
       /* ================= state ================= */
       var favs = new Set();
@@ -3720,6 +3752,7 @@
       }
       function goBack(){
         var co = document.getElementById("cardOverlay");
+        if (!(co && co.classList.contains("on")) && window.IghtirabSky && window.IghtirabSky.isOpen() && window.IghtirabSky.backStep()){ updateBackBtn(); return; }
         if (co && co.classList.contains("on") && typeof closeCardStudio === "function"){ closeCardStudio(); updateBackBtn(); return; }
         var zs = document.getElementById("zadAyahSheet");
         if (zs){ zs.remove(); document.querySelectorAll(".zad-ayah.sel").forEach(function(x){ x.classList.remove("sel"); }); updateBackBtn(); return; }
@@ -7631,6 +7664,51 @@
       function notifyStoryPreview(){
         if (cardState.mode === "video" && window.IghtirabStoryVideo && window.IghtirabStoryVideo.refresh) window.IghtirabStoryVideo.refresh();
       }
+      /* ===== سماء اغتراب: bridge + lazy loader =====
+         The sky engine lives in sky.js and is requested ONLY on the
+         first tap of its homepage entry; the service worker caches it
+         stale-while-revalidate, so every later open is instant and
+         nothing downloads before the reader asks for the sky. */
+      window.IghtirabSkyBridge = {
+        texts: function(){ return TEXTS; },
+        topics: function(){ return TOPICS; },
+        dailyId: function(){ return DAILY_ID; },
+        doorName: function(d){ return (DOORS[d] && DOORS[d].name) || ""; },
+        dispAuthor: dispAuthor,
+        esc: esc,
+        toast: toast,
+        copyText: copyText,
+        isFav: function(id){ return favs.has(id); },
+        toggleFav: toggleFav,
+        openReader: openReader,
+        openCardStudio: openCardStudio
+      };
+      var skyEnginePromise = null;
+      function loadSkyEngine(){
+        if (window.IghtirabSky) return Promise.resolve(window.IghtirabSky);
+        if (skyEnginePromise) return skyEnginePromise;
+        skyEnginePromise = new Promise(function(resolve, reject){
+          var sc = document.createElement("script");
+          sc.src = "sky.js";
+          sc.async = true;
+          sc.onload = function(){
+            if (window.IghtirabSky) resolve(window.IghtirabSky);
+            else { skyEnginePromise = null; reject(new Error("sky engine missing")); }
+          };
+          sc.onerror = function(){ skyEnginePromise = null; sc.remove(); reject(new Error("sky engine load failed")); };
+          document.head.appendChild(sc);
+        });
+        return skyEnginePromise;
+      }
+      (function(){
+        var btn = document.getElementById("skyEntryBtn");
+        if (!btn) return;
+        btn.addEventListener("click", function(){
+          btn.disabled = true;
+          loadSkyEngine().then(function(sky){ btn.disabled = false; sky.open(); })
+            .catch(function(){ btn.disabled = false; toast("تعذّر فتح السماء — تحقّق من الاتصال وحاول مجددًا"); });
+        });
+      })();
       function loadStoryEngine(){
         if (window.IghtirabStoryVideo) return Promise.resolve(window.IghtirabStoryVideo);
         if (storyEnginePromise) return storyEnginePromise;
