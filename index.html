@@ -1753,12 +1753,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         </div>
       </section>
 
-      <!-- word book -->
+      <!-- word book entry removed 2026-12-13 (sky replaces it); wordbook code/assets kept intact below for one-step restore: re-add the #wbOpenBtn button here -->
       <div class="wb-home-wrap">
-        <button type="button" class="btn btn-gold wb-home-btn wb-home-emerald" id="wbOpenBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1.8-1.6-4.2-2.2-8-2.2v14.4c3.8 0 6.2.6 8 2.2 1.8-1.6 4.2-2.2 8-2.2V3.8c-3.8 0-6.2.6-8 2.2z"/><path d="M12 6v14.4"/></svg>
-          <span class="wb-home-label">دع الكلمات تختارك</span>
-        </button>
         <button type="button" class="btn ig-home-btn" data-nav="videos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
           فيديوهات Instagram
@@ -7417,7 +7413,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           wbStartFade();
         }, 940);
       }
-      $("#wbOpenBtn").addEventListener("click", openWordBook);
+      var wbOpenBtnEl = $("#wbOpenBtn"); if (wbOpenBtnEl) wbOpenBtnEl.addEventListener("click", openWordBook); /* entry removed; guard keeps restore one-step */
       $("#wbBooklet").addEventListener("click", wbOpenBook);
       $("#wbBooklet").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wbOpenBook(); } });
       $("#wbNext").addEventListener("click", wbTurn);
