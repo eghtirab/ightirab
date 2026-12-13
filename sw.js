@@ -5,13 +5,15 @@
    reader actually fetched are stored, so re-opening a book serves its
    already-read pages instantly — nothing is ever downloaded in the
    background or before the reader taps the book. JSON / pages / everything
-   else: network-first with cache fallback. Any URL carrying a v= parameter (the app's «تحديث»
+   else: stale-while-revalidate — the device-cached copy renders instantly
+   on open (even offline or on a slow network) and a background no-cache
+   fetch refreshes the cache for the next open. Any URL carrying a v= parameter (the app's «تحديث»
    cache-bust) is never intercepted — except hero.mp4, whose version suffix
    is fixed, so it is cached under a query-less key instead. Any internal
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v3';
+var CACHE = 'ightirab-v4';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
@@ -22,12 +24,53 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.map(function (key) {
-        return (key === CACHE || key === BOOK_CACHE) ? null : caches.delete(key);
-      }));
+      /* Migrate entries from older app caches into the new one so a version
+         bump never forces heavy media (hero, sky engine) to re-download. */
+      var old = keys.filter(function (key) {
+        return key !== CACHE && key !== BOOK_CACHE && key.indexOf('ightirab-v') === 0;
+      });
+      return caches.open(CACHE).then(function (cache) {
+        return Promise.all(old.map(function (key) {
+          return caches.open(key).then(function (oldCache) {
+            return oldCache.keys().then(function (reqs) {
+              return Promise.all(reqs.map(function (req) {
+                return cache.match(req).then(function (hit) {
+                  if (hit) return null;
+                  return oldCache.match(req).then(function (resp) {
+                    return resp ? cache.put(req, resp) : null;
+                  });
+                }).catch(function () {});
+              }));
+            });
+          }).catch(function () {});
+        }));
+      }).then(function () {
+        return Promise.all(keys.map(function (key) {
+          return (key === CACHE || key === BOOK_CACHE) ? null : caches.delete(key);
+        }));
+      });
     }).then(function () {
       return self.clients.claim();
     })
+  );
+});
+
+/* The admin panel posts this after a successful publish so the owner's own
+   device never serves the pre-publish copy of the file it just wrote. */
+self.addEventListener('message', function (event) {
+  var data = event.data || {};
+  if (data.type !== 'ightirab-purge' || !data.path) return;
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return cache.keys().then(function (reqs) {
+        return Promise.all(reqs.map(function (req) {
+          var p;
+          try { p = new URL(req.url).pathname; } catch (e) { return null; }
+          return (p === data.path || p.slice(-data.path.length - 1) === '/' + data.path)
+            ? cache.delete(req) : null;
+        }));
+      });
+    }).catch(function () {})
   );
 });
 
@@ -100,25 +143,29 @@ function mediaFetch(event, request) {
   });
 }
 
-/* Network-first: fresh copy whenever the network answers (cached on 200),
-   cached copy when the network fails. */
-function networkFirst(request) {
-  /* Revalidate with the server: GitHub Pages sends max-age=600, and a plain
-     fetch(request) would happily return the HTTP-cached (stale) index.html
-     for up to 10 minutes after a publish — devices kept running old code
-     despite this being 'network-first'. */
-  var fresh;
-  try { fresh = fetch(request, { cache: 'no-cache' }); }
-  catch (e) { fresh = fetch(request); }
-  return fresh.then(function (resp) {
-    if (resp && resp.status === 200) {
-      cachePut(request, resp.clone());
-    }
-    return resp;
-  }).catch(function () {
-    return caches.match(request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(request);
+/* Stale-while-revalidate for pages and JSON: a cached copy is served
+   immediately (instant open, works offline) while a background no-cache
+   fetch refreshes the cache, so a publish lands on the next open — or at
+   once via the «تحديث» button, whose v= URL bypasses this worker entirely.
+   With no cache entry (first visit) the network answer is served and
+   cached, exactly as before. Navigations are keyed query-less so '/'
+   and '/index.html' share one entry. */
+function staleWhileRevalidate(event, request, url) {
+  var isNav = request.mode === 'navigate';
+  var key = isNav ? new Request(url.origin + url.pathname) : request;
+  return caches.open(CACHE).then(function (cache) {
+    return cache.match(key, { ignoreSearch: isNav }).then(function (cached) {
+      var refresh = fetch(request, { cache: 'no-cache' }).then(function (resp) {
+        if (resp && resp.status === 200) {
+          return cache.put(key, resp.clone()).then(function () { return resp; });
+        }
+        return resp;
+      });
+      if (cached) {
+        event.waitUntil(refresh.catch(function () {}));
+        return cached;
+      }
+      return refresh.catch(function () { return fetch(request); });
     });
   });
 }
@@ -192,7 +239,7 @@ function handleFetch(event, request, url) {
   if (MEDIA_RE.test(url.pathname)) {
     return mediaFetch(event, request);
   }
-  return networkFirst(request);
+  return staleWhileRevalidate(event, request, url);
 }
 
 self.addEventListener('fetch', function (event) {
