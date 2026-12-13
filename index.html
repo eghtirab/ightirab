@@ -13,7 +13,6 @@
     <meta name="apple-mobile-web-app-title" content="اغتراب" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <title>اغتراب | EGHTIRAB</title>
-    <link rel="preload" as="video" type="video/mp4" href="hero.mp4?v=1080a" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
@@ -1821,7 +1820,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         <div class="page-head">
           <span class="kicker">نصوص سكنت قلبك</span>
           <h2>المفضلة</h2>
-          <p>ما تحفظه هنا يبقى معك طوال زيارتك لهذه الصفحة على هذا الجهاز.</p>
+          <p>ما تحفظه هنا يبقى محفوظاً على جهازك دائماً، حتى بعد إغلاق الصفحة والعودة إليها.</p>
         </div>
         <p class="lib-count" id="favLibCount"></p>
         <div class="lib-grid" id="favGrid" style="padding-bottom:6rem"></div>
@@ -8521,6 +8520,6 @@ document.addEventListener("click", function(e){
       })();
 </script>
   
-  <script>if('serviceWorker' in navigator){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_sw_reloaded'))return;sessionStorage.setItem('ightirab_sw_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){});});}</script>
+  <script>if('serviceWorker' in navigator && location.protocol==='https:'){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_sw_reloaded'))return;sessionStorage.setItem('ightirab_sw_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){});});}</script>
   </body>
 </html>
