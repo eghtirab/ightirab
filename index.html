@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
-    <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
+    <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__igFresh=0;window.__igAdminData=0;try{var __igq=new URLSearchParams(location.search);if(__igq.has("v"))window.__igFresh=Date.now();if(localStorage.getItem("ightirab_gh_token")||location.hash==="#admin")window.__igAdminData=Date.now();}catch(e){}window.igJsonUrl=function(n){return window.__igFresh?n+"?v="+window.__igFresh:n;};window.igDataUrl=function(){var f=window.__igFresh||window.__igAdminData;return f?"data.json?v="+f:"data.json";};window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="logo.jpg" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2854,7 +2854,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if (BOOKS){ if (!loadBooks.done){ loadBooks.done = true; renderBooks(); renderAdminBooks(); renderBandCovers(); } return; }
         if (booksLoading) return;
         booksLoading = true;
-        fetch("books.json", { cache: "no-cache" })
+        fetch(igJsonUrl("books.json"), { cache: "no-cache" })
           .then(function(r){ return r.ok ? r.json() : { books: [] }; })
           .catch(function(){ return { books: [] }; })
           .then(function(j){
@@ -3325,7 +3325,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if (NASH){ if (!loadAnasheed.done){ loadAnasheed.done = true; renderAnasheed(); renderAdminAnasheed(); } return; }
         if (nashLoading) return;
         nashLoading = true;
-        fetch("anasheed.json", { cache: "no-cache" })
+        fetch(igJsonUrl("anasheed.json"), { cache: "no-cache" })
           .then(function(r){ return r.ok ? r.json() : { items: [] }; })
           .catch(function(){ return { items: [] }; })
           .then(function(j){
@@ -3560,7 +3560,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if (VIDEOS){ renderVideos(); renderAdminVideos(); return; }
         if (vidLoading) return;
         vidLoading = true;
-        fetch("videos.json", { cache: "no-cache" })
+        fetch(igJsonUrl("videos.json"), { cache: "no-cache" })
           .then(function(r){ return r.ok ? r.json() : { items: [] }; })
           .catch(function(){ return { items: [] }; })
           .then(function(j){
@@ -4671,7 +4671,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       }
       function welFetchCfg(){
         if (welCfgPromise) return welCfgPromise;
-        welCfgPromise = fetch("welcome.json", { cache: "no-cache" })
+        welCfgPromise = fetch(igJsonUrl("welcome.json"), { cache: "no-cache" })
           .then(function(r){ if (!r.ok) throw new Error("no welcome"); return r.json(); })
           .then(function(j){
             welCfg = welNormCfg(j);
@@ -4727,7 +4727,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           : "لا يوجد مقطع بعد — اضغط «تعديل» لرفع أول مقطع. يظهر لك وحدك في وضع المدير.";
       }
       function loadWelcomeAdmin(){
-        fetch("welcome.json", { cache: "no-cache" })
+        fetch(igJsonUrl("welcome.json"), { cache: "no-cache" })
           .then(function(r){ if (!r.ok) throw new Error("none"); return r.json(); })
           .then(function(j){ welCfg = welNormCfg(j); welFillEditor(); })
           .catch(function(){ welCfg = welDefaultCfg(); welFillEditor(); });
@@ -4869,7 +4869,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
             if (sha) body.sha = sha;
             return fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) })
               .then(function(r){
-                if (r.ok) return r.json();
+                if (r.ok){ try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "ightirab-purge", path: path }); } catch(e){} return r.json(); }
                 return r.json().catch(function(){ return {}; }).then(function(j){
                   var err = new Error((j && j.message) ? j.message : ("HTTP " + r.status)); err.status = r.status; throw err;
                 });
@@ -5763,7 +5763,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       /* prefer the live data.json published by the admin panel (GitHub Pages) over the embedded copy */
       if (window.fetch){
         try {
-          fetch("data.json", { cache: "no-cache" })
+          fetch(igDataUrl(), { cache: "no-cache" })
             .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.json(); })
             .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); openFromHash(); } })
             .catch(function(){});
@@ -7901,7 +7901,7 @@ document.addEventListener("click", function(e){
         if (ZAD_LOADING) return;
         ZAD_LOADING = true;
         box.innerHTML = '<p class="zad-note">جارٍ فتح زاد القلوب…</p>';
-        fetch("zad.json", { cache: "no-cache" })
+        fetch(igJsonUrl("zad.json"), { cache: "no-cache" })
           .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
           .then(function(j){ ZAD = { items: j.items || [], themes: j.themes || [] }; ZAD_LOADING = false; zadRender(); })
           .catch(function(){ ZAD_LOADING = false; box.innerHTML = '<p class="zad-note">تعذّر تحميل زاد القلوب الآن — تحقّق من الاتصال ثم أعد الدخول إلى التبويب.</p>'; });
@@ -8285,7 +8285,7 @@ document.addEventListener("click", function(e){
         if (!ZQ){
           if (!ZQ_LOADING){
             ZQ_LOADING = true;
-            fetch("zad-quran.json", { cache: "no-cache" })
+            fetch(igJsonUrl("zad-quran.json"), { cache: "no-cache" })
               .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
               .then(function(j){ ZQ = j; ZQ_LOADING = false; if (zadScreen.name==="quran" || zadScreen.name==="surah") zadRender(); })
               .catch(function(){ ZQ_LOADING = false; var b=document.getElementById("zadBox"); if (b && zadScreen.name==="quran") b.innerHTML = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><p class="zad-note">تعذّر تحميل المصحف الآن.</p>'; zadBind(b); });
