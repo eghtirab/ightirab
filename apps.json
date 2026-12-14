@@ -15,7 +15,8 @@
    "icon": "🌙",
    "link": "https://eghtirab.github.io/sakeenah/",
    "btn": "افتح التطبيق",
-   "theme": "emerald"
+   "theme": "amethyst",
+   "install": false
   },
   {
    "name": "إذاعة التلاوات",
