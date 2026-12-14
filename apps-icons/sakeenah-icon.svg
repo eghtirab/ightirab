@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>أيقونة سَكِينَة</title>
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f6dc9e"/><stop offset=".5" stop-color="#d9a95c"/><stop offset="1" stop-color="#a8742a"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".42" r=".68">
+<stop offset="0" stop-color="#fff0bd"/><stop offset=".55" stop-color="#f2b95e"/><stop offset="1" stop-color="#c97f2a"/>
+</radialGradient>
+</defs>
+<g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="10" d="M88 470 L88 250 C88 186 122 162 156 128 C192 92 222 52 256 30 C290 52 320 92 356 128 C390 162 424 186 424 250 L424 470"/>
+<path stroke-width="3.5" opacity=".85" d="M112 470 L112 252 C112 198 140 176 170 146 C202 114 228 80 256 58 C284 80 310 114 342 146 C372 176 400 198 400 252 L400 470"/>
+<path fill="url(#g)" stroke="none" d="M282 92 C258 108 248 136 258 162 C266 184 286 196 308 196 C290 188 278 170 278 148 C278 124 290 104 308 94 C300 90 290 88 282 92 Z"/>
+<path fill="url(#g)" stroke="none" d="M322 112 l4.5 11 11 4.5 -11 4.5 -4.5 11 -4.5 -11 -11 -4.5 11 -4.5 Z"/>
+<g>
+<circle cx="150" cy="198" r="10" stroke-width="5"/>
+<path stroke-width="6" d="M150 208 L150 224"/>
+<path fill="url(#glow)" stroke-width="6" d="M102 270 C102 240 124 224 150 224 C176 224 198 240 198 270 Z"/>
+<path stroke="#a8742a" stroke-width="3.5" d="M150 226 L150 270 M122 234 C128 246 130 258 130 270 M178 234 C172 246 170 258 170 270"/>
+<path stroke-width="6" d="M94 270 L206 270"/>
+<path fill="url(#glow)" stroke-width="6" d="M108 270 L192 270 L184 390 L116 390 Z"/>
+<path stroke="#a8742a" stroke-width="4" d="M129 270 L124 390 M171 270 L176 390"/>
+<path stroke="#8a5a1e" stroke-width="4.5" d="M128 390 L128 350 C128 334 138 326 150 314 C162 326 172 334 172 350 L172 390"/>
+<circle cx="150" cy="332" r="12" fill="#fff6d8" stroke="none"/>
+<path stroke-width="6" d="M104 390 L196 390 L206 412 L94 412 Z"/>
+<path stroke-width="6" d="M100 412 L200 412 L200 430 L100 430 Z"/>
+</g>
+<g>
+<path fill="#fff7e2" stroke-width="7" d="M302 352 C274 332 238 326 206 334 L206 412 C238 404 274 410 302 430 C330 410 366 404 398 412 L398 334 C366 326 330 332 302 352 Z"/>
+<path stroke-width="5" d="M302 352 L302 430"/>
+<g stroke-width="4.5" opacity=".85">
+<path d="M224 358 C246 354 266 358 284 368"/>
+<path d="M224 380 C246 376 266 380 284 390"/>
+<path d="M380 358 C358 354 338 358 320 368"/>
+<path d="M380 380 C358 376 338 380 320 390"/>
+</g>
+<path stroke-width="8" d="M198 422 L406 422"/>
+<path stroke-width="9" d="M238 470 L352 422 M366 470 L252 422"/>
+</g>
+</g>
+</svg>

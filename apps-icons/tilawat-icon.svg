@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>أيقونة إذاعة التلاوات</title>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f3d492"/><stop offset=".55" stop-color="#d9a95c"/><stop offset="1" stop-color="#b9822e"/>
+</linearGradient></defs>
+<g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="256" cy="256" r="222" stroke-width="2.5" stroke-dasharray="0.1 10" opacity=".75"/>
+<circle cx="256" cy="256" r="208" stroke-width="2"/>
+<circle cx="256" cy="256" r="196" stroke-width="1.4" opacity=".7"/>
+<path d="M256.0 51.0 L401.0 401.0 L51.0 256.0 L401.0 111.0 L256.0 461.0 L111.0 111.0 L461.0 256.0 L111.0 401.0 L256.0 51.0 Z" stroke-width="1.4" opacity=".65"/>
+<path d="M256.0 60.0 L313.4 117.4 L394.6 117.4 L394.6 198.6 L452.0 256.0 L394.6 313.4 L394.6 394.6 L313.4 394.6 L256.0 452.0 L198.6 394.6 L117.4 394.6 L117.4 313.4 L60.0 256.0 L117.4 198.6 L117.4 117.4 L198.6 117.4 Z" stroke-width="3"/>
+<path d="M256.0 80.0 L308.0 130.4 L380.5 131.5 L381.6 204.0 L432.0 256.0 L381.6 308.0 L380.5 380.5 L308.0 381.6 L256.0 432.0 L204.0 381.6 L131.5 380.5 L130.4 308.0 L80.0 256.0 L130.4 204.0 L131.5 131.5 L204.0 130.4 Z" stroke-width="1.6" opacity=".8"/>
+<circle cx="256" cy="256" r="92" stroke-width="3"/>
+<circle cx="256" cy="256" r="82" stroke-width="1.4" opacity=".7"/>
+<!-- open mushaf -->
+<g stroke-width="7">
+<path d="M256 228 C232 210 202 204 178 210 L178 288 C202 282 232 288 256 306 C280 288 310 282 334 288 L334 210 C310 204 280 210 256 228 Z"/>
+<path d="M256 228 L256 306"/>
+</g>
+<g stroke-width="6">
+<path d="M196 234 C214 230 230 234 242 242"/>
+<path d="M196 256 C214 252 230 256 242 264"/>
+<path d="M316 234 C298 230 282 234 270 242"/>
+<path d="M316 256 C298 252 282 256 270 264"/>
+</g>
+</g>
+<path d="M256 21 L267 38 L256 55 L245 38 Z" fill="url(#g)"/>
+<path d="M474 239 L485 256 L474 273 L463 256 Z" fill="url(#g)"/>
+<path d="M256 457 L267 474 L256 491 L245 474 Z" fill="url(#g)"/>
+<path d="M38 239 L49 256 L38 273 L27 256 Z" fill="url(#g)"/>
+</svg>
