@@ -704,6 +704,19 @@
       .app-gem.ruby{ box-shadow:0 18px 38px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,233,168,.28), inset 0 0 42px rgba(200,20,80,.26); }
       .app-gem.topaz{ box-shadow:0 18px 38px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,233,168,.28), inset 0 0 42px rgba(220,130,10,.26); }
       .app-gem.onyx{ box-shadow:0 18px 38px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,233,168,.28), inset 0 0 42px rgba(90,90,140,.26); }
+      .app-swatches{ display:grid; grid-template-columns:repeat(6,1fr); gap:.45rem; margin:.35rem 0 .2rem; }
+      .app-swatch{ height:40px; border-radius:12px; border:2px solid rgba(246,215,137,.35); cursor:pointer; padding:0; position:relative; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -10px 16px rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.45); }
+      .app-swatch.on{ border-color:#FFF3C4; outline:2px solid #F6D789; outline-offset:2px; transform:scale(1.06); }
+      .app-color-row{ display:flex; gap:.6rem; align-items:center; margin-top:.5rem; }
+      .app-color-row input[type=color]{ width:58px; height:44px; padding:2px; cursor:pointer; flex:none; }
+      .app-color-name{ color:#FFE9A8; font-weight:700; font-size:.92rem; }
+      .app-icon-row{ display:flex; gap:.6rem; align-items:center; margin-top:.45rem; }
+      .app-icon-prev{ width:54px; height:54px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1.5px solid rgba(246,215,137,.85); background:radial-gradient(circle at 35% 30%, rgba(255,233,168,.22), rgba(0,0,0,.55) 70%); font-size:27px; }
+      .app-icon-prev img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .app-emoji-row{ display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.45rem; }
+      .app-emoji-pick{ font-size:20px; line-height:1; padding:.35rem .45rem; border-radius:10px; border:1px solid rgba(246,215,137,.4); background:rgba(0,0,0,.5); cursor:pointer; }
+      .app-help{ color:#CBBd8f; font-size:.82rem; line-height:1.7; margin:.35rem 0 0; }
+      .app-preview{ margin-top:.8rem; }
       .app-ic{ grid-column:1; grid-row:1 / span 2; width:54px; height:54px; margin:0; border-radius:50%; display:flex; align-items:center; justify-content:center; overflow:hidden;
         border:1.5px solid rgba(246,215,137,.85); background:radial-gradient(circle at 35% 30%, rgba(255,233,168,.22), rgba(0,0,0,.55) 70%); box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35); color:#FFE9A8; }
       .app-ic img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -1976,14 +1989,20 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         <h3 id="appsEditorTitle">تطبيق</h3>
         <label>الاسم</label><input id="appFName" type="text">
         <label>الوصف / الشعار</label><textarea id="appFTag" rows="2"></textarea>
-        <label>الأيقونة (إيموجي) أو رابط صورة</label><input id="appFIcon" type="text" placeholder="🌙 أو https://…">
+        <label>أيقونة التطبيق</label>
+        <div class="app-icon-row"><div class="app-icon-prev" id="appIconPrev">✦</div>
+          <label class="app-open" style="cursor:pointer">📷 ارفع صورة من جهازك<input id="appFIconFile" type="file" accept="image/*" hidden></label></div>
+        <p class="app-help">الطريقة: اضغط «ارفع صورة من جهازك» واختر صورة الأيقونة من تلفونك، وستُرفع وتُنشر مع الحفظ. أو الصق رابط صورة جاهز تحت، أو اختر إيموجي.</p>
+        <input id="appFIcon" type="text" placeholder="🌙 أو رابط صورة https://…" style="margin-top:.45rem">
+        <div class="app-emoji-row" id="appEmojiRow"></div>
         <label>الرابط</label><input id="appFLink" type="url" dir="ltr" placeholder="https://…">
         <label>نص الزر</label><input id="appFBtn" type="text" placeholder="افتح التطبيق">
-        <label>اللون</label><select id="appFTheme">
-          <option value="sapphire">ياقوتي أزرق</option><option value="emerald">زمردي</option>
-          <option value="amethyst">أميثستي</option><option value="ruby">ياقوتي وردي</option>
-          <option value="topaz">توبازي</option><option value="onyx">عقيقي ليلي</option>
-        </select>
+        <label>لون البطاقة — اختر من الألوان</label>
+        <div class="app-swatches" id="appSwatches"></div>
+        <div class="app-color-row"><input id="appFColor" type="color" value="#1450C8" aria-label="لون مخصص">
+          <span class="app-color-name" id="appColorName">ياقوتي أزرق</span></div>
+        <p class="app-help">أو اضغط مربع اللون لاختيار أي لون آخر بنفسك من عجلة الألوان.</p>
+        <label>معاينة البطاقة</label><div class="app-preview" id="appPreview"></div>
         <label><input id="appFInstall" type="checkbox" style="width:auto"> زر تحميل/تثبيت اغتراب بدل فتح رابط</label>
         <div class="apps-editor-actions">
           <button type="button" class="app-open" id="appFSave">حفظ ونشر</button>
@@ -3822,10 +3841,52 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         { name:"سَكِينَة", tag:"رفيقُ قلبك في كلِّ حين — أذكارٌ وأدعيةٌ ومصحفٌ كامل", icon:"🌙", link:"https://eghtirab.github.io/sakeenah/", btn:"افتح التطبيق", theme:"emerald" },
         { name:"إذاعة التلاوات", tag:"تلاواتٌ حيّةٌ من الحرمين وأصواتُ القرّاء على مدار الساعة", icon:"📻", link:"https://eghtirab.github.io/tilawat-radio/", btn:"استمع الآن", theme:"amethyst" }
       ];
+      var APP_COLORS = [
+        {k:"sapphire",n:"ياقوتي أزرق",c:"#1450C8"},{k:"emerald",n:"زمردي",c:"#00966E"},{k:"amethyst",n:"أميثستي بنفسجي",c:"#8E1E9E"},
+        {k:"ruby",n:"ياقوتي أحمر",c:"#C8103E"},{k:"topaz",n:"توبازي ذهبي",c:"#E07B00"},{k:"onyx",n:"عقيقي ليلي",c:"#3A3A6E"},
+        {k:"turquoise",n:"فيروزي",c:"#00A8B5"},{k:"jade",n:"يشمي أخضر",c:"#0E9F6E"},{k:"magenta",n:"فوشيا",c:"#D6007F"},
+        {k:"crimson",n:"قرمزي",c:"#A50021"},{k:"amber",n:"كهرماني",c:"#E69C00"},{k:"violet",n:"بنفسجي ملكي",c:"#5B1FBF"},
+        {k:"azure",n:"سماوي مشبع",c:"#0077E6"},{k:"teal",n:"أخضر مزرقّ",c:"#007A7A"},{k:"rose",n:"وردي جوهرة",c:"#E63E7A"},
+        {k:"burgundy",n:"عنّابي",c:"#7A1030"},{k:"copper",n:"نحاسي",c:"#B45A1B"},{k:"indigo",n:"نيلي",c:"#2A2AA8"}
+      ];
+      var appColor = "#1450C8", appThemeKey = "sapphire", appIconFile = null, appIconPreviewUrl = "";
+      function appHexRgb(hex){ var m=/^#([0-9a-f]{6})$/i.exec(String(hex||"")); if(!m) return null; var v=parseInt(m[1],16); return [v>>16&255,v>>8&255,v&255]; }
+      function appRgba(hex,a){ var r=appHexRgb(hex); return r ? "rgba("+r[0]+","+r[1]+","+r[2]+","+a+")" : "rgba(20,80,200,"+a+")"; }
+      function appColorOf(a){ if (a && appHexRgb(a.color)) return a.color; var f=APP_COLORS.filter(function(x){return x.k===(a&&a.theme);})[0]; return f?f.c:"#1450C8"; }
+      function appCardStyle(a){ var c=appColorOf(a); return ' style="border-color:'+appRgba(c,.75)+';box-shadow:0 18px 38px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,233,168,.28),inset 0 0 46px '+appRgba(c,.38)+',0 0 22px '+appRgba(c,.22)+'"'; }
       function appIconHtml(a){
         var ic = String(a.icon || "✦");
-        if (/^(https?:|\/|images\/|logo\.jpg)/.test(ic)) return '<img src="' + esc(ic) + '" alt="" loading="lazy">';
+        if (/^(https?:|\/|images\/|apps-icons\/|logo\.jpg|data:image|blob:)/.test(ic) || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(ic)) return '<img src="' + esc(ic) + '" alt="" loading="lazy">';
         return '<span class="app-emoji">' + esc(ic) + '</span>';
+      }
+      function appPreviewRender(){
+        var prev=document.getElementById("appPreview"); if(!prev) return;
+        var a={name:document.getElementById("appFName").value||"اسم التطبيق",tag:document.getElementById("appFTag").value||"وصف التطبيق",
+          icon:appIconPreviewUrl||document.getElementById("appFIcon").value.trim()||"✦",btn:document.getElementById("appFBtn").value||"افتح التطبيق",color:appColor,theme:appThemeKey};
+        prev.innerHTML='<article class="app-gem"'+appCardStyle(a)+'><div class="app-ic" style="border-color:'+appRgba(appColor,.9)+'">'+appIconHtml(a)+'</div>'
+          +'<h3 class="app-name">'+esc(a.name)+'</h3><p class="app-tag">'+esc(a.tag)+'</p>'
+          +'<div class="app-actions"><span class="app-open">'+esc(a.btn)+'</span><span class="app-share">مشاركة</span></div></article>';
+        var ip=document.getElementById("appIconPrev"); if(ip) ip.innerHTML=appIconHtml(a);
+        document.querySelectorAll(".app-swatch").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-c").toLowerCase()===appColor.toLowerCase()); });
+        var cn=document.getElementById("appColorName"); var f=APP_COLORS.filter(function(x){return x.c.toLowerCase()===appColor.toLowerCase();})[0];
+        if(cn) cn.textContent=f?f.n:("لون مخصص "+appColor.toUpperCase());
+      }
+      function appEditorInit(){
+        var sw=document.getElementById("appSwatches");
+        if(sw && !sw.children.length){
+          sw.innerHTML=APP_COLORS.map(function(x){ return '<button type="button" class="app-swatch" data-c="'+x.c+'" data-k="'+x.k+'" title="'+x.n+'" aria-label="'+x.n+'" style="background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 42%),linear-gradient(155deg,'+x.c+','+appRgba(x.c,.55)+' 60%,#0A0A0C)"></button>'; }).join("");
+          sw.addEventListener("click",function(e){ var b=e.target.closest(".app-swatch"); if(!b) return; appColor=b.getAttribute("data-c"); appThemeKey=b.getAttribute("data-k"); document.getElementById("appFColor").value=appColor; appPreviewRender(); });
+        }
+        var er=document.getElementById("appEmojiRow");
+        if(er && !er.children.length){
+          er.innerHTML=["🌙","📻","📖","🕌","🎧","✦","🌊","🕊️","📚","🔊","💎","🌿"].map(function(e){return '<button type="button" class="app-emoji-pick">'+e+'</button>';}).join("");
+          er.addEventListener("click",function(e){ var b=e.target.closest(".app-emoji-pick"); if(!b) return; appIconFile=null; appIconPreviewUrl=""; document.getElementById("appFIconFile").value=""; document.getElementById("appFIcon").value=b.textContent; appPreviewRender(); });
+        }
+        ["appFName","appFTag","appFBtn","appFIcon"].forEach(function(id){ var el=document.getElementById(id); if(el && !el._appPrev){ el._appPrev=1; el.addEventListener("input",function(){ if(id==="appFIcon"){appIconFile=null;appIconPreviewUrl="";} appPreviewRender(); }); } });
+        var ci=document.getElementById("appFColor");
+        if(ci && !ci._appPrev){ ci._appPrev=1; ci.addEventListener("input",function(){ appColor=ci.value; appThemeKey="custom"; appPreviewRender(); }); }
+        var fi=document.getElementById("appFIconFile");
+        if(fi && !fi._appPrev){ fi._appPrev=1; fi.addEventListener("change",function(){ var f=fi.files&&fi.files[0]; if(!f) return; appIconFile=f; if(appIconPreviewUrl) URL.revokeObjectURL(appIconPreviewUrl); appIconPreviewUrl=URL.createObjectURL(f); appPreviewRender(); toast("اخترت الأيقونة ✓ ستُرفع عند الحفظ والنشر"); }); }
       }
       function renderApps(){
         var g = document.getElementById("appsGrid"); if (!g) return;
@@ -3837,8 +3898,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           var adm = (typeof admMode !== "undefined" && admMode)
             ? '<div class="adm-app-tools"><button type="button" class="adm-edit-btn" data-adm-app-edit="' + i + '">✎ تعديل</button>'
               + '<button type="button" class="adm-del-btn" data-adm-app-del="' + i + '">حذف</button></div>' : "";
-          return '<article class="app-gem ' + esc(a.theme || "sapphire") + '">'
-            + '<div class="app-ic">' + appIconHtml(a) + '</div>'
+          return '<article class="app-gem ' + esc(a.theme || "sapphire") + '"' + appCardStyle(a) + '>'
+            + '<div class="app-ic" style="border-color:' + appRgba(appColorOf(a),.9) + '">' + appIconHtml(a) + '</div>'
             + '<h3 class="app-name">' + esc(a.name || "") + '</h3>'
             + '<p class="app-tag">' + esc(a.tag || "") + '</p>'
             + '<div class="app-actions">' + open
@@ -3872,8 +3933,12 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         document.getElementById("appFIcon").value = a.icon || "";
         document.getElementById("appFLink").value = a.link || "";
         document.getElementById("appFBtn").value = a.btn || "";
-        document.getElementById("appFTheme").value = a.theme || "sapphire";
+        appColor = appColorOf(a); appThemeKey = a.theme || "sapphire"; appIconFile = null; appIconPreviewUrl = "";
+        appEditorInit();
+        document.getElementById("appFColor").value = appColor;
+        document.getElementById("appFIconFile").value = "";
         document.getElementById("appFInstall").checked = !!a.install;
+        appPreviewRender();
         document.getElementById("appsEditor").hidden = false;
       }
       function closeAppEditor(){ document.getElementById("appsEditor").hidden = true; appEditIdx = -1; }
@@ -3894,15 +3959,26 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           var name = document.getElementById("appFName").value.trim();
           if (!name){ toast("اكتب اسم التطبيق أولًا"); return; }
           if (!APPS) APPS = APPS_SEED.slice();
+          if (!getToken()){ toast("لا يوجد مفتاح GitHub محفوظ — احفظه من أدوات المدير أولًا"); return; }
+          var idx = appEditIdx, file = appIconFile;
           var a = { name:name, tag:document.getElementById("appFTag").value.trim(),
             icon:document.getElementById("appFIcon").value.trim() || "✦",
             link:document.getElementById("appFLink").value.trim(),
             btn:document.getElementById("appFBtn").value.trim() || "افتح التطبيق",
-            theme:document.getElementById("appFTheme").value,
+            theme:appThemeKey, color:appColor,
             install:document.getElementById("appFInstall").checked };
-          if (appEditIdx >= 0) APPS[appEditIdx] = a; else APPS.push(a);
-          closeAppEditor(); renderApps();
-          publishApps(appEditIdx >= 0 ? "تعديل تطبيق في تطبيقات اغتراب" : "إضافة تطبيق إلى تطبيقات اغتراب").catch(function(){});
+          var chain = Promise.resolve();
+          if (file){
+            toast("جارٍ رفع أيقونة التطبيق…");
+            var iconPath = "apps-icons/icon-" + Date.now() + ".jpg";
+            chain = coverToBase64(file).then(function(b64){ if(!b64) throw new Error("icon"); return ghPut(iconPath, b64, "أيقونة تطبيق في تطبيقات اغتراب"); })
+              .then(function(){ a.icon = iconPath; });
+          }
+          chain.then(function(){
+            if (idx >= 0) APPS[idx] = a; else APPS.push(a);
+            closeAppEditor(); renderApps();
+            return publishApps(idx >= 0 ? "تعديل تطبيق في تطبيقات اغتراب" : "إضافة تطبيق إلى تطبيقات اغتراب");
+          }).catch(function(err){ toast("تعذّر الحفظ: " + (err && err.message || err)); });
           return;
         }
         if ((el = e.target.closest("[data-adm-make-daily]"))){
@@ -3945,6 +4021,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         };
         if ((v==="zad"||v==="anasheed") && !showViewCore.decoded){ showViewCore.decoded = true;
           ["images/zad-ultra.webp","images/anasheed-ultra.webp"].forEach(function(src){ var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function(){}); }); }
+        if (v==="apps") loadApps();
         if (window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(renderNow); });
         else renderNow();
         observeRise();
