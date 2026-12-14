@@ -13,12 +13,19 @@
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v4';
+var CACHE = 'ightirab-v5';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return Promise.all(['./', 'manifest.webmanifest', 'logo.jpg'].map(function (u) {
+        return cache.add(u).catch(function () {});
+      }));
+    }).catch(function () {})
+  );
 });
 
 self.addEventListener('activate', function (event) {
@@ -74,6 +81,18 @@ self.addEventListener('message', function (event) {
   );
 });
 
+function cacheAgeMs(resp) {
+  try {
+    var d = resp.headers.get('date');
+    if (!d) return Infinity;
+    var age = Date.now() - Date.parse(d);
+    return age >= 0 ? age : 0;
+  } catch (e) { return Infinity; }
+}
+var MEDIA_TTL = 24 * 3600 * 1000;      /* images/js: refresh at most daily */
+var HERO_TTL = 7 * 24 * 3600 * 1000;   /* hero video: weekly at most */
+var JSON_REVALIDATE_AFTER = 60 * 1000; /* pages/JSON: skip bg refresh if <1min old */
+
 function cachePut(request, response) {
   return caches.open(CACHE).then(function (cache) {
     return cache.put(request, response);
@@ -91,12 +110,14 @@ function heroFetch(event, request, url) {
   return caches.open(CACHE).then(function (cache) {
     return cache.match(key, { ignoreSearch: true }).then(function (cached) {
       if (cached) {
-        var refresh = fetch(request).then(function (resp) {
-          if (resp && resp.status === 200) {
-            return cachePut(key, resp.clone());
-          }
-        }).catch(function () {});
-        event.waitUntil(refresh);
+        if (cacheAgeMs(cached) > HERO_TTL) {
+          var refresh = fetch(request).then(function (resp) {
+            if (resp && resp.status === 200) {
+              return cachePut(key, resp.clone());
+            }
+          }).catch(function () {});
+          event.waitUntil(refresh);
+        }
         return cached;
       }
       if (hasRange) {
@@ -122,12 +143,14 @@ function mediaFetch(event, request) {
   return caches.open(CACHE).then(function (cache) {
     return cache.match(request).then(function (cached) {
       if (cached) {
-        var refresh = fetch(request).then(function (resp) {
-          if (resp && resp.status === 200) {
-            return cachePut(request, resp.clone());
-          }
-        }).catch(function () {});
-        event.waitUntil(refresh);
+        if (cacheAgeMs(cached) > MEDIA_TTL) {
+          var refresh = fetch(request).then(function (resp) {
+            if (resp && resp.status === 200) {
+              return cachePut(request, resp.clone());
+            }
+          }).catch(function () {});
+          event.waitUntil(refresh);
+        }
         return cached;
       }
       if (hasRange) {
@@ -155,9 +178,21 @@ function staleWhileRevalidate(event, request, url) {
   var key = isNav ? new Request(url.origin + url.pathname) : request;
   return caches.open(CACHE).then(function (cache) {
     return cache.match(key, { ignoreSearch: isNav }).then(function (cached) {
+      if (cached && cacheAgeMs(cached) < JSON_REVALIDATE_AFTER) return cached;
+      var oldTag = cached ? (cached.headers.get('etag') || cached.headers.get('last-modified') || '') : '';
       var refresh = fetch(request, { cache: 'no-cache' }).then(function (resp) {
         if (resp && resp.status === 200) {
-          return cache.put(key, resp.clone()).then(function () { return resp; });
+          var newTag = resp.headers.get('etag') || resp.headers.get('last-modified') || '';
+          return cache.put(key, resp.clone()).then(function () {
+            if (cached && newTag && oldTag && newTag !== oldTag && /\.json$/i.test(url.pathname)) {
+              return self.clients.matchAll({ type: 'window' }).then(function (cs) {
+                cs.forEach(function (c) {
+                  c.postMessage({ type: 'ightirab-updated', path: url.pathname.split('/').pop() });
+                });
+              }).then(function () { return resp; });
+            }
+            return resp;
+          });
         }
         return resp;
       });
