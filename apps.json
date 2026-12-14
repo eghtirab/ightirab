@@ -15,7 +15,8 @@
    "icon": "🌙",
    "link": "https://eghtirab.github.io/sakeenah/",
    "btn": "افتح التطبيق",
-   "theme": "amethyst",
+   "theme": "indigo",
+   "color": "#2A2AA8",
    "install": false
   },
   {
