@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="dark" />
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
-    <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__igFresh=0;window.__igAdminData=0;try{var __igq=new URLSearchParams(location.search);if(__igq.has("v"))window.__igFresh=Date.now();if(localStorage.getItem("ightirab_gh_token")||location.hash==="#admin")window.__igAdminData=Date.now();}catch(e){}window.igJsonUrl=function(n){return window.__igFresh?n+"?v="+window.__igFresh:n;};window.igDataUrl=function(){var f=window.__igFresh||window.__igAdminData;return f?"data.json?v="+f:"data.json";};window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
+    <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__igFresh=0;window.__igAdminData=0;try{var __igq=new URLSearchParams(location.search);if(__igq.has("v"))window.__igFresh=Date.now();if(localStorage.getItem("ightirab_gh_token")||location.hash==="#admin")window.__igAdminData=Date.now();}catch(e){}window.igJsonUrl=function(n){return window.__igFresh?n+"?v="+window.__igFresh:n;};window.igDataUrl=function(){return window.__igFresh?"data.json?v="+window.__igFresh:"data.json";};window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
     <script>try{var __dlh=location.hash||"";window.__dlRoute=/[?&]dl=/.test(location.search)||/^#(t=\d+|door=[a-z]+|feel=.+|library|qalami|favorites|home|books|book=.+|anasheed|nash=.+|videos|video=.+|apps|app=.+|sky(=\d+)?|zad|zad-cat=.+|zad-item=.+|zad-theme=.+|zad-tasbeeh|zad-quran|surah=\d+|ayah=\d+:\d+)$/.test(__dlh);if(window.__dlRoute){document.documentElement.classList.add("dl-pending");setTimeout(function(){document.documentElement.classList.remove("dl-pending");},9000);}}catch(e){}</script>
     <style>html.dl-pending body>*{visibility:hidden!important}html.dl-pending body::after{content:"اغتراب ✦";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#041928;color:#F9BA26;font-family:'Aref Ruqaa',serif;font-size:2rem;z-index:9999}.dl-hit{outline:2px solid #F9BA26!important;outline-offset:3px;transition:outline-color .4s}</style>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -1650,7 +1650,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
 .sky-entry .sky-go{display:inline-block;border:1px solid rgba(235,203,139,.75);color:#EBCB8B;border-radius:999px;padding:.5rem 1.5rem;font-weight:700;font-size:.92rem;background:rgba(212,175,55,.12)}
 .sky-entry .sky-count{color:#9fd8cf;font-weight:700}
 </style>
-</head>
+<style>.zad-row,.zad-item{content-visibility:auto;contain-intrinsic-size:auto 64px}.zad-item{contain-intrinsic-size:auto 320px}</style>
+  </head>
   <body>
 
     <!-- ======= top bar ======= -->
@@ -4043,6 +4044,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if ((v==="zad"||v==="anasheed") && !showViewCore.decoded){ showViewCore.decoded = true;
           ["images/zad-ultra.webp","images/anasheed-ultra.webp"].forEach(function(src){ var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function(){}); }); }
         if (v==="apps") loadApps();
+        if (v==="zad") loadZad();
         if (restoring){
           /* Back: render + restore scroll in the SAME task, before the browser
              paints — the previous view's first frame is already at its place,
@@ -5188,13 +5190,50 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           .then(function(j){ return j ? j.sha : null; });
       }
       function ghPut(path, base64Content, message){
+        /* stale-copy guard: never publish over a newer data/zad copy than the
+           one this page loaded (background refresh normally keeps us current;
+           this catches a page left open across another publish). */
+        if ((path === "data.json" || path === "zad.json") && window.fetch){
+          var baseSig = path === "data.json" ? __igDataSig : __igZadSig;
+          var prevSig = path === "data.json" ? __igDataPrevSig : __igZadPrevSig;
+          var pubAt = path === "data.json" ? __igDataPublishAt : __igZadPublishAt;
+          if (baseSig){
+            return fetch(path + "?v=" + Date.now(), { cache: "no-store" })
+              .then(function(r){ return r.ok ? r.text() : ""; })
+              .then(function(freshTxt){
+                if (freshTxt){
+                  var freshSig = igSig(freshTxt);
+                  var incoming = "";
+                  try { incoming = igSig(new TextDecoder().decode(Uint8Array.from(atob(base64Content), function(c){ return c.charCodeAt(0); }))); } catch(e){}
+                  var pagesLag = prevSig && freshSig === prevSig && (Date.now() - pubAt < 180000);
+                  if (freshSig !== baseSig && freshSig !== incoming && !pagesLag){
+                    throw new Error("يوجد تحديث أحدث منشور لم يصل هذه الصفحة بعد — اضغط «تحديث» ثم أعد المحاولة حتى لا يُكتب فوقه.");
+                  }
+                }
+                return ghPutInner(path, base64Content, message);
+              })
+              .catch(function(err){
+                if (err && /تحديث أحدث/.test(err.message || "")) throw err;
+                return ghPutInner(path, base64Content, message);
+              });
+          }
+        }
+        return ghPutInner(path, base64Content, message);
+      }
+      function ghPutInner(path, base64Content, message){
         function attempt(n){
           return ghGetSha(path).then(function(sha){
             var body = { message: message, content: base64Content, branch: GH.branch };
             if (sha) body.sha = sha;
             return fetch(ghUrl(path), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) })
               .then(function(r){
-                if (r.ok){ try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "ightirab-purge", path: path }); } catch(e){} return r.json(); }
+                if (r.ok){ try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "ightirab-purge", path: path }); } catch(e){}
+                  try {
+                    var __txt = new TextDecoder().decode(Uint8Array.from(atob(base64Content), function(c){ return c.charCodeAt(0); }));
+                    if (path === "data.json"){ __igDataPrevSig = __igDataSig; __igDataSig = igSig(__txt); __igDataPublishAt = Date.now(); igCacheWrite("ightirab_data_cache_v1", __txt); }
+                    if (path === "zad.json"){ __igZadPrevSig = __igZadSig; __igZadSig = igSig(__txt); __igZadPublishAt = Date.now(); igCacheWrite("ightirab_zad_cache_v1", __txt); }
+                  } catch(e){}
+                  return r.json(); }
                 return r.json().catch(function(){ return {}; }).then(function(j){
                   var err = new Error((j && j.message) ? j.message : ("HTTP " + r.status)); err.status = r.status; throw err;
                 });
@@ -6083,21 +6122,65 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         return r;
       };
 
+
+      /* ================= instant reopen: persistent device cache =================
+         data.json (~2MB) and zad.json live in localStorage on the device, so a
+         full close/reopen renders real content synchronously from the device —
+         even where no service worker controls the page (WebView/APK) — while a
+         background fetch refreshes and re-renders only if something changed.
+         Signatures guard admin publishing against overwriting a newer copy. */
+      function igSig(str){ var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return str.length + ":" + (h >>> 0); }
+      function igCacheRead(key){ try { return localStorage.getItem(key) || ""; } catch(e){ return ""; } }
+      function igCacheWrite(key, val){ try { localStorage.setItem(key, val); } catch(e){ try { localStorage.removeItem(key); } catch(e2){} } }
+      var __igDataSig = "", __igDataPrevSig = "", __igDataPublishAt = 0;
+      var __igZadSig = "", __igZadPrevSig = "", __igZadPublishAt = 0;
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
       /* ================= init ================= */
       try { var cu = new URL(location.href); if (cu.searchParams.has("v")){ cu.searchParams.delete("v"); history.replaceState(null, "", cu.toString()); } } catch(e){}
       var deepLinkDone = false;
       function openFromHash(){ if (deepLinkDone) return; var m = /^#t=(\d+)$/.exec(location.hash || ""); if (!m){ deepLinkDone = true; return; } var id = parseInt(m[1], 10); if (byId(id)){ deepLinkDone = true; openReader(id); } }
+      var __igCachedData = igCacheRead("ightirab_data_cache_v1");
+      if (__igCachedData){
+        try { var __cd = JSON.parse(__igCachedData);
+          if (__cd && __cd.texts && __cd.doors){ applyData(__cd); __igDataSig = igSig(__igCachedData); }
+        } catch(e){ __igCachedData = ""; }
+      }
       renderDaily(); renderDoors(); renderFeelings(); renderLatest();
-      syncFavUI(); observeRise();
-      /* prefer the live data.json published by the admin panel (GitHub Pages) over the embedded copy */
+      syncFavUI(); observeRise(); openFromHash();
+      /* background refresh: cached copy already on screen; re-render only on change */
       if (window.fetch){
         try {
           fetch(igDataUrl(), { cache: "no-cache" })
-            .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.json(); })
-            .then(function(d){ if (d && d.texts && d.doors){ applyData(d); renderAllPublic(); if (state.view === "library") renderLibrary(); openFromHash(); } })
+            .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.text(); })
+            .then(function(txt){
+              var sig = igSig(txt);
+              if (sig === __igDataSig) return;
+              var d = JSON.parse(txt);
+              if (d && d.texts && d.doors){
+                __igDataSig = sig; igCacheWrite("ightirab_data_cache_v1", txt);
+                applyData(d); renderAllPublic();
+                if (state.view === "library") renderLibrary();
+                openFromHash();
+              }
+            })
             .catch(function(){});
         } catch(e){}
       }
+      try {
+        if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function(ev){
+          var d = ev.data || {};
+          if (d.type !== "ightirab-updated") return;
+          if (d.path === "data.json"){
+            fetch("data.json", { cache: "no-cache" }).then(function(r){ return r.text(); }).then(function(txt){
+              if (igSig(txt) === __igDataSig) return;
+              var dd = JSON.parse(txt);
+              if (dd && dd.texts && dd.doors){ __igDataSig = igSig(txt); igCacheWrite("ightirab_data_cache_v1", txt); applyData(dd); renderAllPublic(); if (state.view === "library") renderLibrary(); }
+            }).catch(function(){});
+          } else if (d.path === "zad.json" && typeof loadZad === "function" && state.view === "zad"){
+            loadZad();
+          }
+        });
+      } catch(e){}
       function refreshData(btn){
         if (btn){ btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin"); }
         toast("جارٍ تحديث الصفحة…");
@@ -8209,12 +8292,14 @@ document.addEventListener("click", function(e){
       try { zadFavs = JSON.parse(localStorage.getItem("ightirab_zad_favs") || "{}") || {}; } catch(e){ zadFavs = {}; }
       function zadSaveFavs(){ try { localStorage.setItem("ightirab_zad_favs", JSON.stringify(zadFavs)); } catch(e){} }
       function zadCats(){
+        if (ZAD && ZAD._cats) return ZAD._cats;
         var map = {}, order = [];
         (ZAD.items || []).forEach(function(it){
           if (!map[it.c]){ map[it.c] = { id: it.c, title: it.ct, items: [] }; order.push(map[it.c]); }
           map[it.c].items.push(it);
         });
         order.forEach(function(c){ c.items.sort(function(a,b){ return (a.o||0)-(b.o||0); }); });
+        if (ZAD) ZAD._cats = order;
         return order;
       }
       function zadCat(id){ var cs = zadCats(); for (var i=0;i<cs.length;i++) if (String(cs[i].id)===String(id)) return cs[i]; return null; }
@@ -8223,17 +8308,42 @@ document.addEventListener("click", function(e){
       function zadText(it){ return (zadMode === "pm" && it.xe) ? it.xe : it.x; }
       function zadCountKey(it){ return (it.xe || it.only) ? it.id + ":" + zadMode : it.id; }
       function zadAdm(){ return (typeof admMode !== "undefined" && admMode); }
+      function zadApplyTxt(txt){
+        var j = JSON.parse(txt);
+        ZAD = { items: j.items || [], themes: j.themes || [] };
+        __igZadSig = igSig(txt);
+      }
       function loadZad(){
         var box = document.getElementById("zadBox"); if (!box) return;
         if (!navBusy){ zadScreen = { name: "home" }; zadStack.length = 0; }
-        if (ZAD){ if (zadScreen.name==="home" && box.querySelector(".zad-card")) return; zadRender(); return; }
+        if (!ZAD){
+          var cached = igCacheRead("ightirab_zad_cache_v1");
+          if (cached){ try { zadApplyTxt(cached); } catch(e){ ZAD = null; } }
+        }
+        if (ZAD){ if (!(zadScreen.name==="home" && box.querySelector(".zad-card"))) zadRender(); }
+        else if (!box.querySelector(".zad-card")){
+          /* cold first press: real home shell instantly, data fills in */
+          box.innerHTML = zadHead() + '<div class="zad-grid">' +
+            '<button type="button" class="zad-card zad-hero-card"><span class="ic">☀</span><h3>أذكار الصباح والمساء</h3><p>ابدأ يومك واختمه بحصنٍ من الذكر</p></button>' +
+            '<button type="button" class="zad-card"><span class="ic">▦</span><h3>فهرس الأذكار</h3><p>جارٍ التحميل…</p></button>' +
+            '<button type="button" class="zad-card"><span class="ic">📖</span><h3>المصحف</h3><p>القرآن الكريم كاملًا — ١١٤ سورة</p></button>' +
+            '<button type="button" class="zad-card"><span class="ic">◉</span><h3>السُّبحة</h3><p>عدّاد تسبيحٍ هادئ بيدك</p></button></div>';
+        }
         if (ZAD_LOADING) return;
         ZAD_LOADING = true;
-        box.innerHTML = '<p class="zad-note">جارٍ فتح زاد القلوب…</p>';
         fetch(igJsonUrl("zad.json"), { cache: "no-cache" })
-          .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
-          .then(function(j){ ZAD = { items: j.items || [], themes: j.themes || [] }; ZAD_LOADING = false; zadRender(); })
-          .catch(function(){ ZAD_LOADING = false; box.innerHTML = '<p class="zad-note">تعذّر تحميل زاد القلوب الآن — تحقّق من الاتصال ثم أعد الدخول إلى التبويب.</p>'; });
+          .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.text(); })
+          .then(function(txt){
+            ZAD_LOADING = false;
+            if (igSig(txt) === __igZadSig && ZAD) return;
+            var editing = !!document.getElementById("zadEditor");
+            zadApplyTxt(txt); igCacheWrite("ightirab_zad_cache_v1", txt);
+            if (!editing && state.view === "zad") zadRender();
+          })
+          .catch(function(){
+            ZAD_LOADING = false;
+            if (!ZAD) box.innerHTML = '<p class="zad-note">تعذّر تحميل زاد القلوب الآن — تحقّق من الاتصال ثم أعد الدخول إلى التبويب.</p>';
+          });
       }
       function zadSameScreen(a, b){ return a && b && a.name === b.name && String(a.id || "") === String(b.id || "") && String(a.n || "") === String(b.n || "") && String(a.q || "") === String(b.q || ""); }
       function zadGo(screen){
@@ -8275,6 +8385,17 @@ document.addEventListener("click", function(e){
         else if (s.name === "search") box.innerHTML = zadSearchHTML(s.q);
         else box.innerHTML = zadHomeHTML();
         zadBind(box);
+        if (window.__zadCatsRest && document.getElementById("zadCatsMore")){
+          var rest = window.__zadCatsRest; window.__zadCatsRest = null;
+          var step = function(){
+            var host = document.getElementById("zadCatsMore");
+            if (!host || !rest.length) return;
+            host.insertAdjacentHTML("beforebegin", rest.splice(0, 48).join(""));
+            if (rest.length) requestAnimationFrame(step);
+            else host.remove();
+          };
+          requestAnimationFrame(step);
+        }
       }
       function zadHomeHTML(){
         var cats = zadCats();
@@ -8300,9 +8421,14 @@ document.addEventListener("click", function(e){
         var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button>';
         h += '<h3 class="zad-sec">فهرس الأذكار — ' + cats.length + ' بابًا</h3>';
         if (zadAdm()) h += '<div class="zad-adm"><button type="button" class="adm-edit-btn" data-zad-add="cat">+ إضافة باب</button></div>';
-        cats.forEach(function(c){
-          h += '<div class="zad-row" data-zad-go="cat" data-zad-id="' + esc(String(c.id)) + '" role="button" tabindex="0"><span>' + esc(c.title) + '</span><span class="n">' + c.items.length + ' ذكرًا</span>' + zadAdmBtns("cat", c.id) + '</div>';
-        });
+        var rowHtml = function(c){
+          return '<div class="zad-row" data-zad-go="cat" data-zad-id="' + esc(String(c.id)) + '" role="button" tabindex="0"><span>' + esc(c.title) + '</span><span class="n">' + c.items.length + ' ذكرًا</span>' + zadAdmBtns("cat", c.id) + '</div>';
+        };
+        cats.slice(0, 48).forEach(function(c){ h += rowHtml(c); });
+        if (cats.length > 48){
+          window.__zadCatsRest = cats.slice(48).map(rowHtml);
+          h += '<div id="zadCatsMore"></div>';
+        } else window.__zadCatsRest = null;
         return h;
       }
       function zadItemHTML(it){
@@ -9083,6 +9209,6 @@ document.addEventListener("click", function(e){
       })();
 </script>
   
-  <script>if('serviceWorker' in navigator && location.protocol==='https:'){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_sw_reloaded'))return;sessionStorage.setItem('ightirab_sw_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){if(r&&r.update)r.update();}).catch(function(){});});}</script>
+  <script>if('serviceWorker' in navigator && location.protocol==='https:'){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_sw_reloaded'))return;sessionStorage.setItem('ightirab_sw_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{var k='ightirab_sw_check',last=+localStorage.getItem(k)||0;if(r&&r.update&&Date.now()-last>86400000){localStorage.setItem(k,String(Date.now()));r.update();}}catch(e){}}).catch(function(){});});}</script>
   </body>
 </html>
