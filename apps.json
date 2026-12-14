@@ -15,17 +15,19 @@
    "icon": "🌙",
    "link": "https://eghtirab.github.io/sakeenah/",
    "btn": "افتح التطبيق",
-   "theme": "indigo",
-   "color": "#2A2AA8",
+   "theme": "magenta",
+   "color": "#D6007F",
    "install": false
   },
   {
    "name": "إذاعة التلاوات",
    "tag": "تلاواتٌ حيّةٌ من الحرمين وأصواتُ القرّاء على مدار الساعة",
-   "icon": "📻",
+   "icon": "apps-icons/icon-1797213827594.jpg",
    "link": "https://eghtirab.github.io/tilawat-radio/",
    "btn": "استمع الآن",
-   "theme": "amethyst"
+   "theme": "amethyst",
+   "color": "#8E1E9E",
+   "install": false
   }
  ]
 }
