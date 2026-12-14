@@ -1,0 +1,29 @@
+{
+ "apps": [
+  {
+   "name": "اغتراب",
+   "tag": "كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغةٌ",
+   "icon": "logo.jpg",
+   "link": "https://eghtirab.github.io/ightirab/",
+   "btn": "تحميل التطبيق",
+   "theme": "sapphire",
+   "install": true
+  },
+  {
+   "name": "سَكِينَة",
+   "tag": "رفيقُ قلبك في كلِّ حين — أذكارٌ وأدعيةٌ ومصحفٌ كامل",
+   "icon": "🌙",
+   "link": "https://eghtirab.github.io/sakeenah/",
+   "btn": "افتح التطبيق",
+   "theme": "emerald"
+  },
+  {
+   "name": "إذاعة التلاوات",
+   "tag": "تلاواتٌ حيّةٌ من الحرمين وأصواتُ القرّاء على مدار الساعة",
+   "icon": "📻",
+   "link": "https://eghtirab.github.io/tilawat-radio/",
+   "btn": "استمع الآن",
+   "theme": "amethyst"
+  }
+ ]
+}
