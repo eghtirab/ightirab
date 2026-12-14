@@ -12,7 +12,7 @@
   {
    "name": "سَكِينَة",
    "tag": "رفيقُ قلبك في كلِّ حين — أذكارٌ وأدعيةٌ ومصحفٌ كامل",
-   "icon": "apps-icons/icon-1797214180408.jpg",
+   "icon": "apps-icons/sakeenah-icon.svg",
    "link": "https://eghtirab.github.io/sakeenah/",
    "btn": "افتح التطبيق",
    "theme": "magenta",
@@ -22,7 +22,7 @@
   {
    "name": "إذاعة التلاوات",
    "tag": "تلاواتٌ حيّةٌ من الحرمين وأصواتُ القرّاء على مدار الساعة",
-   "icon": "apps-icons/icon-1797213827594.jpg",
+   "icon": "apps-icons/tilawat-icon.svg",
    "link": "https://eghtirab.github.io/tilawat-radio/",
    "btn": "استمع الآن",
    "theme": "amethyst",
