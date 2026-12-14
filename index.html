@@ -1335,11 +1335,21 @@
       /* ===== المصحف الأصلي SVG (زاد القلوب) — تمرير عمودي متواصل ===== */
       @font-face{ font-family:"SurahHeader"; src:url(mushaf/surah-header.woff2) format("woff2"); font-display:block; }
       #view-zad.mushaf-open .zad-wrap{ max-width:none; padding:0; }
-      .mushaf-reader{ position:relative; background:#FBF5E9; color:#201719; padding:8.6rem .45rem 1.4rem; box-sizing:border-box; }
-      .mushaf-slot{ max-width:560px; margin:0 auto 1.1rem; }
+      .mushaf-reader{ position:relative; background:#FBF5E9; color:#201719; padding:8.6rem .35rem calc(1.4rem + min(25vh,220px)); box-sizing:border-box; }
+      /* content-visibility keeps the 604-slot reader light: off-screen pages
+         skip layout/paint entirely, so tapping a surah name builds in
+         ~30ms instead of ~200ms+; --mushaf-slot-h is measured from a real
+         slot in mushafInit so skipped slots keep the exact page height
+         and the jump lands precisely. */
+      .mushaf-slot{ max-width:560px; margin:0 auto 1.1rem; content-visibility:auto; contain-intrinsic-size:auto var(--mushaf-slot-h,728px); }
       .mushaf-head{ display:flex; justify-content:space-between; gap:1rem; margin:0 auto .35rem; color:#69505A; font-family:var(--font-text,serif); font-size:.95rem; }
-      .mushaf-sheet{ position:relative; aspect-ratio:345/550; container-type:inline-size; }
-      .mushaf-svg{ position:absolute; inset:0; }
+      /* Every page carries the ornamental wine/gold frame (::after overlay,
+         present even while the page SVG loads). The printed page sits
+         inset inside it, so the frame never touches the Quranic ink:
+         measured ink margins inside the inset stay >=8px on a phone. */
+      .mushaf-sheet{ position:relative; aspect-ratio:345/550; container-type:inline-size; background:#FBF5E9; border-radius:4px; box-shadow:0 10px 28px rgba(56,18,31,.16); }
+      .mushaf-sheet::after{ content:""; position:absolute; inset:0; z-index:3; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20345%20550%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20x%3D%222.5%22%20y%3D%222.5%22%20width%3D%22340%22%20height%3D%22545%22%20fill%3D%22none%22%20stroke%3D%22%2338121F%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%225.5%22%20y%3D%225.5%22%20width%3D%22334%22%20height%3D%22539%22%20fill%3D%22none%22%20stroke%3D%22%23B99A62%22%20stroke-width%3D%221%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%229%22%20width%3D%22327%22%20height%3D%22532%22%20fill%3D%22none%22%20stroke%3D%22%23702D42%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%2212.5%22%20y%3D%2216.5%22%20width%3D%22320%22%20height%3D%22517%22%20fill%3D%22none%22%20stroke%3D%22%23B99A62%22%20stroke-width%3D%221%22%2F%3E%3Crect%20x%3D%2214.5%22%20y%3D%2218.5%22%20width%3D%22316%22%20height%3D%22513%22%20fill%3D%22none%22%20stroke%3D%22%23501C2C%22%20stroke-width%3D%22.8%22%2F%3E%3Cpath%20d%3D%22M62%208.3%20L63.584%2010.5%20L62%2012.7%20L60.416%2010.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2210.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M112%208.3%20L113.584%2010.5%20L112%2012.7%20L110.416%2010.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%2210.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M233%208.3%20L234.584%2010.5%20L233%2012.7%20L231.416%2010.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22233%22%20cy%3D%2210.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M283%208.3%20L284.584%2010.5%20L283%2012.7%20L281.416%2010.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22283%22%20cy%3D%2210.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M62%20537.3%20L63.584%20539.5%20L62%20541.7%20L60.416%20539.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%22539.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M112%20537.3%20L113.584%20539.5%20L112%20541.7%20L110.416%20539.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22539.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M233%20537.3%20L234.584%20539.5%20L233%20541.7%20L231.416%20539.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22233%22%20cy%3D%22539.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M283%20537.3%20L284.584%20539.5%20L283%20541.7%20L281.416%20539.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22283%22%20cy%3D%22539.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M10%20117.8%20L11.584%20120%20L10%20122.2%20L8.416%20120%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%22120%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M10%20202.8%20L11.584%20205%20L10%20207.2%20L8.416%20205%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%22205%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M10%20342.8%20L11.584%20345%20L10%20347.2%20L8.416%20345%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%22345%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M10%20427.8%20L11.584%20430%20L10%20432.2%20L8.416%20430%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%22430%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M335%20117.8%20L336.584%20120%20L335%20122.2%20L333.416%20120%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22120%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M335%20202.8%20L336.584%20205%20L335%20207.2%20L333.416%20205%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22205%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M335%20342.8%20L336.584%20345%20L335%20347.2%20L333.416%20345%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22345%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M335%20427.8%20L336.584%20430%20L335%20432.2%20L333.416%20430%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22430%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M172.5%206.5%20L175.38%2010.5%20L172.5%2014.5%20L169.62%2010.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22172.5%22%20cy%3D%2210.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M172.5%20535.5%20L175.38%20539.5%20L172.5%20543.5%20L169.62%20539.5%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22172.5%22%20cy%3D%22539.5%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M10%20271%20L12.879999999999999%20275%20L10%20279%20L7.12%20275%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%22275%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cpath%20d%3D%22M335%20271%20L337.88%20275%20L335%20279%20L332.12%20275%20Z%22%20fill%3D%22%23702D42%22%20stroke%3D%22%23DCC69A%22%20stroke-width%3D%22.7%22%2F%3E%3Ccircle%20cx%3D%22335%22%20cy%3D%22275%22%20r%3D%22.9%22%20fill%3D%22%23DCC69A%22%2F%3E%3Cg%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%280%2011%2012%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2845%2011%2012%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2890%2011%2012%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28135%2011%2012%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28180%2011%2012%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28225%2011%2012%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28270%2011%2012%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28315%2011%2012%29%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2212%22%20r%3D%223.1%22%20fill%3D%22%23FBF5E9%22%20stroke%3D%22%23B99A62%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2212%22%20r%3D%221.35%22%20fill%3D%22%23501C2C%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%280%20334%2012%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2845%20334%2012%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2890%20334%2012%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28135%20334%2012%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28180%20334%2012%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28225%20334%2012%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28270%20334%2012%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%227.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28315%20334%2012%29%22%2F%3E%3Ccircle%20cx%3D%22334%22%20cy%3D%2212%22%20r%3D%223.1%22%20fill%3D%22%23FBF5E9%22%20stroke%3D%22%23B99A62%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22334%22%20cy%3D%2212%22%20r%3D%221.35%22%20fill%3D%22%23501C2C%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%280%2011%20538%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2845%2011%20538%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2890%2011%20538%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28135%2011%20538%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28180%2011%20538%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28225%2011%20538%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28270%2011%20538%29%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28315%2011%20538%29%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%22538%22%20r%3D%223.1%22%20fill%3D%22%23FBF5E9%22%20stroke%3D%22%23B99A62%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%22538%22%20r%3D%221.35%22%20fill%3D%22%23501C2C%22%2F%3E%3C%2Fg%3E%3Cg%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%280%20334%20538%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2845%20334%20538%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%2890%20334%20538%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28135%20334%20538%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28180%20334%20538%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28225%20334%20538%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28270%20334%20538%29%22%2F%3E%3Cellipse%20cx%3D%22334%22%20cy%3D%22533.4%22%20rx%3D%222.1%22%20ry%3D%223.4%22%20fill%3D%22%238E4058%22%20transform%3D%22rotate%28315%20334%20538%29%22%2F%3E%3Ccircle%20cx%3D%22334%22%20cy%3D%22538%22%20r%3D%223.1%22%20fill%3D%22%23FBF5E9%22%20stroke%3D%22%23B99A62%22%20stroke-width%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22334%22%20cy%3D%22538%22%20r%3D%221.35%22%20fill%3D%22%23501C2C%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); background-size:100% 100%; background-repeat:no-repeat; }
+      .mushaf-svg{ position:absolute; inset:3.5%; z-index:1; }
       .mushaf-svg svg{ width:100%; height:100%; display:block; }
       .mushaf-svg path[data-kind="body"],.mushaf-svg path[data-kind="mark"],.mushaf-svg path[data-kind="header_ink"],.mushaf-svg path[data-kind="ayah_number"]{ fill:#201719; }
       .mushaf-svg path[data-kind="ayah_mark_ornament"]{ fill:#702D42; }
@@ -1347,11 +1357,11 @@
       .mushaf-svg .ayah-fragment{ cursor:pointer; }
       .mushaf-svg .ayah-fragment.hl path{ fill:#B8798B !important; }
       .mushaf-svg .ayah-mark.hl path[data-kind="ayah_mark_ornament"]{ fill:#B8798B !important; }
-      .mushaf-band{ position:absolute; left:50%; transform:translate(-50%,-50%); font-family:"SurahHeader"; font-size:27.3vw; font-size:28.46cqw; line-height:1; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .18s; }
+      .mushaf-band{ position:absolute; left:50%; transform:translate(-50%,-50%); font-family:"SurahHeader"; font-size:25.4vw; font-size:26.47cqw; line-height:1; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .18s; }
       .mushaf-band.on{ opacity:1; }
       .mushaf-foot{ text-align:center; margin-top:.35rem; color:#69505A; font-family:var(--font-text,serif); }
       .mushaf-pageno{ display:inline-grid; place-items:center; min-width:2.35rem; height:2.35rem; padding:0 .35rem; border:1px solid #B99A62; border-radius:50%; color:#501C2C; background:#FBF5E9; font-size:1rem; }
-      .mushaf-loading{ position:absolute; inset:0; display:grid; place-items:center; text-align:center; color:#69505A; font-family:var(--font-text,serif); font-size:1.15rem; }
+      .mushaf-loading{ position:absolute; inset:3.5%; display:grid; place-items:center; text-align:center; color:#69505A; font-family:var(--font-text,serif); font-size:1.15rem; }
       .mushaf-controls{ position:fixed; inset-inline:0; bottom:4.6rem; z-index:60; display:flex; justify-content:center; gap:.55rem; padding:0 .8rem; opacity:0; pointer-events:none; transition:opacity .25s; }
       .mushaf-controls.on{ opacity:1; pointer-events:auto; }
       .mushaf-controls button{ border:1px solid rgba(185,154,98,.75); background:rgba(56,18,31,.94); color:#FBF5E9; border-radius:999px; padding:.62rem 1.15rem; font-family:var(--font-ui); font-weight:800; cursor:pointer; box-shadow:0 10px 28px rgba(0,0,0,.35); }
@@ -4058,7 +4068,12 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (v==="library") renderLibrary();
           if (v==="books") loadBooks();
           if (v==="anasheed") loadAnasheed();
-          if (v==="zad") loadZad();
+          /* loadZad already ran synchronously below; running it again in
+             this deferred pass reset zadScreen to home AFTER a deep link
+             (#surah=/#ayah=/#page=) had opened the mushaf, so reloading a
+             surah link landed on Zad home whenever the zad cache existed. */
+          if (v==="zad" && !showViewCore.zadImmediate) loadZad();
+          showViewCore.zadImmediate = false;
           if (v==="videos") loadVideos();
           if (v==="apps") loadApps();
           if (v==="favorites") renderFavorites();
@@ -4068,7 +4083,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if ((v==="zad"||v==="anasheed") && !showViewCore.decoded){ showViewCore.decoded = true;
           ["images/zad-ultra.webp","images/anasheed-ultra.webp"].forEach(function(src){ var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function(){}); }); }
         if (v==="apps") loadApps();
-        if (v==="zad") loadZad();
+        if (v==="zad"){ showViewCore.zadImmediate = true; loadZad(); }
         if (restoring){
           /* Back: render + restore scroll in the SAME task, before the browser
              paints — the previous view's first frame is already at its place,
@@ -8372,7 +8387,12 @@ document.addEventListener("click", function(e){
       function zadSameScreen(a, b){ return a && b && a.name === b.name && String(a.id || "") === String(b.id || "") && String(a.n || "") === String(b.n || "") && String(a.page || "") === String(b.page || "") && String(a.q || "") === String(b.q || ""); }
       function zadGo(screen){
         if (!zadSameScreen(zadScreen, screen)){ zadStack.push({ screen: zadScreen, y: window.scrollY || 0 }); if (zadStack.length > 30) zadStack.shift(); }
-        zadScreen = screen; zadRender(); window.scrollTo({ top: 0 });
+        zadScreen = screen; zadRender();
+        /* The mushaf reader positions itself synchronously in mushafInit;
+           a smooth scroll-to-top here (html{scroll-behavior:smooth}) would
+           fight that jump and the surah would not open at its first page
+           immediately. */
+        if (screen.name !== "surah" && screen.name !== "mushaf") window.scrollTo({ top: 0 });
         if (typeof updateBackBtn === "function") updateBackBtn();
       }
       function zadBackStep(){
@@ -8824,10 +8844,13 @@ document.addEventListener("click", function(e){
           idle(function(){ setTimeout(function(){ mushafFetch(q).catch(function(){}); }, i * 350); });
         });
       }
-      function zadMushafHTML(page, surah, ayah){
-        page = Math.min(604, Math.max(1, +page || 1));
-        var h = '<div class="mushaf-reader" id="mushafReader" data-page="' + page + '"' +
-          (surah ? ' data-surah="' + surah + '"' : "") + (ayah ? ' data-ayah="' + ayah + '"' : "") + '>';
+      /* The 604 slot shells never change: build the string once (warmed
+         at idle while the surah index is on screen) so a tap only pays
+         for parsing, not for rebuilding 604 headers. */
+      var mushafSlotsCache = null;
+      function mushafSlotsHTML(){
+        if (mushafSlotsCache) return mushafSlotsCache;
+        var h = "";
         for (var p = 1; p <= 604; p++){
           var meta = MUSHAF_META[p - 1] || [1, 1, 1];
           var starts = MUSHAF_STARTS[String(p)] || [];
@@ -8838,9 +8861,16 @@ document.addEventListener("click", function(e){
             '<div class="mushaf-sheet"><div class="mushaf-loading">جارٍ فتح الصفحة…</div></div>' +
             '<div class="mushaf-foot"><span class="mushaf-pageno">' + zadArNum(p) + '</span></div></section>';
         }
-        h += '<div class="mushaf-controls" id="mushafControls">' +
-          '<button type="button" data-mushaf-nav="index">↩ فهرس السور</button></div></div>';
+        mushafSlotsCache = h;
         return h;
+      }
+      function zadMushafHTML(page, surah, ayah){
+        page = Math.min(604, Math.max(1, +page || 1));
+        return '<div class="mushaf-reader" id="mushafReader" data-page="' + page + '"' +
+          (surah ? ' data-surah="' + surah + '"' : "") + (ayah ? ' data-ayah="' + ayah + '"' : "") + '>' +
+          mushafSlotsHTML() +
+          '<div class="mushaf-controls" id="mushafControls">' +
+          '<button type="button" data-mushaf-nav="index">↩ فهرس السور</button></div></div>';
       }
       function mushafHighlight(s, a){
         document.querySelectorAll("#mushafReader .hl").forEach(function(x){ x.classList.remove("hl"); });
@@ -8856,7 +8886,7 @@ document.addEventListener("click", function(e){
          verses never run over it. */
       function mushafPlaceBands(sheet){
         var svg = sheet.querySelector("svg"); if (!svg) return;
-        var sr = svg.getBoundingClientRect(); if (!sr.height) return;
+        var sr = sheet.getBoundingClientRect(); if (!sr.height) return;
         svg.querySelectorAll(".surah-name").forEach(function(el){
           var sid = +el.getAttribute("data-sid");
           if (!sid || !MUSHAF_GLYPH[sid - 1]) return;
@@ -8891,6 +8921,28 @@ document.addEventListener("click", function(e){
         var controls = document.getElementById("mushafControls");
         var slots = Array.prototype.slice.call(reader.querySelectorAll(".mushaf-slot"));
         var current = startPage, hideTimer = null, hashTimer = null;
+        /* Exact height of one slot, measured from a real (forced-rendered)
+           slot, so content-visibility placeholders for the other 603 pages
+           occupy precisely the right space at any viewport width. */
+        function measureSlotH(){
+          var s0 = slots[current - 1] || slots[0]; if (!s0) return;
+          s0.style.contentVisibility = "visible";
+          var h = s0.offsetHeight;
+          s0.style.contentVisibility = "";
+          if (h) reader.style.setProperty("--mushaf-slot-h", h + "px");
+        }
+        measureSlotH();
+        var resizeTimer = null;
+        function onResize(){
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function(){
+            if (!document.body.contains(reader)) return;
+            measureSlotH();
+            var t = slots[current - 1];
+            if (t) scrollInstant(Math.max(0, t.getBoundingClientRect().top + window.scrollY - 88));
+          }, 160);
+        }
+        window.addEventListener("resize", onResize);
         function showControls(){
           if (!controls) return;
           controls.classList.add("on");
@@ -8914,7 +8966,7 @@ document.addEventListener("click", function(e){
             mushafPlaceBands(sheet);
             if (surah && ayah && p === startPage){
               var el = mushafHighlight(surah, ayah);
-              if (el) setTimeout(function(){ el.scrollIntoView({ block: "center" }); }, 80);
+              if (el) setTimeout(function(){ el.scrollIntoView({ block: "center", behavior: "instant" }); }, 80);
             }
             if (p === current) mushafPrefetch(p);
           }).catch(function(){
@@ -8943,6 +8995,8 @@ document.addEventListener("click", function(e){
         var ticking = false;
         function cleanup(){
           window.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onResize);
+          clearTimeout(resizeTimer);
           if (io) io.disconnect();
           clearTimeout(hashTimer); clearTimeout(hideTimer);
         }
@@ -8980,6 +9034,22 @@ document.addEventListener("click", function(e){
           var retry = e.target.closest("[data-mushaf-retry]");
           if (retry){ loadSlot(slots[+retry.getAttribute("data-mushaf-retry") - 1]); return; }
           var el = e.target.closest("[data-ayah-key]");
+          if (!el){
+            /* A tap can land in the whitespace inside an ayah's bounds;
+               take the nearest ayah fragment on this sheet instead of
+               ignoring the tap. */
+            var sheetEl = e.target.closest(".mushaf-sheet");
+            if (sheetEl){
+              var bestD = 36;
+              sheetEl.querySelectorAll("[data-ayah-key]").forEach(function(f){
+                var r = f.getBoundingClientRect();
+                var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+                var dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+                var d = Math.sqrt(dx * dx + dy * dy);
+                if (d < bestD){ bestD = d; el = f; }
+              });
+            }
+          }
           if (el){
             var key = String(el.getAttribute("data-ayah-key") || "").split(":");
             var s = +key[0], a = +key[1];
@@ -8994,19 +9064,34 @@ document.addEventListener("click", function(e){
           }
           showControls();
         });
-        /* Land on the requested page instantly, then let scrolling flow. */
+        /* Land on the requested page in this same task, before first
+           paint: the reader's first painted frame is already the surah's
+           first page (framed, with its loading note until the SVG lands),
+           never the index or page 1 scrolling past. */
+        var target = slots[startPage - 1];
+        var jumpY = 0;
+        if (target){ jumpY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88); scrollInstant(jumpY); }
+        /* Cold deep link: webfonts can change the slot-head height after
+           the jump, shifting every placeholder above by a few px. Once
+           fonts settle, re-measure and re-land — only if the reader has
+           not scrolled away in the meantime. */
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){
+          if (!document.body.contains(reader) || Math.abs(window.scrollY - jumpY) > 40) return;
+          measureSlotH();
+          if (target){ jumpY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88); scrollInstant(jumpY); }
+        }).catch(function(){});
         loadSlot(slots[startPage - 1]);
         if (slots[startPage]) loadSlot(slots[startPage]);
         if (slots[startPage - 2]) loadSlot(slots[startPage - 2]);
-        var target = slots[startPage - 1];
-        requestAnimationFrame(function(){
-          var y = target.getBoundingClientRect().top + window.scrollY - 120;
-          window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
-          onScroll();
-        });
+        onScroll();
         showControls();
       }
       function zadQuranHTML(){
+        /* Warm the reader while the index is read: slot shells + header
+           font ready before the tap, so the surah opens immediately. */
+        var idle = window.requestIdleCallback || function(f){ return setTimeout(f, 400); };
+        idle(function(){ mushafSlotsHTML();
+          if (document.fonts && document.fonts.load) document.fonts.load('40px "SurahHeader"').catch(function(){}); });
         var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">المصحف — فهرس السور</h3>';
         MUSHAF_NAMES.forEach(function(name, i){
           h += '<div class="zad-row" data-zad-go="surah" data-zad-id="' + (i + 1) + '" role="button" tabindex="0"><span>' +
@@ -9131,6 +9216,15 @@ document.addEventListener("click", function(e){
         var search = document.getElementById("zadSearch");
         if (search) search.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); zadGo({ name: "search", q: search.value }); } });
         box.querySelectorAll("[data-zad-go]").forEach(function(el){
+          if (el.getAttribute("data-zad-go") === "surah"){
+            var warm = function(){
+              try { mushafFetch(zadSurahPage(el.getAttribute("data-zad-id"))).catch(function(){}); } catch(err){}
+              if (document.fonts && document.fonts.load) document.fonts.load('40px "SurahHeader"').catch(function(){});
+            };
+            el.addEventListener("pointerdown", warm, { passive: true });
+            el.addEventListener("mouseenter", warm, { passive: true });
+            el.addEventListener("focus", warm);
+          }
           el.addEventListener("click", function(e){
             if (e.target.closest("[data-zad-edit],[data-zad-del]")) return;
             var go = el.getAttribute("data-zad-go"), id = el.getAttribute("data-zad-id");
