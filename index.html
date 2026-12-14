@@ -7,6 +7,8 @@
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
     <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__igFresh=0;window.__igAdminData=0;try{var __igq=new URLSearchParams(location.search);if(__igq.has("v"))window.__igFresh=Date.now();if(localStorage.getItem("ightirab_gh_token")||location.hash==="#admin")window.__igAdminData=Date.now();}catch(e){}window.igJsonUrl=function(n){return window.__igFresh?n+"?v="+window.__igFresh:n;};window.igDataUrl=function(){var f=window.__igFresh||window.__igAdminData;return f?"data.json?v="+f:"data.json";};window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
+    <script>try{var __dlh=location.hash||"";window.__dlRoute=/[?&]dl=/.test(location.search)||/^#(t=\d+|door=[a-z]+|feel=.+|library|qalami|favorites|home|books|book=.+|anasheed|nash=.+|videos|video=.+|apps|app=.+|sky(=\d+)?|zad|zad-cat=.+|zad-item=.+|zad-theme=.+|zad-tasbeeh|zad-quran|surah=\d+|ayah=\d+:\d+)$/.test(__dlh);if(window.__dlRoute){document.documentElement.classList.add("dl-pending");setTimeout(function(){document.documentElement.classList.remove("dl-pending");},9000);}}catch(e){}</script>
+    <style>html.dl-pending body>*{visibility:hidden!important}html.dl-pending body::after{content:"اغتراب ✦";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#041928;color:#F9BA26;font-family:'Aref Ruqaa',serif;font-size:2rem;z-index:9999}.dl-hit{outline:2px solid #F9BA26!important;outline-offset:3px;transition:outline-color .4s}</style>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="logo.jpg" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2509,6 +2511,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           <iframe id="vidFrame" title="فيديو من إنستغرام" loading="lazy" scrolling="no" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
         <a class="vid-open-link" id="vidOpenIg" href="#" target="_blank" rel="noopener">المشاهدة على إنستغرام</a>
+        <button type="button" class="vid-open-link" id="vidShareBtn" data-dl-share="#videos" data-dl-title="فيديو | اغتراب">⤴ مشاركة الرابط</button>
       </div>
     </div>
 
@@ -2604,10 +2607,12 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       }
       function shareText(t){
         var payload = t.body + (attrib(t) ? "\n\n— " + attrib(t) : "");
+        var url = location.origin + location.pathname + "?dl=t%3D" + t.id + "#t=" + t.id;
+        if (window.IghtirabNative && IghtirabNative.share){ try { IghtirabNative.share(t.title + " | اغتراب", payload, url); return; } catch(e){} }
         if (navigator.share){
-          navigator.share({ title: t.title + " | اغتراب", text: payload }).catch(function(){});
+          navigator.share({ title: t.title + " | اغتراب", text: payload, url: url }).catch(function(){});
         } else {
-          copyText(payload, "نُسخ النص — الصقه أين تشاء لمشاركته");
+          copyText(payload + "\n\n" + url, "نُسخ النص ورابطه ✓");
         }
       }
       function toggleFav(id){
@@ -2997,7 +3002,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         return '<article class="book-card"><div class="book-cover">' + cover + '</div><div class="book-info"><h3>' + esc(b.title) + '</h3>'
           + (b.author ? '<div class="book-author">' + esc(b.author) + '</div>' : '')
           + (b.desc ? '<p class="book-desc">' + esc(b.desc) + '</p>' : '')
-          + '<button type="button" class="btn btn-gold" data-book="' + esc(b.id) + '" style="min-height:2.5rem">قراءة الكتاب</button></div></article>';
+          + '<button type="button" class="btn btn-gold" data-book="' + esc(b.id) + '" style="min-height:2.5rem">قراءة الكتاب</button> '
+          + '<button type="button" class="btn btn-line" data-dl-share="#book=' + esc(encodeURIComponent(b.id)) + '" data-dl-title="' + esc(b.title) + '" style="min-height:2.5rem">⤴ مشاركة</button></div></article>';
       }
       var bandDone = false;
       function renderBandCovers(){
@@ -3463,7 +3469,9 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           + '<button type="button" class="nash-play" data-nashplay="' + i + '" aria-label="' + (playing ? "إيقاف" : "تشغيل") + ": " + esc(n.title) + '">' + ico + '</button></div>'
           + '<div class="nash-info"><h3>' + esc(n.title) + '</h3>'
           + (n.performer ? '<div class="nash-perf">' + esc(n.performer) + '</div>' : '')
-          + '<div class="nash-meta"><span class="nash-dur">' + fmtDur(n.dur) + '</span><span class="nash-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div></div></article>';
+          + '<div class="nash-meta"><span class="nash-dur">' + fmtDur(n.dur) + '</span><span class="nash-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
+          + (n.id ? '<button type="button" class="zad-tool" data-dl-share="#nash=' + esc(encodeURIComponent(n.id)) + '" data-dl-title="' + esc(n.title) + '">⤴ مشاركة</button>' : '')
+          + '</div></div></article>';
       }
       function renderAnasheed(){
         var box = $("#nashBox"); if (!box) return;
@@ -3714,6 +3722,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if (!p){ window.open(v.url, "_blank", "noopener"); return; }
         var fr = $("#vidFrame"); if (fr) fr.src = p.embed;
         var lk = $("#vidOpenIg"); if (lk) lk.href = v.url;
+        var vsb = $("#vidShareBtn"); if (vsb){ vsb.setAttribute("data-dl-share", "#video=" + encodeURIComponent(v.id || "")); vsb.setAttribute("data-dl-title", v.title || "فيديو | اغتراب"); }
         var ov = $("#vidOverlay"); if (ov) ov.classList.add("open");
       }
       function closeVideo(){
@@ -3828,8 +3837,9 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if (ins){ var b = document.getElementById("installBtn"); if (b) b.click(); return; }
         var sh = e.target.closest("[data-apps-share]");
         if (!sh) return;
-        var url = sh.getAttribute("data-apps-share"), name = sh.getAttribute("data-apps-name") || "اغتراب";
-        if (navigator.share){ navigator.share({ title: name, text: name + " — من تطبيقات اغتراب", url: url }).catch(function(){}); return; }
+        var ext = sh.getAttribute("data-apps-share"), name = sh.getAttribute("data-apps-name") || "اغتراب";
+        var url = location.origin + location.pathname + "?dl=" + encodeURIComponent("app=" + name) + "#app=" + encodeURIComponent(name);
+        if (navigator.share){ navigator.share({ title: name, text: name + " — من تطبيقات اغتراب" + (ext ? "\n" + ext : ""), url: url }).catch(function(){}); return; }
         function done(){ if (typeof toast === "function") toast("نُسخ رابط " + name); }
         if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ window.prompt("انسخ الرابط:", url); }); }
         else window.prompt("انسخ الرابط:", url);
@@ -4000,7 +4010,13 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       }, true);
 
       /* ================= navigation ================= */
-      function showViewCore(v){
+      function scrollInstant(y){
+        /* html has scroll-behavior:smooth — a plain scrollTo(0,y) ANIMATES
+           through everything between, which is exactly the hero flash on back. */
+        try { window.scrollTo({ top: y || 0, left: 0, behavior: "instant" }); }
+        catch(e){ window.scrollTo(0, y || 0); }
+      }
+      function showViewCore(v, restoreY){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
         if (v==="qalami"){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=true; state.query=""; showViewCore("library"); return; }
         state.view = v;
@@ -4010,7 +4026,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (a.classList.contains("navlink")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="reader" && a.getAttribute("data-nav")==="library") || (v==="bookreader" && a.getAttribute("data-nav")==="books"));
           if (a.closest(".bottomnav")) a.classList.toggle("active", a.getAttribute("data-nav")===v || (v==="bookreader" && a.getAttribute("data-nav")==="books"));
         });
-        window.scrollTo({ top:0, behavior:"instant" in window ? "instant" : "auto" });
+        var restoring = (typeof restoreY === "number");
+        if (!restoring) scrollInstant(0);
         var renderNow = function(){
           if (state.view!==v) return;
           if (v==="library") renderLibrary();
@@ -4026,7 +4043,16 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if ((v==="zad"||v==="anasheed") && !showViewCore.decoded){ showViewCore.decoded = true;
           ["images/zad-ultra.webp","images/anasheed-ultra.webp"].forEach(function(src){ var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function(){}); }); }
         if (v==="apps") loadApps();
-        if (window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(renderNow); });
+        if (restoring){
+          /* Back: render + restore scroll in the SAME task, before the browser
+             paints — the previous view's first frame is already at its place,
+             so home/hero never flashes. A rAF re-assert guards late layout
+             (images/fonts) and also runs before its frame paints. */
+          renderNow();
+          scrollInstant(restoreY);
+          if (window.requestAnimationFrame) requestAnimationFrame(function(){ if (state.view===v) scrollInstant(restoreY); });
+        }
+        else if (window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(renderNow); });
         else renderNow();
         observeRise();
         syncFeelMusic();
@@ -4065,8 +4091,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           updateBackBtn(); return;
         }
         if (p.view === "library" && p.lib){ state.door = p.lib.door; state.topic = p.lib.topic; state.author = p.lib.author; state.ownOnly = p.lib.ownOnly; state.query = p.lib.query; }
-        navBusy = true; showViewCore(p.view); navBusy = false;
-        setTimeout(function(){ window.scrollTo(0, p.y || 0); }, 140);
+        navBusy = true; showViewCore(p.view, p.y || 0); navBusy = false;
         updateBackBtn();
       }
       var bbEl = document.getElementById("backBtn");
@@ -4851,6 +4876,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         welLog("welcome box dismissed by tap");
       }
       function welShowBox(){
+        if (window.__dlRoute) return; /* cold deep link: land on the item itself */
         if (welBox || welDone || welPlaying || !welCfg || !welDue(welCfg)) return;
         if (welAdminOpen()){
           if (welBoxRetry < 150){ welBoxRetry++; setTimeout(welShowBox, 800); }
@@ -5537,7 +5563,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (admStack[i].t === "editor"){
             var y = admStack[i].y;
             admStack.splice(i, 1);
-            if (restore && typeof y === "number") setTimeout(function(){ window.scrollTo(0, y); }, 40);
+            if (restore && typeof y === "number") scrollInstant(y);
             return true;
           }
         }
@@ -5551,7 +5577,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (top.t === "editor"){
             admStack.pop();
             if (admFormIsOpen()) closeTextForm();
-            if (typeof top.y === "number"){ var y = top.y; setTimeout(function(){ window.scrollTo(0, y); }, 40); }
+            if (typeof top.y === "number") scrollInstant(top.y);
             return true;
           }
           admStack.pop();
@@ -5641,7 +5667,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         document.getElementById("admSheet").hidden = true;
         admSheetKind = null;
         document.body.style.overflow = "";
-        if (restore !== false){ var y = admReturnY; setTimeout(function(){ window.scrollTo(0, y); }, 30); }
+        if (restore !== false) scrollInstant(admReturnY);
       }
 
       /* ---- decoration: «تعديل» on every manageable item (admin mode only) ---- */
@@ -8090,8 +8116,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         inlineTap: function(kind, x, y){ return enterCardInlineEdit(kind, x, y); },
         toast: toast
       };
-      function cardFileName(){ return "ightirab-card-" + cardState.t.id + ".png"; }
-      function textLink(t){ return location.href.split("#")[0] + "#t=" + t.id; }
+      function cardFileName(){ return "ightirab-card-" + (cardState.t.id || "zad") + ".png"; }
+      function textLink(t){ return t.link || (location.origin + location.pathname + "?dl=t%3D" + t.id + "#t=" + t.id); }
       function shareCardLink(){
         var t = cardState.t; if (!t) return;
         var url = textLink(t);
@@ -8169,7 +8195,7 @@ document.addEventListener("click", function(e){
         if (e.target.closest("#cardTextEditToggle")){ var tb = $("#cardTextEditBody"); if (tb){ tb.hidden = !tb.hidden; e.target.closest("#cardTextEditToggle").setAttribute("aria-expanded", tb.hidden ? "false" : "true"); e.target.closest("#cardTextEditToggle").textContent = tb.hidden ? "تعديل النص والكاتب يدوياً" : "إخفاء التعديل اليدوي"; } return; }
         if (e.target.closest(".cardStoryShareBtn")){ if (cardState.mode !== "video") toast("جارٍ تجهيز صورة الستوري…"); shareToInstagramStory(); return; }
         if (e.target.closest("#cardShareBtn")){ shareCardLink(); return; }
-        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = (cardState.text != null ? cardState.text : t.body) + (an ? "\n\n— " + an : ""); if (navigator.share){ navigator.share({ title: t.title + " | اغتراب", text: p }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p); } } return; }
+        if (e.target.closest("#cardTextBtn")){ var t = cardState.t; if (t){ var an = t.own ? "اغتراب" : (t.author ? t.author + " | اغتراب" : ""); var p = (cardState.text != null ? cardState.text : t.body) + (an ? "\n\n— " + an : ""); var _u = textLink(t); if (navigator.share){ navigator.share({ title: (t.title || "اغتراب") + " | اغتراب", text: p, url: _u }).catch(function(){}); } else if (navigator.clipboard){ navigator.clipboard.writeText(p + "\n\n" + _u); } } return; }
       });
 
       /* ================= زاد القلوب ================= */
@@ -8220,7 +8246,7 @@ document.addEventListener("click", function(e){
         var p = zadStack.pop();
         zadScreen = p.screen || { name: "home" };
         zadRender();
-        setTimeout(function(){ window.scrollTo(0, p.y || 0); }, 40);
+        scrollInstant(p.y || 0);
         return true;
       }
       function zadHead(){
@@ -8294,6 +8320,7 @@ document.addEventListener("click", function(e){
         h += '<button type="button" class="zad-tool' + (zadFavs[it.id] ? " on" : "") + '" data-zad-fav="' + esc(it.id) + '">' + (zadFavs[it.id] ? "♥ في المفضلة" : "♡ مفضلة") + '</button>';
         h += '<button type="button" class="zad-tool" data-zad-copy="' + esc(it.id) + '">نسخ</button>';
         h += '<button type="button" class="zad-tool zad-share" data-zad-share="' + esc(it.id) + '">⤴ مشاركة البطاقة</button>';
+        h += '<button type="button" class="zad-tool" data-zad-link="' + esc(it.id) + '">🔗 رابط الذكر</button>';
         h += zadAdmBtns("item", it.id);
         h += '</div><div class="zad-prog"><i style="width:' + Math.min(100, Math.round(cnt/target*100)) + '%"></i></div></article>';
         return h;
@@ -8681,9 +8708,10 @@ document.addEventListener("click", function(e){
       /* Share-card studio (the SAME studio as Ightirab texts): the zad
          view stays untouched underneath the overlay, so closing the
          studio returns to the exact zad screen and scroll position. */
-      function zadOpenCard(text, source){
+      function zadOpenCard(text, source, hash){
         if (typeof openCardStudio !== "function") return;
-        openCardStudio({ body: text || "", author: source || "", own: false, title: "" });
+        openCardStudio({ body: text || "", author: source || "", own: false, title: "",
+          link: hash ? (location.origin + location.pathname + "?dl=" + encodeURIComponent(hash.slice(1)) + hash) : "" });
       }
       /* Ayah tap: clean action sheet — share card OR copy, in zad style.
          The surah view stays underneath untouched; closing returns to the
@@ -8698,6 +8726,7 @@ document.addEventListener("click", function(e){
         wrap.innerHTML = '<div class="zad-sheet" role="dialog" aria-label="' + esc(ref) + '">' +
           '<h3>' + esc(ref) + '</h3><p class="ayah">﴿' + esc(s.a[i]) + '﴾</p>' +
           '<div class="row"><button type="button" class="zad-tool zad-share" id="zadAyahShare">⤴ مشاركة البطاقة</button>' +
+          '<button type="button" class="zad-tool" id="zadAyahLink" data-hash="#ayah=' + s.n + ':' + (i + 1) + '" data-ref="' + esc(ref) + '" data-text="' + esc(s.a[i]) + '">🔗 مشاركة الرابط</button>' +
           '<button type="button" class="zad-tool" id="zadAyahCopy">نسخ الآية</button>' +
           '<button type="button" class="zad-tool" id="zadAyahCancel">إلغاء</button></div></div>';
         document.body.appendChild(wrap);
@@ -8713,7 +8742,7 @@ document.addEventListener("click", function(e){
         document.getElementById("zadAyahCopy").addEventListener("click", function(){
           copyText("﴿" + s.a[i] + "﴾\n" + ref, "نُسخت الآية ✓"); close();
         });
-        document.getElementById("zadAyahShare").addEventListener("click", function(){ close(); zadOpenCard(s.a[i], ref); });
+        document.getElementById("zadAyahShare").addEventListener("click", function(){ close(); zadOpenCard(s.a[i], ref, "#ayah=" + s.n + ":" + (i + 1)); });
       }
       function zadBind(box){
         if (!box) return;
@@ -8758,7 +8787,7 @@ document.addEventListener("click", function(e){
           });
         });
         box.querySelectorAll("[data-zad-share]").forEach(function(el){
-          el.addEventListener("click", function(){ var it = zadItem(el.getAttribute("data-zad-share")); if (it) zadOpenCard(zadText(it), it.r || ""); });
+          el.addEventListener("click", function(){ var it = zadItem(el.getAttribute("data-zad-share")); if (it) zadOpenCard(zadText(it), it.r || "", "#zad-item=" + encodeURIComponent(it.id)); });
         });
         box.querySelectorAll("[data-zad-ayah]").forEach(function(el){
           var open = function(){
@@ -8819,6 +8848,237 @@ document.addEventListener("click", function(e){
         });
       }
       function zadSaveTas(){ try { localStorage.setItem("ightirab_zad_tasbeeh", JSON.stringify(zadTas)); } catch(e){} }
+
+      /* ================= deep links (روابط مباشرة لكل عنصر) =================
+         Every item has its own hash link; cold-opening a link lands on the
+         item itself (the early veil in <head> hides the homepage until the
+         route resolves, so there is no home flash). Hash is kept in sync
+         with replaceState only — the internal back stack (navStack /
+         zadStack) is untouched, so the back-flash fix merges cleanly.
+         Routes: #t=ID text · #door=KEY · #feel=TOPIC · #library #qalami
+         #favorites · #books #book=ID · #anasheed #nash=ID · #videos
+         #video=ID · #apps #app=NAME · #zad #zad-cat=ID #zad-item=ID
+         #zad-theme=ID #zad-tasbeeh #zad-quran #surah=N #ayah=N:A ·
+         #sky #sky=ID (star) · #home. #admin unchanged. */
+      var dlCold = !!window.__dlRoute;
+      function dlBase(){ return location.origin + location.pathname; }
+      function dlLink(hash){ return dlBase() + "?dl=" + encodeURIComponent(hash.slice(1)) + hash; } /* ?dl= survives apps that strip the #fragment */
+      function dlSetHash(hash){
+        try { if (location.hash !== hash) history.replaceState(null, "", dlBase() + hash); } catch(e){}
+      }
+      function dlShare(title, text, hash){
+        var url = dlLink(hash);
+        if (window.IghtirabNative && IghtirabNative.share){ try { IghtirabNative.share(title, text, url); return; } catch(e){} }
+        if (navigator.share){ navigator.share({ title: title, text: text, url: url }).catch(function(){}); return; }
+        copyText(text + "\n\n" + url, "نُسخ النص ورابطه ✓");
+      }
+      window.__dlShare = dlShare;
+      function dlDone(){ document.documentElement.classList.remove("dl-pending"); }
+      function dlWait(cond, fn, tries){
+        tries = tries == null ? 60 : tries;
+        if (cond()){ fn(); return; }
+        if (tries <= 0){ dlDone(); return; }
+        setTimeout(function(){ dlWait(cond, fn, tries - 1); }, 150);
+      }
+      function dlHighlight(el){
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("dl-hit");
+        setTimeout(function(){ el.classList.remove("dl-hit"); }, 3200);
+      }
+      function dlRoute(){
+        var h = location.hash || "";
+        if (!h || h === "#"){
+          try { var dlp = new URLSearchParams(location.search).get("dl");
+            if (dlp){ h = "#" + dlp; history.replaceState(null, "", dlBase() + h); } } catch(e){}
+        }
+        var m;
+        if (h === "#admin" || h === "" || h === "#"){ dlDone(); return; }
+        if ((m = /^#t=(\d+)$/.exec(h))){
+          var id = +m[1];
+          dlWait(function(){ return TEXTS.length > 10 && byId(id); }, function(){
+            openReader(id); dlDone();
+          });
+          return;
+        }
+        if ((m = /^#door=([a-z]+)$/.exec(h)) && DOORS[m[1]]){
+          state.door = m[1]; state.topic = "all"; state.author = "all"; state.ownOnly = false; state.query = "";
+          showViewCore("library"); updateBackBtn(); dlDone(); return;
+        }
+        if ((m = /^#feel=(.+)$/.exec(h))){
+          var tp = decodeURIComponent(m[1]);
+          state.topic = tp; state.door = "all"; state.author = "all"; state.ownOnly = false; state.query = "";
+          showViewCore("library"); updateBackBtn(); dlDone(); return;
+        }
+        if (h === "#library" || h === "#qalami" || h === "#favorites" || h === "#home"){
+          if (h === "#qalami"){ state.door = "all"; state.topic = "all"; state.author = "all"; state.ownOnly = true; state.query = ""; showViewCore("library"); }
+          else showViewCore(h.slice(1));
+          updateBackBtn(); dlDone(); return;
+        }
+        if (h === "#books"){ showViewCore("books"); updateBackBtn(); dlDone(); return; }
+        if ((m = /^#book=(.+)$/.exec(h))){
+          var bid = decodeURIComponent(m[1]);
+          showViewCore("books"); updateBackBtn();
+          dlWait(function(){ return BOOKS && BOOKS.some(function(b){ return String(b.id) === bid; }); },
+            function(){ openBook(bid); dlDone(); });
+          return;
+        }
+        if (h === "#anasheed"){ showViewCore("anasheed"); updateBackBtn(); dlDone(); return; }
+        if ((m = /^#nash=(.+)$/.exec(h))){
+          var nid = decodeURIComponent(m[1]);
+          showViewCore("anasheed"); updateBackBtn();
+          dlWait(function(){ return NASH && NASH.some(function(n){ return String(n.id) === nid; }); }, function(){
+            var i = NASH.findIndex(function(n){ return String(n.id) === nid; });
+            nashLoad(i, false); /* load, never autoplay from a link */
+            dlHighlight(document.querySelectorAll(".nash-card")[i]);
+            dlDone();
+          });
+          return;
+        }
+        if (h === "#videos"){ showViewCore("videos"); updateBackBtn(); dlDone(); return; }
+        if ((m = /^#video=(.+)$/.exec(h))){
+          var vid = decodeURIComponent(m[1]);
+          showViewCore("videos"); updateBackBtn();
+          dlWait(function(){ return VIDEOS && VIDEOS.some(function(v){ return String(v.id) === vid; }); }, function(){
+            openVideo(VIDEOS.findIndex(function(v){ return String(v.id) === vid; }));
+            dlDone();
+          });
+          return;
+        }
+        if (h === "#apps"){ showViewCore("apps"); updateBackBtn(); dlDone(); return; }
+        if ((m = /^#app=(.+)$/.exec(h))){
+          var aname = decodeURIComponent(m[1]);
+          showViewCore("apps"); updateBackBtn();
+          dlWait(function(){ return appsLoaded && document.querySelector(".app-gem"); }, function(){
+            setTimeout(function(){ var cards = document.querySelectorAll(".app-gem"), hit = null;
+            cards.forEach(function(c){ var n = c.querySelector(".app-name"); if (n && n.textContent.trim() === aname) hit = c; });
+            dlHighlight(hit || cards[0]); dlDone(); }, 900);
+          });
+          return;
+        }
+        if (h === "#sky" || (m = /^#sky=(\d+)$/.exec(h))){
+          var sid = m ? +m[1] : null;
+          dlWait(function(){ return TEXTS.length > 10; }, function(){
+            loadSkyEngine().then(function(sky){
+              sky.open(); dlDone();
+              if (sid){
+                var idx = TEXTS.findIndex(function(t){ return t.id === sid; });
+                var hooks = window.__sky5 || sky; /* shipped sky hooks: same actions the UI offers */
+                if (idx >= 0 && hooks.tapStarByIndex)
+                  dlWait(function(){ return !hooks.ready || hooks.ready(); },
+                    function(){ hooks.tapStarByIndex(idx); }, 40);
+              }
+            }).catch(function(){ dlDone(); toast("تعذّر فتح السماء — تحقّق من الاتصال وحاول مجددًا"); });
+          });
+          return;
+        }
+        /* ---- زاد القلوب ---- */
+        var zadRoutes = ["#zad", "#zad-tasbeeh", "#zad-quran"];
+        if (zadRoutes.indexOf(h) >= 0 || /^#(zad-cat|zad-item|zad-theme|surah|ayah)=/.test(h)){
+          showViewCore("zad"); updateBackBtn();
+          dlWait(function(){ return !!ZAD; }, function(){
+            var mm;
+            if (h === "#zad"){ zadScreen = { name: "home" }; zadStack.length = 0; zadRender(); }
+            else if (h === "#zad-tasbeeh"){ zadStack.length = 0; zadGo({ name: "tasbeeh" }); }
+            else if (h === "#zad-quran"){ zadStack.length = 0; zadGo({ name: "quran" }); }
+            else if ((mm = /^#zad-cat=(.+)$/.exec(h))){
+              zadStack.length = 0; zadGo({ name: "cat", id: decodeURIComponent(mm[1]) });
+            }
+            else if ((mm = /^#zad-theme=(.+)$/.exec(h))){
+              zadStack.length = 0; zadGo({ name: "theme", id: decodeURIComponent(mm[1]) });
+            }
+            else if ((mm = /^#zad-item=(.+)$/.exec(h))){
+              var it = zadItem(decodeURIComponent(mm[1]));
+              if (it){
+                zadStack.length = 0;
+                zadGo({ name: "cat", id: String(it.c) });
+                setTimeout(function(){
+                  dlHighlight(document.querySelector('[data-zad-item="' + it.id + '"]'));
+                }, 120);
+              }
+            }
+            else if ((mm = /^#surah=(\d+)$/.exec(h)) || (mm = /^#ayah=(\d+):(\d+)$/.exec(h))){
+              var sn = mm[1], ay = mm[2] ? +mm[2] - 1 : null;
+              zadStack.length = 0; zadGo({ name: "surah", n: sn });
+              if (ay != null) dlWait(function(){ return !!document.querySelector('[data-zad-ayah="' + sn + ':' + ay + '"]'); },
+                function(){
+                  var el = document.querySelector('[data-zad-ayah="' + sn + ':' + ay + '"]');
+                  dlHighlight(el);
+                  if (el) el.classList.add("sel");
+                }, 40);
+            }
+            dlDone();
+          });
+          return;
+        }
+        dlDone();
+      }
+      /* generic share buttons added on book/nasheed/video cards */
+      document.addEventListener("click", function(e){
+        var b = e.target.closest("[data-dl-share]");
+        if (b){
+          e.preventDefault(); e.stopPropagation();
+          dlShare(b.getAttribute("data-dl-title") || "اغتراب",
+            (b.getAttribute("data-dl-title") || "اغتراب") + " — من اغتراب",
+            b.getAttribute("data-dl-share"));
+          return;
+        }
+        var zl = e.target.closest("[data-zad-link]");
+        if (zl){
+          var it = zadItem(zl.getAttribute("data-zad-link"));
+          if (it) dlShare("زاد القلوب | اغتراب", zadText(it) + (it.r ? "\n— " + it.r : ""), "#zad-item=" + encodeURIComponent(it.id));
+          return;
+        }
+        var al = e.target.closest("#zadAyahLink");
+        if (al){
+          dlShare(al.getAttribute("data-ref") || "آية | اغتراب",
+            "﴿" + al.getAttribute("data-text") + "﴾\n" + al.getAttribute("data-ref"),
+            al.getAttribute("data-hash"));
+        }
+      }, true);
+      /* keep the address bar pointing at what is on screen (replaceState:
+         no extra history entries, internal back stack untouched) */
+      var dlViewHash = { home: "#home", library: "#library", books: "#books",
+        anasheed: "#anasheed", videos: "#videos", apps: "#apps", zad: "#zad",
+        favorites: "#favorites" };
+      var dlShowViewCore = showViewCore;
+      showViewCore = function(v){
+        var r = dlShowViewCore.apply(null, arguments);
+        if (!dlCold && dlViewHash[state.view]) dlSetHash(dlViewHash[state.view]);
+        return r;
+      };
+      var dlOpenReader = openReader;
+      openReader = function(id){
+        var r = dlOpenReader.apply(null, arguments);
+        if (!dlCold) dlSetHash("#t=" + id);
+        return r;
+      };
+      var dlOpenBook = openBook;
+      openBook = function(id){
+        var r = dlOpenBook.apply(null, arguments);
+        if (!dlCold) dlSetHash("#book=" + encodeURIComponent(id));
+        return r;
+      };
+      var dlZadGo = zadGo;
+      zadGo = function(screen){
+        var r = dlZadGo.apply(null, arguments);
+        if (!dlCold && !(/^#zad-item=/.test(location.hash) && screen.name === "cat")
+            && !(/^#ayah=/.test(location.hash) && screen.name === "surah")){
+          var zh = { home: "#zad", tasbeeh: "#zad-tasbeeh", quran: "#zad-quran",
+            cats: "#zad", themes: "#zad", favs: "#zad", search: "#zad" }[screen.name];
+          if (screen.name === "cat") zh = "#zad-cat=" + encodeURIComponent(screen.id);
+          if (screen.name === "theme") zh = "#zad-theme=" + encodeURIComponent(screen.id);
+          if (screen.name === "surah") zh = "#surah=" + screen.n;
+          if (zh) dlSetHash(zh);
+        }
+        return r;
+      };
+      window.addEventListener("hashchange", function(){
+        if (location.hash === "#admin") return;
+        dlCold = true; dlRoute(); dlCold = false;
+      });
+      dlRoute();
+      dlCold = false;
 
       })();
 </script>
