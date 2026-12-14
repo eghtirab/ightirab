@@ -709,6 +709,20 @@
       .app-open:active{ transform:scale(.97); filter:brightness(1.1); }
       .app-share{ background:rgba(2,16,38,.55); color:#DFFBFF; border:1px solid rgba(127,243,255,.75); font-weight:700; padding:.5rem .95rem; border-radius:999px; cursor:pointer; font:inherit; }
       .app-share:active{ transform:scale(.97); background:rgba(0,120,160,.6); }
+      .app-gem.ruby{ background:linear-gradient(165deg,#E0115F 0%,#8A0E3E 48%,#3A0620 100%); }
+      .app-gem.topaz{ background:linear-gradient(165deg,#FF9E00 0%,#B95E04 48%,#4A2402 100%); }
+      .app-gem.onyx{ background:linear-gradient(165deg,#3A3A52 0%,#14142B 55%,#05050F 100%); }
+      .app-ic .app-emoji{ font-size:40px; line-height:1; }
+      .adm-daily-btn{ background:linear-gradient(180deg,#FFE9A8,#E3A93C); color:#2A1602; border:1px solid #FFF3C4; font-weight:800; padding:.35rem .8rem; border-radius:999px; cursor:pointer; font:inherit; font-size:.85rem; margin:.25rem; }
+      .adm-daily-btn.is-daily{ background:linear-gradient(180deg,#7FF3FF,#0E9BB5); color:#03222B; }
+      .adm-app-tools{ display:flex; gap:.4rem; justify-content:center; margin-top:.7rem; position:relative; z-index:2; }
+      .apps-editor{ position:fixed; inset:0; z-index:999; background:rgba(2,6,20,.72); display:flex; align-items:center; justify-content:center; padding:1rem; }
+      .apps-editor[hidden]{ display:none; }
+      .apps-editor-card{ background:linear-gradient(180deg,#10224E,#081433); border:1.5px solid rgba(246,215,137,.85); border-radius:22px; padding:1.2rem; width:min(440px,100%); max-height:92svh; overflow:auto; color:#FFF7E0; box-shadow:0 30px 70px rgba(0,0,0,.7); }
+      .apps-editor-card h3{ margin:.1rem 0 1rem; font-family:var(--font-art); color:#FFE9A8; }
+      .apps-editor-card label{ display:block; font-size:.85rem; margin:.65rem 0 .2rem; color:#CFEFFF; }
+      .apps-editor-card input,.apps-editor-card select,.apps-editor-card textarea{ width:100%; box-sizing:border-box; padding:.55rem .7rem; border-radius:12px; border:1px solid rgba(127,243,255,.5); background:rgba(2,16,38,.7); color:#FFFDF4; font:inherit; }
+      .apps-editor-actions{ display:flex; gap:.5rem; margin-top:1.1rem; flex-wrap:wrap; }
       .apps-note{ color:#CFEFFF; font-family:var(--font-lit); margin:1.3rem 0 0; font-size:.98rem; }
 
       /* ===== videos (فيديوهات Instagram) ===== */
@@ -1946,41 +1960,34 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           <div class="apps-kicker">✦ كلُّ تطبيقاتنا في مكانٍ واحد ✦</div>
           <h2 class="apps-title">تطبيقات اغتراب</h2>
           <p class="apps-sub">ثلاثُ جواهرَ من نور: أدبٌ يُقرأ، وذِكرٌ يُطمئن، وتلاوةٌ تُسمَع.</p>
-          <div class="apps-grid">
-            <article class="app-gem sapphire">
-              <div class="app-ic"><img src="logo.jpg" alt="شعار اغتراب" loading="lazy"></div>
-              <h3 class="app-name">اغتراب</h3>
-              <p class="app-tag">كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغةٌ</p>
-              <div class="app-actions">
-                <button type="button" class="app-open" data-apps-install>تحميل التطبيق</button>
-                <button type="button" class="app-share" data-apps-share="https://eghtirab.github.io/ightirab/" data-apps-name="اغتراب">مشاركة</button>
-              </div>
-            </article>
-            <article class="app-gem emerald">
-              <div class="app-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 1 0 11 11z"/><path d="M17.5 4.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg></div>
-              <h3 class="app-name">سَكِينَة</h3>
-              <p class="app-tag">رفيقُ قلبك في كلِّ حين — أذكارٌ وأدعيةٌ ومصحفٌ كامل</p>
-              <div class="app-actions">
-                <a class="app-open" href="https://eghtirab.github.io/sakeenah/" target="_blank" rel="noopener">افتح التطبيق</a>
-                <button type="button" class="app-share" data-apps-share="https://eghtirab.github.io/sakeenah/" data-apps-name="سَكِينَة">مشاركة</button>
-              </div>
-            </article>
-            <article class="app-gem amethyst">
-              <div class="app-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.8 18.2a9 9 0 0 1 0-12.4M18.2 5.8a9 9 0 0 1 0 12.4"/></svg></div>
-              <h3 class="app-name">إذاعة التلاوات</h3>
-              <p class="app-tag">تلاواتٌ حيّةٌ من الحرمين وأصواتُ القرّاء على مدار الساعة</p>
-              <div class="app-actions">
-                <a class="app-open" href="https://eghtirab.github.io/tilawat-radio/" target="_blank" rel="noopener">استمع الآن</a>
-                <button type="button" class="app-share" data-apps-share="https://eghtirab.github.io/tilawat-radio/" data-apps-name="إذاعة التلاوات">مشاركة</button>
-              </div>
-            </article>
-          </div>
+          <div class="adm-add-row"><button type="button" class="btn btn-gold" data-adm-app-add="1">＋ إضافة تطبيق</button></div>
+          <div class="apps-grid" id="appsGrid"><p class="apps-note">جارٍ تحميل التطبيقات…</p></div>
           <p class="apps-note">✦ اضغط «مشاركة» لنسخ رابط أيِّ تطبيقٍ وإهدائه لمن تحب ✦</p>
         </div>
       </div>
     </main>
 
-<main class="view" id="view-zad">
+    <div class="apps-editor" id="appsEditor" hidden role="dialog" aria-modal="true" aria-label="تحرير تطبيق">
+      <div class="apps-editor-card">
+        <h3 id="appsEditorTitle">تطبيق</h3>
+        <label>الاسم</label><input id="appFName" type="text">
+        <label>الوصف / الشعار</label><textarea id="appFTag" rows="2"></textarea>
+        <label>الأيقونة (إيموجي) أو رابط صورة</label><input id="appFIcon" type="text" placeholder="🌙 أو https://…">
+        <label>الرابط</label><input id="appFLink" type="url" dir="ltr" placeholder="https://…">
+        <label>نص الزر</label><input id="appFBtn" type="text" placeholder="افتح التطبيق">
+        <label>اللون</label><select id="appFTheme">
+          <option value="sapphire">ياقوتي أزرق</option><option value="emerald">زمردي</option>
+          <option value="amethyst">أميثستي</option><option value="ruby">ياقوتي وردي</option>
+          <option value="topaz">توبازي</option><option value="onyx">عقيقي ليلي</option>
+        </select>
+        <label><input id="appFInstall" type="checkbox" style="width:auto"> زر تحميل/تثبيت اغتراب بدل فتح رابط</label>
+        <div class="apps-editor-actions">
+          <button type="button" class="app-open" id="appFSave">حفظ ونشر</button>
+          <button type="button" class="app-share" id="appFCancel">إلغاء</button>
+        </div>
+      </div>
+    </div>
+    <main class="view" id="view-zad">
       <div class="zad-wrap"><div id="zadBox"><p class="zad-note">جارٍ فتح زاد القلوب…</p></div></div>
     </main>
 
@@ -3803,6 +3810,111 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         else window.prompt("انسخ الرابط:", url);
       });
 
+
+      /* ================= apps.json + admin apps + daily button ================= */
+      var APPS = null, appsLoaded = false, appEditIdx = -1;
+      var APPS_SEED = [
+        { name:"اغتراب", tag:"كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغةٌ", icon:"logo.jpg", link:"https://eghtirab.github.io/ightirab/", btn:"تحميل التطبيق", theme:"sapphire", install:true },
+        { name:"سَكِينَة", tag:"رفيقُ قلبك في كلِّ حين — أذكارٌ وأدعيةٌ ومصحفٌ كامل", icon:"🌙", link:"https://eghtirab.github.io/sakeenah/", btn:"افتح التطبيق", theme:"emerald" },
+        { name:"إذاعة التلاوات", tag:"تلاواتٌ حيّةٌ من الحرمين وأصواتُ القرّاء على مدار الساعة", icon:"📻", link:"https://eghtirab.github.io/tilawat-radio/", btn:"استمع الآن", theme:"amethyst" }
+      ];
+      function appIconHtml(a){
+        var ic = String(a.icon || "✦");
+        if (/^(https?:|\/|images\/|logo\.jpg)/.test(ic)) return '<img src="' + esc(ic) + '" alt="" loading="lazy">';
+        return '<span class="app-emoji">' + esc(ic) + '</span>';
+      }
+      function renderApps(){
+        var g = document.getElementById("appsGrid"); if (!g) return;
+        var list = APPS || APPS_SEED;
+        g.innerHTML = list.map(function(a, i){
+          var open = a.install
+            ? '<button type="button" class="app-open" data-apps-install>' + esc(a.btn || "تحميل التطبيق") + '</button>'
+            : '<a class="app-open" href="' + esc(a.link || "#") + '" target="_blank" rel="noopener">' + esc(a.btn || "افتح التطبيق") + '</a>';
+          var adm = (typeof admMode !== "undefined" && admMode)
+            ? '<div class="adm-app-tools"><button type="button" class="adm-edit-btn" data-adm-app-edit="' + i + '">✎ تعديل</button>'
+              + '<button type="button" class="adm-del-btn" data-adm-app-del="' + i + '">حذف</button></div>' : "";
+          return '<article class="app-gem ' + esc(a.theme || "sapphire") + '">'
+            + '<div class="app-ic">' + appIconHtml(a) + '</div>'
+            + '<h3 class="app-name">' + esc(a.name || "") + '</h3>'
+            + '<p class="app-tag">' + esc(a.tag || "") + '</p>'
+            + '<div class="app-actions">' + open
+            + '<button type="button" class="app-share" data-apps-share="' + esc(a.link || "") + '" data-apps-name="' + esc(a.name || "") + '">مشاركة</button></div>'
+            + adm + '</article>';
+        }).join("") || '<p class="apps-note">لا تطبيقات بعد</p>';
+      }
+      function loadApps(){
+        if (appsLoaded){ renderApps(); return; }
+        appsLoaded = true; renderApps();
+        if (!window.fetch) return;
+        var url = (typeof igJsonUrl === "function") ? igJsonUrl("apps.json") : "apps.json";
+        fetch(url).then(function(r){ if (!r.ok) throw new Error("apps"); return r.json(); })
+          .then(function(d){ var list = Array.isArray(d) ? d : (d && d.apps); if (list && list.length){ APPS = list; renderApps(); } })
+          .catch(function(){});
+      }
+      function publishApps(msg){
+        if (!getToken()){ toast("لا يوجد مفتاح GitHub محفوظ — احفظه من أدوات المدير أولًا"); return Promise.reject(new Error("token")); }
+        toast("جارٍ نشر التطبيقات…");
+        return ghPut("apps.json", utf8ToBase64(JSON.stringify({ apps: APPS || [] }, null, 1)), msg || "تحديث تطبيقات اغتراب")
+          .then(function(){ toast("نُشرت التطبيقات ✓ تظهر للزوار خلال دقيقة"); })
+          .catch(function(err){ toast("تعذّر نشر التطبيقات: " + (err && err.message || err)); throw err; });
+      }
+      function openAppEditor(idx){
+        appEditIdx = idx;
+        var a = idx >= 0 ? (APPS || APPS_SEED)[idx] : { name:"", tag:"", icon:"✦", link:"", btn:"افتح التطبيق", theme:"sapphire" };
+        if (!APPS) APPS = APPS_SEED.slice();
+        document.getElementById("appsEditorTitle").textContent = idx >= 0 ? "تعديل تطبيق" : "إضافة تطبيق";
+        document.getElementById("appFName").value = a.name || "";
+        document.getElementById("appFTag").value = a.tag || "";
+        document.getElementById("appFIcon").value = a.icon || "";
+        document.getElementById("appFLink").value = a.link || "";
+        document.getElementById("appFBtn").value = a.btn || "";
+        document.getElementById("appFTheme").value = a.theme || "sapphire";
+        document.getElementById("appFInstall").checked = !!a.install;
+        document.getElementById("appsEditor").hidden = false;
+      }
+      function closeAppEditor(){ document.getElementById("appsEditor").hidden = true; appEditIdx = -1; }
+      document.addEventListener("click", function(e){
+        if (!e.target.closest) return;
+        var el;
+        if ((el = e.target.closest("[data-adm-app-add]"))){ e.preventDefault(); e.stopPropagation(); loadApps(); openAppEditor(-1); return; }
+        if ((el = e.target.closest("[data-adm-app-edit]"))){ e.preventDefault(); e.stopPropagation(); openAppEditor(+el.getAttribute("data-adm-app-edit")); return; }
+        if ((el = e.target.closest("[data-adm-app-del]"))){
+          e.preventDefault(); e.stopPropagation();
+          if (el.getAttribute("data-armed") !== "1"){ el.setAttribute("data-armed","1"); el.textContent = "تأكيد الحذف؟"; toast("اضغط «تأكيد الحذف؟» مرة أخرى"); return; }
+          if (!APPS) APPS = APPS_SEED.slice();
+          APPS.splice(+el.getAttribute("data-adm-app-del"), 1); renderApps(); publishApps("حذف تطبيق من تطبيقات اغتراب").catch(function(){});
+          return;
+        }
+        if (e.target.closest("#appFCancel")){ closeAppEditor(); return; }
+        if (e.target.closest("#appFSave")){
+          var name = document.getElementById("appFName").value.trim();
+          if (!name){ toast("اكتب اسم التطبيق أولًا"); return; }
+          if (!APPS) APPS = APPS_SEED.slice();
+          var a = { name:name, tag:document.getElementById("appFTag").value.trim(),
+            icon:document.getElementById("appFIcon").value.trim() || "✦",
+            link:document.getElementById("appFLink").value.trim(),
+            btn:document.getElementById("appFBtn").value.trim() || "افتح التطبيق",
+            theme:document.getElementById("appFTheme").value,
+            install:document.getElementById("appFInstall").checked };
+          if (appEditIdx >= 0) APPS[appEditIdx] = a; else APPS.push(a);
+          closeAppEditor(); renderApps();
+          publishApps(appEditIdx >= 0 ? "تعديل تطبيق في تطبيقات اغتراب" : "إضافة تطبيق إلى تطبيقات اغتراب").catch(function(){});
+          return;
+        }
+        if ((el = e.target.closest("[data-adm-make-daily]"))){
+          e.preventDefault(); e.stopPropagation();
+          var id = +el.getAttribute("data-adm-make-daily");
+          if (!getToken()){ toast("لا يوجد مفتاح GitHub محفوظ — احفظه من أدوات المدير أولًا"); return; }
+          DAILY_ID = id; TEXTS.forEach(function(t){ t.daily = (t.id === DAILY_ID); });
+          renderAllPublic(); if (typeof admDecorate === "function") admDecorate();
+          toast("جارٍ جعلها مختارة اليوم ونشرها…");
+          ghPut(GH.dataFile, utf8ToBase64(JSON.stringify(buildDataObject(), null, 2)), "مختارة اليوم: النص " + id)
+            .then(function(){ toast("صارت مختارة اليوم ونُشرت ✓"); })
+            .catch(function(err){ toast("تعذّر النشر: " + (err && err.message || err)); });
+          return;
+        }
+      }, true);
+
       /* ================= navigation ================= */
       function showViewCore(v){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
@@ -3822,6 +3934,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (v==="anasheed") loadAnasheed();
           if (v==="zad") loadZad();
           if (v==="videos") loadVideos();
+          if (v==="apps") loadApps();
           if (v==="favorites") renderFavorites();
           if (v==="admin") renderAdmin();
           observeRise();
@@ -5471,10 +5584,13 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (!rb) return;
           card.insertAdjacentHTML("beforeend", admBtn("data-adm-text-edit", rb.getAttribute("data-id"), "✎ تعديل"));
           card.insertAdjacentHTML("beforeend", admDelBtn("data-text-del", rb.getAttribute("data-id")));
+          var did = +rb.getAttribute("data-id");
+          card.insertAdjacentHTML("beforeend", '<button type="button" class="adm-daily-btn' + (did === DAILY_ID ? " is-daily" : "") + '" data-adm-make-daily="' + did + '">' + (did === DAILY_ID ? "✦ مختارة اليوم" : "✦ اجعلها مختارة اليوم") + '</button>');
         });
         var rc = document.getElementById("readerCard");
         if (rc && admReaderId && !rc.querySelector(".adm-daily-tools")){
-          rc.insertAdjacentHTML("beforeend", '<div class="adm-daily-tools">' + admBtn("data-adm-text-edit", admReaderId, "✎ تعديل هذا النص") + admDelBtn("data-text-del", admReaderId) + '</div>');
+          rc.insertAdjacentHTML("beforeend", '<div class="adm-daily-tools">' + admBtn("data-adm-text-edit", admReaderId, "✎ تعديل هذا النص") + admDelBtn("data-text-del", admReaderId)
+            + '<button type="button" class="adm-daily-btn' + (+admReaderId === DAILY_ID ? " is-daily" : "") + '" data-adm-make-daily="' + admReaderId + '">' + (+admReaderId === DAILY_ID ? "✦ مختارة اليوم" : "✦ اجعلها مختارة اليوم") + '</button></div>');
         }
         var dc = document.getElementById("dailyCard");
         if (dc && !dc.querySelector(".adm-daily-tools")){
@@ -5518,9 +5634,10 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           card.insertAdjacentHTML("beforeend", '<span class="adm-edit-btn" role="button" data-adm-vid-edit="' + card.getAttribute("data-vidplay") + '">✎ تعديل</span>');
           card.insertAdjacentHTML("beforeend", admDelSpan("data-adm-vid-del", card.getAttribute("data-vidplay")));
         });
+        if (appsLoaded) renderApps();
       }
       function admStripDecor(){
-        $$(".adm-edit-btn, .adm-daily-tools, .adm-del-btn").forEach(function(el){ el.remove(); });
+        $$(".adm-edit-btn, .adm-daily-tools, .adm-del-btn, .adm-daily-btn, .adm-app-tools").forEach(function(el){ el.remove(); });
       }
 
       /* ---- enter / exit admin mode ---- */
@@ -5538,7 +5655,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         admSheetClose(false);
         admMode = false;
         document.body.classList.remove("adm-mode");
-        admStripDecor();
+        admStripDecor(); if (state.view === "apps") renderApps();
         navStack = navStack.filter(function(p){ return p.view !== "admin"; });
         if (state.view === "admin"){ navBusy = true; showViewCore("home"); navBusy = false; }
         updateBackBtn();
