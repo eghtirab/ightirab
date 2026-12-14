@@ -669,6 +669,48 @@
       .wb-home-btn.wb-home-emerald{ background:linear-gradient(165deg, #0C5B40 0%, #084231 58%, #052E21 100%); color:#F7F3E7; border:1px solid rgba(208, 161, 72, .45); box-shadow:0 8px 20px rgba(0, 10, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .12); text-shadow:none; }
       .wb-home-btn.wb-home-emerald:hover{ border-color:rgba(208, 161, 72, .75); box-shadow:0 10px 24px rgba(0, 10, 18, .5), inset 0 1px 0 rgba(255, 255, 255, .12); }
       .wb-home-btn.wb-home-emerald:active{ box-shadow:0 0 0 2px rgba(52, 211, 153, .45), 0 0 22px 4px rgba(16, 163, 127, .5), 0 0 48px 10px rgba(208, 161, 72, .28), inset 0 0 14px rgba(220, 255, 240, .35); filter:brightness(1.1) saturate(1.05); transform:scale(.98); }
+
+      /* ===== تطبيقات اغتراب ===== */
+      .apps-home-btn{ background:linear-gradient(160deg,#7C1D5E 0%,#3B1163 42%,#0B2E6E 78%,#063B5C 100%); color:#FFF7E0; border:1px solid rgba(246,215,137,.75); box-shadow:0 10px 24px rgba(20,0,40,.55), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -10px 18px rgba(0,0,0,.35); padding:.55rem 1.15rem; font-size:.95rem; font-weight:700; min-height:0; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+      .apps-home-btn svg{ width:1.15em; height:1.15em; flex:none; color:#FFE9A8; }
+      .apps-home-btn:hover{ border-color:#FFE9A8; filter:brightness(1.12) saturate(1.15); }
+      .apps-home-btn:active{ transform:scale(.98); filter:brightness(1.18) saturate(1.2); }
+      #view-apps{ background:
+        radial-gradient(120% 55% at 50% -5%, rgba(0,229,255,.28), transparent 60%),
+        radial-gradient(90% 45% at 85% 30%, rgba(190,24,120,.30), transparent 62%),
+        radial-gradient(90% 45% at 12% 55%, rgba(0,160,120,.28), transparent 62%),
+        linear-gradient(180deg,#160A38 0%,#081C4E 34%,#04304F 62%,#12062E 100%);
+        min-height:100svh; }
+      .apps-scene{ max-width:980px; margin:0 auto; padding:5.2rem 1rem 7rem; text-align:center; position:relative; }
+      .apps-arch{ border:2px solid rgba(246,215,137,.85); border-radius:999px 999px 26px 26px; padding:2.2rem 1.1rem 1.6rem; background:
+        radial-gradient(90% 60% at 50% 0%, rgba(0,220,255,.34), transparent 62%),
+        linear-gradient(180deg, rgba(10,24,80,.88), rgba(4,44,74,.92) 55%, rgba(20,6,54,.94));
+        box-shadow:0 0 0 6px rgba(120,72,10,.35), 0 0 0 8px rgba(246,215,137,.35), 0 30px 70px rgba(0,0,0,.65), inset 0 0 60px rgba(0,180,255,.18); }
+      .apps-kicker{ color:#7FF3FF; letter-spacing:.12em; font-size:.85rem; font-weight:700; }
+      .apps-title{ font-family:var(--font-art); font-size:clamp(2rem,8vw,3.2rem); margin:.35rem 0 .2rem; background:linear-gradient(180deg,#FFF3C4,#F6D789 45%,#C98A1B 75%,#FFE9A8); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 10px rgba(0,0,0,.55)); }
+      .apps-sub{ color:#EAFBFF; font-family:var(--font-lit); font-size:1.05rem; margin:0 0 1.4rem; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+      .apps-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; }
+      @media (max-width:640px){ .apps-grid{ grid-template-columns:1fr; max-width:380px; margin:0 auto; } }
+      .app-gem{ border-radius:24px; padding:1.15rem .9rem 1.05rem; border:1.5px solid rgba(255,233,168,.8); color:#FFFDF4; position:relative; overflow:hidden;
+        box-shadow:0 22px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -26px 40px rgba(0,0,0,.38); }
+      .app-gem::before{ content:"✦"; position:absolute; top:.45rem; inset-inline-start:.7rem; color:rgba(255,233,168,.9); }
+      .app-gem::after{ content:"✦"; position:absolute; bottom:.45rem; inset-inline-end:.7rem; color:rgba(255,233,168,.9); }
+      .app-gem.sapphire{ background:linear-gradient(165deg,#1B4FD8 0%,#0A1E7A 48%,#160A4E 100%); }
+      .app-gem.emerald{ background:linear-gradient(165deg,#00B386 0%,#046A52 48%,#063B3A 100%); }
+      .app-gem.amethyst{ background:linear-gradient(165deg,#C2187A 0%,#6D1163 48%,#2A0A54 100%); }
+      .app-ic{ width:76px; height:76px; margin:0 auto .65rem; border-radius:22px; display:flex; align-items:center; justify-content:center; overflow:hidden;
+        border:2px solid rgba(255,233,168,.9); background:rgba(255,255,255,.14); box-shadow:0 12px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); color:#FFE9A8; }
+      .app-ic img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .app-ic svg{ width:42px; height:42px; }
+      .app-name{ font-family:var(--font-art); font-size:1.55rem; margin:0; color:#FFF3C4; text-shadow:0 2px 10px rgba(0,0,0,.55); }
+      .app-tag{ font-family:var(--font-lit); font-size:.98rem; line-height:1.75; color:#F4FEFF; margin:.3rem 0 1rem; min-height:3.4em; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+      .app-actions{ display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; position:relative; z-index:1; }
+      .app-open{ background:linear-gradient(180deg,#FFE9A8,#E3A93C 55%,#B97A14); color:#2A1602; border:1px solid #FFF3C4; font-weight:800; padding:.5rem 1.15rem; border-radius:999px; text-decoration:none; box-shadow:0 10px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.75); cursor:pointer; font:inherit; }
+      .app-open:active{ transform:scale(.97); filter:brightness(1.1); }
+      .app-share{ background:rgba(2,16,38,.55); color:#DFFBFF; border:1px solid rgba(127,243,255,.75); font-weight:700; padding:.5rem .95rem; border-radius:999px; cursor:pointer; font:inherit; }
+      .app-share:active{ transform:scale(.97); background:rgba(0,120,160,.6); }
+      .apps-note{ color:#CFEFFF; font-family:var(--font-lit); margin:1.3rem 0 0; font-size:.98rem; }
+
       /* ===== videos (فيديوهات Instagram) ===== */
       .ig-home-btn{ background:linear-gradient(165deg, #0B5E74 0%, #07405A 58%, #04263A 100%); color:#F7F3E7; border:1px solid rgba(208, 161, 72, .45); box-shadow:0 8px 20px rgba(0, 10, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .12); text-shadow:none; padding:.55rem 1.15rem; font-size:.95rem; font-weight:500; min-height:0; }
       .ig-home-btn svg{ width:1.15em; height:1.15em; flex:none; color:#E9CD8A; }
@@ -1758,6 +1800,10 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
           فيديوهات Instagram
         </button>
+        <button type="button" class="btn apps-home-btn" data-nav="apps" aria-label="تطبيقات اغتراب">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M17.25 13.8l1.1 2.35 2.55.35-1.85 1.8.45 2.55-2.25-1.2-2.25 1.2.45-2.55-1.85-1.8 2.55-.35z"/></svg>
+          تطبيقات اغتراب
+        </button>
       </div>
 
       <!-- closing -->
@@ -1890,6 +1936,47 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         </div>
         <p class="vid-count" id="vidCount"></p>
         <div id="vidBox"><p class="empty-note">جارٍ تحميل الفيديوهات…</p></div>
+      </div>
+    </main>
+
+
+    <main class="view" id="view-apps">
+      <div class="apps-scene">
+        <div class="apps-arch">
+          <div class="apps-kicker">✦ كلُّ تطبيقاتنا في مكانٍ واحد ✦</div>
+          <h2 class="apps-title">تطبيقات اغتراب</h2>
+          <p class="apps-sub">ثلاثُ جواهرَ من نور: أدبٌ يُقرأ، وذِكرٌ يُطمئن، وتلاوةٌ تُسمَع.</p>
+          <div class="apps-grid">
+            <article class="app-gem sapphire">
+              <div class="app-ic"><img src="logo.jpg" alt="شعار اغتراب" loading="lazy"></div>
+              <h3 class="app-name">اغتراب</h3>
+              <p class="app-tag">كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغةٌ</p>
+              <div class="app-actions">
+                <button type="button" class="app-open" data-apps-install>تحميل التطبيق</button>
+                <button type="button" class="app-share" data-apps-share="https://eghtirab.github.io/ightirab/" data-apps-name="اغتراب">مشاركة</button>
+              </div>
+            </article>
+            <article class="app-gem emerald">
+              <div class="app-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 1 0 11 11z"/><path d="M17.5 4.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></svg></div>
+              <h3 class="app-name">سَكِينَة</h3>
+              <p class="app-tag">رفيقُ قلبك في كلِّ حين — أذكارٌ وأدعيةٌ ومصحفٌ كامل</p>
+              <div class="app-actions">
+                <a class="app-open" href="https://eghtirab.github.io/sakeenah/" target="_blank" rel="noopener">افتح التطبيق</a>
+                <button type="button" class="app-share" data-apps-share="https://eghtirab.github.io/sakeenah/" data-apps-name="سَكِينَة">مشاركة</button>
+              </div>
+            </article>
+            <article class="app-gem amethyst">
+              <div class="app-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M5.8 18.2a9 9 0 0 1 0-12.4M18.2 5.8a9 9 0 0 1 0 12.4"/></svg></div>
+              <h3 class="app-name">إذاعة التلاوات</h3>
+              <p class="app-tag">تلاواتٌ حيّةٌ من الحرمين وأصواتُ القرّاء على مدار الساعة</p>
+              <div class="app-actions">
+                <a class="app-open" href="https://eghtirab.github.io/tilawat-radio/" target="_blank" rel="noopener">استمع الآن</a>
+                <button type="button" class="app-share" data-apps-share="https://eghtirab.github.io/tilawat-radio/" data-apps-name="إذاعة التلاوات">مشاركة</button>
+              </div>
+            </article>
+          </div>
+          <p class="apps-note">✦ اضغط «مشاركة» لنسخ رابط أيِّ تطبيقٍ وإهدائه لمن تحب ✦</p>
+        </div>
       </div>
     </main>
 
@@ -3701,6 +3788,20 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           });
         });
       })();
+
+
+      /* ================= تطبيقات اغتراب ================= */
+      document.addEventListener("click", function(e){
+        var ins = e.target.closest("[data-apps-install]");
+        if (ins){ var b = document.getElementById("installBtn"); if (b) b.click(); return; }
+        var sh = e.target.closest("[data-apps-share]");
+        if (!sh) return;
+        var url = sh.getAttribute("data-apps-share"), name = sh.getAttribute("data-apps-name") || "اغتراب";
+        if (navigator.share){ navigator.share({ title: name, text: name + " — من تطبيقات اغتراب", url: url }).catch(function(){}); return; }
+        function done(){ if (typeof toast === "function") toast("نُسخ رابط " + name); }
+        if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ window.prompt("انسخ الرابط:", url); }); }
+        else window.prompt("انسخ الرابط:", url);
+      });
 
       /* ================= navigation ================= */
       function showViewCore(v){
