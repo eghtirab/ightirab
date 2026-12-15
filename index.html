@@ -482,6 +482,24 @@
       @media (max-height:700px){ .wel-box{ padding:3.5rem 1.4rem 1.4rem; } .wel-box-logo{ width:5.4rem; height:5.4rem; top:-2.7rem; } .wel-box-brand{ font-size:2.2rem; } .wel-box-text{ font-size:1.18rem; line-height:1.9; } }
       @media (prefers-reduced-motion:reduce){ .wel-box-wrap,.wel-box,.wel-box::before,.wel-box::after,.wel-door,.wel-box-brand,.wel-box-div,.wel-box-text,.wel-box-orn,.wel-box-btn{ animation-duration:.01s !important; animation-delay:0s !important; } .wel-door{ display:none; } }
 
+      /* ---------- explore video (فيديو استكشف المكتبة) ---------- */
+      body.explore-video-open{ overflow:hidden; }
+      .explore-video-wrap{ position:fixed; inset:0; width:100svw; height:100svh; height:100dvh; z-index:220; background:#03101e; display:none; opacity:0; transition:opacity .45s ease; }
+      .explore-video-wrap.on{ display:block; }
+      .explore-video-wrap.shown{ opacity:1; }
+      .explore-video-wrap.leaving{ opacity:0; pointer-events:none; }
+      .explore-video-wrap video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; background:#03101e; display:block; }
+      .explore-video-skip{ position:absolute; top:calc(env(safe-area-inset-top, 0px) + .9rem); inset-inline-end:calc(env(safe-area-inset-right, 0px) + .9rem); z-index:3; display:inline-flex; align-items:center; gap:.4rem; border:1px solid rgba(233,205,138,.75); border-radius:999px; padding:.5rem 1.15rem; min-height:2.6rem; font-family:var(--font-ui); font-size:.95rem; font-weight:800; color:#f7efdb; background:rgba(3,16,30,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+      .explore-video-skip:active{ transform:scale(.97); }
+      .explore-video-skip:focus-visible{ outline:2px solid #f9e3a1; outline-offset:3px; }
+      .explore-video-spin{ position:absolute; top:50%; left:50%; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; border:3px solid rgba(233,205,138,.25); border-top-color:#e9cd8a; animation:exploreSpin .9s linear infinite; z-index:2; pointer-events:none; }
+      .explore-video-wrap.playing .explore-video-spin{ display:none; }
+      @keyframes exploreSpin{ to{ transform:rotate(360deg); } }
+      .explore-video-bar{ position:absolute; left:0; right:0; bottom:0; height:3px; z-index:3; background:rgba(233,205,138,.18); pointer-events:none; }
+      .explore-video-bar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#b9822e,#f3cd72,#f9e3a1); }
+      @media (min-aspect-ratio:1/1){ .explore-video-wrap video{ object-fit:contain; } }
+      @media (prefers-reduced-motion:reduce){ .explore-video-wrap{ transition:none; } .explore-video-spin{ animation-duration:2s; } }
+
       .adm-welcome-card{ display:none; }
       body.adm-mode .adm-welcome-card{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; border:1px solid var(--gold); border-radius:16px; padding:1rem 1.2rem; margin-bottom:1.2rem; background:color-mix(in srgb, var(--surface) 92%, transparent); box-shadow:var(--shadow); }
       .adm-welcome-card h3{ margin:0 0 .25rem; }
@@ -1714,6 +1732,12 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       </div>
     </header>
     <button type="button" id="backBtn" class="back-btn" style="display:none">↩ رجوع</button>
+    <div class="explore-video-wrap" id="exploreVideoWrap" role="dialog" aria-modal="true" aria-label="اغتراب" hidden>
+      <video id="exploreVideo" data-src="explore-gold.mp4" preload="none" playsinline webkit-playsinline disablepictureinpicture aria-hidden="true"></video>
+      <div class="explore-video-spin" aria-hidden="true"></div>
+      <button type="button" class="explore-video-skip" id="exploreVideoSkip">تخطي ✕</button>
+      <div class="explore-video-bar" aria-hidden="true"><i id="exploreVideoBar"></i></div>
+    </div>
 
     <!-- ======= HOME ======= -->
     <main class="view on" id="view-home">
@@ -1725,7 +1749,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">اغتراب</h1>
         <div class="hero-in">
           <div class="hero-cta rise in d3">
-            <a class="btn btn-gold" href="#" data-nav="library">استكشف المكتبة</a>
+            <a class="btn btn-gold" href="#" data-nav="library" data-explore-video="1">استكشف المكتبة</a>
             <a class="btn btn-ghost" href="#" data-nav="search">ابحث عن نص</a>
           </div>
           <div class="scroll-cue rise in d4" aria-hidden="true"><i></i></div>
@@ -4104,6 +4128,104 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         syncFeelMusic();
       }
 
+
+      /* ================= explore video (فيديو استكشف المكتبة) =================
+         Tapping the hero «استكشف المكتبة» button plays the gold
+         «اغتراب» film fullscreen, with sound (the tap is the gesture),
+         at most once per calendar day per device; then it proceeds to
+         the library. Later taps the same day go straight there. The
+         video file is not requested at all before that first tap
+         (no src in the markup, preload="none"). */
+      var EXPLORE_KEY = "ightirab_explore_video_day";
+      var exploreOpen = false, explorePlayed = false, exploreDone = false;
+      function exploreToday(){
+        var d = new Date();
+        function p(n){ return (n < 10 ? "0" : "") + n; }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+      }
+      function exploreDue(){
+        try { return localStorage.getItem(EXPLORE_KEY) !== exploreToday(); }
+        catch(e){ return false; }
+      }
+      function exploreFinish(){
+        if (!exploreOpen || exploreDone) return;
+        exploreDone = true;
+        var wrap = document.getElementById("exploreVideoWrap");
+        var vid = document.getElementById("exploreVideo");
+        /* never actually played (network/file error): do not burn the
+           reader's one showing for today */
+        if (!explorePlayed){
+          try {
+            if (localStorage.getItem(EXPLORE_KEY) === exploreToday())
+              localStorage.removeItem(EXPLORE_KEY);
+          } catch(e){}
+        }
+        if (vid){ try { vid.pause(); } catch(e){} }
+        if (wrap) wrap.classList.add("leaving");
+        setTimeout(function(){
+          exploreOpen = false;
+          document.body.classList.remove("explore-video-open");
+          if (wrap){ wrap.classList.remove("on", "shown", "leaving", "playing"); wrap.hidden = true; }
+          if (vid){
+            vid.removeAttribute("src");
+            try { vid.load(); } catch(e){}
+          }
+          showView("library");
+        }, 420);
+      }
+      function exploreStart(){
+        var wrap = document.getElementById("exploreVideoWrap");
+        var vid = document.getElementById("exploreVideo");
+        if (!wrap || !vid || exploreOpen) return false;
+        exploreOpen = true; explorePlayed = false; exploreDone = false;
+        try { localStorage.setItem(EXPLORE_KEY, exploreToday()); } catch(e){}
+        /* the film carries its own sound: silence anything else first */
+        try { if (typeof welStop === "function") welStop(); } catch(e){}
+        try { if (typeof stopFeelForNash === "function") stopFeelForNash(); } catch(e){}
+        try { if (typeof nashStopForFeel === "function") nashStopForFeel(); } catch(e){}
+        document.body.classList.add("explore-video-open");
+        wrap.hidden = false;
+        wrap.classList.add("on");
+        requestAnimationFrame(function(){ wrap.classList.add("shown"); });
+        var bar = document.getElementById("exploreVideoBar");
+        if (bar) bar.style.width = "0";
+        vid.muted = false;
+        try { vid.volume = 1; } catch(e){}
+        if (!vid.getAttribute("src")) vid.setAttribute("src", vid.getAttribute("data-src"));
+        var pr = null;
+        try { pr = vid.play(); } catch(e){ pr = null; }
+        if (pr && pr.catch) pr.catch(function(){ exploreFinish(); });
+        var skip = document.getElementById("exploreVideoSkip");
+        if (skip) try { skip.focus({ preventScroll: true }); } catch(e){}
+        return true;
+      }
+      (function(){
+        var vid = document.getElementById("exploreVideo");
+        var skip = document.getElementById("exploreVideoSkip");
+        if (!vid) return;
+        vid.addEventListener("playing", function(){
+          explorePlayed = true;
+          var wrap = document.getElementById("exploreVideoWrap");
+          if (wrap) wrap.classList.add("playing");
+        });
+        vid.addEventListener("timeupdate", function(){
+          var bar = document.getElementById("exploreVideoBar");
+          if (bar && vid.duration && isFinite(vid.duration))
+            bar.style.width = Math.min(100, (vid.currentTime / vid.duration) * 100) + "%";
+        });
+        vid.addEventListener("ended", exploreFinish);
+        vid.addEventListener("error", exploreFinish);
+        if (skip) skip.addEventListener("click", function(e){ e.preventDefault(); exploreFinish(); });
+        document.addEventListener("keydown", function(e){
+          if (exploreOpen && (e.key === "Escape" || e.key === "Esc")){ e.preventDefault(); exploreFinish(); }
+        });
+        document.addEventListener("visibilitychange", function(){
+          if (!exploreOpen || exploreDone) return;
+          if (document.hidden){ try { vid.pause(); } catch(e){} }
+          else if (!vid.ended){ var pr = null; try { pr = vid.play(); } catch(e){} if (pr && pr.catch) pr.catch(function(){}); }
+        });
+      })();
+
       /* ================= back button ================= */
       var navStack = [];
       var navBusy = false;
@@ -4123,6 +4245,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         updateBackBtn();
       }
       function goBack(){
+        if (exploreOpen){ exploreFinish(); return; }
         var co = document.getElementById("cardOverlay");
         if (!(co && co.classList.contains("on")) && window.IghtirabSky && window.IghtirabSky.isOpen() && window.IghtirabSky.backStep()){ updateBackBtn(); return; }
         if (co && co.classList.contains("on") && typeof closeCardStudio === "function"){ closeCardStudio(); updateBackBtn(); return; }
@@ -4308,7 +4431,13 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       document.addEventListener("pointercancel", clearPressing);
       document.addEventListener("click", function(e){
         var nav = e.target.closest("[data-nav]");
-        if (nav){ e.preventDefault(); if (nav.getAttribute("data-nav") === "home") navReset = true; showView(nav.getAttribute("data-nav")); return; }
+        if (nav){
+          e.preventDefault();
+          if (nav.hasAttribute("data-explore-video") && exploreDue() && exploreStart()) return;
+          if (nav.getAttribute("data-nav") === "home") navReset = true;
+          showView(nav.getAttribute("data-nav"));
+          return;
+        }
         var door = e.target.closest("[data-door]");
         if (door){ e.preventDefault(); state.door = door.getAttribute("data-door"); state.ownOnly=false; state.topic="all"; state.author="all"; state.query=""; showView("library"); return; }
         var tp = e.target.closest("[data-topic]");
