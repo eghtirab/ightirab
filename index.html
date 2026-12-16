@@ -1343,6 +1343,18 @@
         border:1px solid rgba(206,151,111,.6); border-bottom:0; border-radius:24px 24px 0 0; padding:1.15rem 1.15rem 1.3rem; color:#F5E7DD;
         box-shadow:0 -14px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(241,201,164,.3); }
       .zad-sheet h3{ margin:0 0 .5rem; text-align:center; color:#F1C9A4; font-family:var(--font-art,serif); font-size:1.15rem; }
+      .zad-sheet-head{ position:sticky; top:-1.15rem; z-index:2; display:flex; align-items:center; gap:.6rem;
+        margin:-1.15rem -1.15rem .35rem; padding:.8rem 1.15rem .55rem;
+        background:linear-gradient(180deg,rgba(58,33,51,.97),rgba(58,33,51,.88) 78%,transparent); }
+      .zad-sheet-head h3{ flex:1; margin:0; }
+      .zad-ayah-back{ flex:none; display:inline-flex; align-items:center; gap:.3rem; cursor:pointer;
+        font-family:var(--font-ui); font-size:.88rem; font-weight:800; line-height:1;
+        color:#3A1D02; padding:.48rem .9rem; border-radius:999px;
+        border:1px solid rgba(255,240,184,.95);
+        background:linear-gradient(180deg,#FFF0B8,#F6C453 55%,#D98E22);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 16px rgba(0,0,0,.4),0 0 12px rgba(246,196,83,.35); }
+      .zad-ayah-back:active{ transform:scale(.96); }
+      .zad-ayah-back:focus-visible{ outline:2px solid #FFE9B0; outline-offset:2px; }
       .zad-sheet .ayah{ font-family:var(--font-text,serif); font-size:1.2rem; line-height:2.1; text-align:center; margin:0 0 1rem; max-height:32vh; overflow:auto; }
       .zad-sheet .row{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
       .zad-sheet .row button{ font-size:1rem; padding:.65rem 1.4rem; }
@@ -9750,6 +9762,7 @@ document.addEventListener("click", function(e){
         mushafPlayAt(0);
       }
       function zadAyahSheet(s, i, el){
+        var returnScrollY = window.scrollY || window.pageYOffset || 0;
         mushafTrackLast(zadAyahPage(s.n, i + 1), s.n, i + 1, true);
         var old = document.getElementById("zadAyahSheet"); if (old) old.remove();
         document.querySelectorAll(".zad-ayah.sel").forEach(function(x){ x.classList.remove("sel"); });
@@ -9758,7 +9771,7 @@ document.addEventListener("click", function(e){
         var wrap = document.createElement("div");
         wrap.className = "zad-sheet-wrap"; wrap.id = "zadAyahSheet";
         wrap.innerHTML = '<div class="zad-sheet" role="dialog" aria-label="' + esc(ref) + '">' +
-          '<h3>' + esc(ref) + '</h3><p class="ayah">﴿' + esc(s.a[i]) + '﴾</p>' +
+          '<div class="zad-sheet-head"><button type="button" class="zad-ayah-back" id="zadAyahBack" aria-label="رجوع إلى المصحف">→ رجوع</button><h3>' + esc(ref) + '</h3></div><p class="ayah">﴿' + esc(s.a[i]) + '﴾</p>' +
           '<div class="zad-reciters" id="zadReciters">' + MUSHAF_RECITERS.map(function(r){ return '<button type="button" class="zad-reciter' + (r.id===mushafReciter().id?' on':'') + '" data-reciter="' + r.id + '">' + esc(r.name) + '</button>'; }).join("") + '</div>' +
           '<div class="zad-listen-row"><button type="button" class="zad-tool zad-listen-main" id="zadListenAyah">▶ استمع للآية</button>' +
           '<button type="button" class="zad-tool" id="zadListenFrom">تشغيل من هنا</button>' +
@@ -9778,6 +9791,10 @@ document.addEventListener("click", function(e){
         document.addEventListener("keydown", onKey, true);
         wrap.addEventListener("click", function(e){ if (e.target === wrap) close(); });
         document.getElementById("zadAyahCancel").addEventListener("click", close);
+        document.getElementById("zadAyahBack").addEventListener("click", function(){
+          close();
+          window.scrollTo({ top: returnScrollY, behavior: "instant" });
+        });
         document.getElementById("zadAyahCopy").addEventListener("click", function(){
           copyText("﴿" + s.a[i] + "﴾\n" + ref, "نُسخت الآية ✓"); close();
         });
