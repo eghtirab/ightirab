@@ -1364,6 +1364,15 @@
       .zad-reciter.on{background:linear-gradient(135deg,#DCC69A,#B99A62);color:#38121F;font-weight:700}
       .zad-listen-row{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin-bottom:.7rem}
       .zad-listen-main{background:linear-gradient(135deg,#DCC69A,#B99A62)!important;color:#38121F!important;font-weight:700}
+      .zad-dl-row{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin-bottom:.45rem}
+      .zad-dl-btn{background:linear-gradient(160deg,rgba(246,196,83,.22),rgba(246,196,83,.06))!important;border:1px solid rgba(246,196,83,.75)!important;color:#FFE9B0!important;font-weight:700}
+      .zad-dl-btn:disabled{opacity:.55;cursor:wait}
+      .zad-dl-note{font-size:.74rem;opacity:.72;text-align:center;margin:0 0 .7rem;color:#FFF8EE}
+      .zad-dl-prog{display:none;height:8px;border-radius:99px;background:rgba(255,248,238,.14);overflow:hidden;margin:0 0 .55rem}
+      .zad-dl-prog.on{display:block}
+      .zad-dl-prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#B99A62,#F6C453,#FFE9B0);transition:width .25s}
+      .zad-dl-status{display:none;font-size:.82rem;color:#FFE9B0;text-align:center;margin:0 0 .55rem}
+      .zad-dl-status.on{display:block}
 
       /* ===== Mushaf bookmarks: وصلت هنا ribbon + ayah colours (device-local) ===== */
       .zad-sheet{ max-height:92dvh; overflow-y:auto; }
@@ -9720,7 +9729,8 @@ document.addEventListener("click", function(e){
         el.innerHTML='<div class="mp-top"><span class="mp-ref" id="mpRef"></span><span id="mpReciter"></span></div>'+
         '<div class="mp-row"><button type="button" id="mpPrev" aria-label="الآية السابقة">⏮</button>'+
         '<button type="button" id="mpToggle">⏸ إيقاف</button><button type="button" id="mpNext" aria-label="الآية التالية">⏭</button>'+
-        '<button type="button" id="mpRepeat">🔁 تكرار</button><button type="button" id="mpSpeed">1×</button>'+
+        '<button type="button" id="mpRepeat">🔁 تكرار</button><button type="button" id="mpSpeed">1×</button>' +
+        '<button type="button" class="zad-dl-btn" id="mpDownload">⬇ تنزيل</button>' +
         '<button type="button" id="mpClose">✕ إغلاق</button></div><div class="mp-attr" id="mpAttr"></div>';
         document.body.appendChild(el);
         el.querySelector("#mpToggle").onclick=function(){if(!mushafAudio)return;if(mushafAudio.paused){mushafStopOthers();mushafAudio.play();this.textContent="⏸ إيقاف";}else{mushafAudio.pause();this.textContent="▶ تشغيل";}};
@@ -9728,6 +9738,12 @@ document.addEventListener("click", function(e){
         el.querySelector("#mpNext").onclick=function(){mushafPlayAt(Math.min(mushafPlay.queue.length-1,mushafPlay.idx+1));};
         el.querySelector("#mpRepeat").onclick=function(){mushafPlay.repeat=!mushafPlay.repeat;this.classList.toggle("on",mushafPlay.repeat);};
         el.querySelector("#mpSpeed").onclick=function(){var speeds=[0.75,1,1.25,1.5];var i=speeds.indexOf(mushafPlay.speed);mushafPlay.speed=speeds[(i+1)%speeds.length];this.textContent=mushafPlay.speed+"×";if(mushafAudio)mushafAudio.playbackRate=mushafPlay.speed;};
+        el.querySelector("#mpDownload").onclick=function(){
+          var g=mushafPlay.queue[mushafPlay.idx];if(!g)return;
+          var sa=mushafFromGlobal(g);
+          try{localStorage.setItem("ightirab_mushaf_reciter",mushafPlay.reciter.id);}catch(e){}
+          mushafDownload(sa.s,sa.a,mushafPlay.mode==="page"?"page":"ayah",el);
+        };
         el.querySelector("#mpClose").onclick=function(){if(mushafAudio){mushafAudio.pause();mushafAudio.removeAttribute("src");}if(mushafPreload)mushafPreload.removeAttribute("src");el.remove();};
         return el;
       }
@@ -9761,6 +9777,81 @@ document.addEventListener("click", function(e){
         mushafPlay={queue:queue,idx:0,repeat:mushafPlay.repeat,speed:mushafPlay.speed,reciter:rec,mode:mode};
         mushafPlayAt(0);
       }
+      /* ===== Mushaf download: clean original MP3, personal use =====
+         EveryAyah serves the highest-quality ayah files (128/192 kbps)
+         with CORS, so the page can be joined frame-for-frame into ONE
+         MP3 with no re-encoding and no quality loss. Islamic Network
+         has no CORS; it is only a last-resort direct link. */
+      function mushafDlQuality(rec){var m=/(\d+)kbps/.exec(rec.ea||"");return m?m[1]:"128";}
+      function mushafStripTags(buf){
+        var u=new Uint8Array(buf),start=0,end=u.length;
+        if(u.length>10&&u[0]===0x49&&u[1]===0x44&&u[2]===0x33){ /* ID3v2 */
+          var sz=((u[6]&0x7f)<<21)|((u[7]&0x7f)<<14)|((u[8]&0x7f)<<7)|(u[9]&0x7f);
+          start=10+sz+((u[5]&0x10)?10:0);
+        }
+        if(u.length>128&&u[end-128]===0x54&&u[end-127]===0x41&&u[end-126]===0x47)end-=128; /* ID3v1 */
+        return u.subarray(Math.min(start,end),end);
+      }
+      function mushafSaveBlob(blob,filename){
+        var url=URL.createObjectURL(blob),a=document.createElement("a");
+        a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url);},60000);
+      }
+      function mushafDlName(rec,queue,page){
+        var f=mushafFromGlobal(queue[0]),l=mushafFromGlobal(queue[queue.length-1]);
+        var base=(queue.length===1)
+          ? "سورة-"+MUSHAF_NAMES[f.s-1]+"-الآية-"+f.a
+          : "صفحة-"+page+"-سورة-"+MUSHAF_NAMES[f.s-1]+"-"+f.a+"-إلى-"+MUSHAF_NAMES[l.s-1]+"-"+l.a;
+        return (base+"-"+rec.name+".mp3").replace(/[\\/:*?"<>|]/g,"-").replace(/\s+/g,"-");
+      }
+      function mushafDownload(s,a,mode,ui){
+        var rec=mushafReciter(),g=mushafGlobalAyah(s,a),page=zadAyahPage(s,a),range=mushafPageRange(page),queue=[];
+        if(mode==="ayah")queue=[g];
+        else if(mode==="from"){for(var n=g;n<=range.last;n++)queue.push(n);}
+        else{for(var n2=range.first;n2<=range.last;n2++)queue.push(n2);}
+        var btns=ui?ui.querySelectorAll(".zad-dl-btn,#mpDownload"):[];
+        btns.forEach(function(b){b.disabled=true;});
+        function prog(pct,msg){
+          if(!ui)return;
+          var bar=ui.querySelector(".zad-dl-prog"),fill=ui.querySelector(".zad-dl-prog i"),st=ui.querySelector(".zad-dl-status");
+          if(bar)bar.classList.add("on");if(fill)fill.style.width=Math.round(pct)+"%";
+          if(st){st.classList.add("on");st.textContent=msg;}
+        }
+        function done(msg){btns.forEach(function(b){b.disabled=false;});prog(100,msg);if(typeof toast==="function")toast(msg);}
+        prog(2,"جارٍ تجهيز التسجيل بصوت "+rec.name+" بجودة "+mushafDlQuality(rec)+"kbps…");
+        var parts=[],i=0;
+        function next(){
+          if(i>=queue.length){
+            var blob=new Blob(parts,{type:"audio/mpeg"});
+            mushafSaveBlob(blob,mushafDlName(rec,queue,page));
+            done("نُزّل التسجيل ✓ "+(queue.length>1?"صفحة "+zadArNum(page)+" كاملة في ملف واحد":"الآية")+" بصوت "+rec.name);
+            return;
+          }
+          var gg=queue[i],url=mushafAudioUrl(rec,gg,true);
+          fetch(url).then(function(r){
+            if(!r.ok)throw new Error("http "+r.status);
+            if(!r.body||!r.body.getReader)return r.arrayBuffer();
+            var reader=r.body.getReader(),chunks=[],got=0,total=+r.headers.get("Content-Length")||0;
+            function pump(){return reader.read().then(function(x){
+              if(x.done){var out=new Uint8Array(got),o=0;chunks.forEach(function(c){out.set(c,o);o+=c.length;});return out.buffer;}
+              chunks.push(x.value);got+=x.value.length;
+              var frac=total?got/total:0.5;
+              prog(2+96*((i+frac)/queue.length),"جارٍ التنزيل… آية "+zadArNum(i+1)+" من "+zadArNum(queue.length));
+              return pump();
+            });}
+            return pump();
+          }).then(function(buf){
+            parts.push(mushafStripTags(buf));i++;
+            prog(2+96*(i/queue.length),"جارٍ التنزيل… "+zadArNum(i)+" من "+zadArNum(queue.length));
+            next();
+          }).catch(function(){
+            btns.forEach(function(b){b.disabled=false;});
+            prog(0,"تعذّر التنزيل المباشر، فُتح التسجيل في نافذة جديدة لحفظه يدوياً");
+            window.open(mushafAudioUrl(rec,queue[0],false),"_blank");
+          });
+        }
+        next();
+      }
       function zadAyahSheet(s, i, el){
         var returnScrollY = window.scrollY || window.pageYOffset || 0;
         mushafTrackLast(zadAyahPage(s.n, i + 1), s.n, i + 1, true);
@@ -9776,6 +9867,10 @@ document.addEventListener("click", function(e){
           '<div class="zad-listen-row"><button type="button" class="zad-tool zad-listen-main" id="zadListenAyah">▶ استمع للآية</button>' +
           '<button type="button" class="zad-tool" id="zadListenFrom">تشغيل من هنا</button>' +
           '<button type="button" class="zad-tool" id="zadListenPage">الصفحة كاملة</button></div>' +
+          '<div class="zad-dl-row"><button type="button" class="zad-tool zad-dl-btn" id="zadDlAyah">⬇ تنزيل الآية</button>' +
+          '<button type="button" class="zad-tool zad-dl-btn" id="zadDlPage">⬇ تنزيل الصفحة كاملة</button></div>' +
+          '<div class="zad-dl-prog"><i></i></div><p class="zad-dl-status"></p>' +
+          '<p class="zad-dl-note">تسجيل صافي بأعلى جودة متاحة بصوت القارئ المختار، والصفحة في ملف واحد. للاستعمال الشخصي.</p>' +
           mushafSheetMarksHTML(s.n, i + 1) +
           '<div class="row"><button type="button" class="zad-tool zad-share" id="zadAyahShare">⤴ مشاركة البطاقة</button>' +
           '<button type="button" class="zad-tool" id="zadAyahLink" data-hash="#ayah=' + s.n + ':' + (i + 1) + '" data-ref="' + esc(ref) + '" data-text="' + esc(s.a[i]) + '">🔗 مشاركة الرابط</button>' +
@@ -9802,6 +9897,8 @@ document.addEventListener("click", function(e){
         document.getElementById("zadListenAyah").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "ayah"); });
         document.getElementById("zadListenFrom").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "from"); });
         document.getElementById("zadListenPage").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "page"); });
+        document.getElementById("zadDlAyah").addEventListener("click", function(){ mushafDownload(s.n, i+1, "ayah", wrap); });
+        document.getElementById("zadDlPage").addEventListener("click", function(){ mushafDownload(s.n, i+1, "page", wrap); });
         document.getElementById("zadAyahShare").addEventListener("click", function(){ close(); zadOpenCard(s.a[i], ref, "#ayah=" + s.n + ":" + (i + 1)); });
         (function bindMarks(){
           var refresh = function(){
