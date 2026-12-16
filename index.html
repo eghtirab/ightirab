@@ -1352,6 +1352,70 @@
       .zad-reciter.on{background:linear-gradient(135deg,#DCC69A,#B99A62);color:#38121F;font-weight:700}
       .zad-listen-row{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin-bottom:.7rem}
       .zad-listen-main{background:linear-gradient(135deg,#DCC69A,#B99A62)!important;color:#38121F!important;font-weight:700}
+
+      /* ===== Mushaf bookmarks: وصلت هان ribbon + ayah colours (device-local) ===== */
+      .zad-sheet{ max-height:92dvh; overflow-y:auto; }
+      .mushaf-controls{ flex-wrap:wrap; bottom:4.6rem; }
+      .mushaf-controls button{ padding:.58rem .95rem; font-size:.92rem; }
+      /* bookmark ink on the printed page; listen .hl always wins over a
+         saved colour, which wins over the ribbon's gold ink */
+      .mushaf-svg .ayah-fragment.bm-ribbon path{ fill:#9A6B12 !important; }
+      .mushaf-svg .ayah-fragment.bm-gold path{ fill:#B8860B !important; }
+      .mushaf-svg .ayah-fragment.bm-rose path{ fill:#B84A6B !important; }
+      .mushaf-svg .ayah-fragment.bm-teal path{ fill:#1F7A6D !important; }
+      .mushaf-svg .ayah-fragment.bm-violet path{ fill:#6D4FA1 !important; }
+      .mushaf-svg .ayah-mark.bm-gold path[data-kind="ayah_mark_ornament"]{ fill:#B8860B !important; }
+      .mushaf-svg .ayah-mark.bm-rose path[data-kind="ayah_mark_ornament"]{ fill:#B84A6B !important; }
+      .mushaf-svg .ayah-mark.bm-teal path[data-kind="ayah_mark_ornament"]{ fill:#1F7A6D !important; }
+      .mushaf-svg .ayah-mark.bm-violet path[data-kind="ayah_mark_ornament"]{ fill:#6D4FA1 !important; }
+      .mushaf-svg .ayah-fragment.hl.bm-gold path,.mushaf-svg .ayah-fragment.hl.bm-rose path,
+      .mushaf-svg .ayah-fragment.hl.bm-teal path,.mushaf-svg .ayah-fragment.hl.bm-violet path,
+      .mushaf-svg .ayah-fragment.hl.bm-ribbon path{ fill:#B8798B !important; }
+      .mushaf-svg .ayah-mark.hl.bm-gold path[data-kind="ayah_mark_ornament"],
+      .mushaf-svg .ayah-mark.hl.bm-rose path[data-kind="ayah_mark_ornament"],
+      .mushaf-svg .ayah-mark.hl.bm-teal path[data-kind="ayah_mark_ornament"],
+      .mushaf-svg .ayah-mark.hl.bm-violet path[data-kind="ayah_mark_ornament"]{ fill:#B8798B !important; }
+      /* gold ribbon hanging from the top of the sheet down to the ayah */
+      .mushaf-ribbon{ position:absolute; top:0; right:7px; width:21px; min-height:34px; z-index:4; pointer-events:none;
+        background:linear-gradient(90deg,#8A5E10,#E9C766 32%,#FFF0B8 50%,#D9A93B 68%,#8A5E10);
+        clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 11px),0 100%);
+        filter:drop-shadow(0 3px 5px rgba(56,18,31,.45)); }
+      .mushaf-ribbon-label{ position:absolute; top:9px; left:50%; transform:translateX(-50%); z-index:4; pointer-events:none; white-space:nowrap;
+        background:linear-gradient(165deg,#6E2642,#38121F); color:#FFE9B0; border:1px solid rgba(255,203,105,.9);
+        border-radius:999px; padding:.14rem .62rem; font-family:var(--font-ui); font-size:.78rem; font-weight:800;
+        box-shadow:0 6px 16px rgba(56,18,31,.4); }
+      /* ayah sheet: ribbon + colours */
+      .zad-marks{ border-top:1px solid rgba(255,203,105,.35); padding:.75rem 0 .15rem; margin-bottom:.7rem; text-align:center; }
+      .zad-ribbon-btn{ font-size:1rem; padding:.6rem 1.5rem; }
+      .zad-ribbon-btn.on{ background:linear-gradient(180deg,#FFF0B8,#F6C453 55%,#D98E22) !important; color:#3A1D02 !important; }
+      .zad-colors{ display:flex; align-items:center; justify-content:center; gap:.65rem; margin-top:.7rem; flex-wrap:wrap; }
+      .zad-colors-label{ color:#FFE9B0; font-family:var(--font-ui); font-weight:700; font-size:.92rem; }
+      .zad-color-dot{ width:34px; height:34px; border-radius:50%; border:2px solid rgba(255,248,238,.55); cursor:pointer; padding:0;
+        box-shadow:inset 0 2px 5px rgba(255,255,255,.45),0 5px 12px rgba(0,0,0,.4); }
+      .zad-color-dot[data-bm-color="gold"]{ background:radial-gradient(circle at 35% 30%,#FFE9A8,#C9A227 62%,#8A5E10); }
+      .zad-color-dot[data-bm-color="rose"]{ background:radial-gradient(circle at 35% 30%,#F3B7C8,#C05B7A 62%,#7E2A45); }
+      .zad-color-dot[data-bm-color="teal"]{ background:radial-gradient(circle at 35% 30%,#A9DCD2,#2F7F76 62%,#14524B); }
+      .zad-color-dot[data-bm-color="violet"]{ background:radial-gradient(circle at 35% 30%,#CDB9EC,#7C5CB0 62%,#46306E); }
+      .zad-color-dot.on{ border-color:#FFF0B8; outline:2px solid rgba(255,203,105,.95); outline-offset:2px; transform:scale(1.12); }
+      .zad-bm-clear{ font-size:.85rem; padding:.38rem .85rem; }
+      .zad-bm-clear[disabled]{ opacity:.38; cursor:default; }
+      /* continue card + marks list */
+      .mushaf-continue{ display:block; width:100%; box-sizing:border-box; text-align:center; cursor:pointer; margin:0 0 .8rem;
+        padding:.85rem 1rem; border-radius:16px; border:1px solid rgba(255,203,105,.95); color:#3A1D02;
+        background:linear-gradient(180deg,#FFF0B8,#F6C453 55%,#D98E22); font-family:var(--font-ui);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 12px 28px rgba(0,0,0,.45); }
+      .mushaf-continue b{ display:block; font-size:1.12rem; }
+      .mushaf-continue span{ display:block; margin-top:.18rem; font-size:.88rem; font-weight:700; color:#5A3410; }
+      .zad-mark-dot{ flex:0 0 auto; width:18px; height:18px; border-radius:50%; border:1.5px solid rgba(255,240,184,.9);
+        box-shadow:inset 0 2px 4px rgba(255,255,255,.5),0 3px 8px rgba(0,0,0,.4); }
+      .zad-mark-dot.gold{ background:#C9A227; } .zad-mark-dot.rose{ background:#C05B7A; }
+      .zad-mark-dot.teal{ background:#2F7F76; } .zad-mark-dot.violet{ background:#7C5CB0; }
+      .zad-mark-ribbon-ic{ flex:0 0 auto; width:15px; height:26px;
+        background:linear-gradient(90deg,#8A5E10,#E9C766 40%,#FFF0B8 55%,#D9A93B);
+        clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%); }
+      .zad-mark-del{ flex:0 0 auto; border:1px solid rgba(255,203,105,.65); background:rgba(56,18,31,.55); color:#FFE9B0;
+        border-radius:999px; width:34px; height:34px; cursor:pointer; font-size:.95rem; line-height:1; }
+      .zad-marks-sec{ color:#FFD98A; font-family:var(--font-art,serif); font-size:1.08rem; margin:1.1rem 0 .55rem; text-align:center; }
       #mushafPlayer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:230;width:min(560px,calc(100% - 20px));box-sizing:border-box;background:linear-gradient(160deg,#6E2642,#2E0C24 80%);border:1px solid rgba(255,203,105,.85);border-radius:18px;color:#FFF8EE;padding:.65rem .8rem;box-shadow:0 14px 40px rgba(0,0,0,.45)}
       #mushafPlayer .mp-top{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
       #mushafPlayer .mp-ref{color:#FFE9B0;font-weight:700}
@@ -8572,6 +8636,7 @@ document.addEventListener("click", function(e){
         else if (s.name === "theme") box.innerHTML = zadThemeHTML(s.id);
         else if (s.name === "tasbeeh") box.innerHTML = zadTasbeehHTML();
         else if (s.name === "quran") box.innerHTML = zadQuranHTML();
+        else if (s.name === "marks") box.innerHTML = zadMarksHTML();
         else if (s.name === "surah") box.innerHTML = zadMushafHTML(zadSurahPage(s.n), s.n, null);
         else if (s.name === "mushaf") box.innerHTML = zadMushafHTML(s.page, s.n, s.ayah);
         else if (s.name === "favs") box.innerHTML = zadFavsHTML();
@@ -9013,13 +9078,197 @@ document.addEventListener("click", function(e){
         mushafSlotsCache = h;
         return h;
       }
+
+      /* ===== Mushaf bookmarks (وصلت هان + ayah colours + علاماتي) =====
+         Saved on the reader's device only (localStorage), nothing is
+         published and nothing loads before the mushaf is opened. */
+      var MUSHAF_MARKS_KEY = "ightirab_mushaf_marks_v1";
+      var MUSHAF_COLORS = [
+        { id: "gold", name: "ذهبي" }, { id: "rose", name: "وردي" },
+        { id: "teal", name: "فيروزي" }, { id: "violet", name: "بنفسجي" }
+      ];
+      function mushafColorName(id){
+        for (var i = 0; i < MUSHAF_COLORS.length; i++) if (MUSHAF_COLORS[i].id === id) return MUSHAF_COLORS[i].name;
+        return "";
+      }
+      function mushafMarkPos(x){
+        if (!x || typeof x !== "object") return null;
+        var s = +x.s, a = +x.a;
+        if (!(s >= 1 && s <= 114) || !(a >= 1 && a <= (MUSHAF_COUNTS[s - 1] || 0))) return null;
+        var p = +x.page;
+        if (!(p >= 1 && p <= 604)) p = zadAyahPage(s, a);
+        return { s: s, a: a, page: p, ts: +x.ts || 0 };
+      }
+      function mushafMarks(){
+        var empty = { ribbon: null, highlights: {}, last: null };
+        try {
+          var raw = localStorage.getItem(MUSHAF_MARKS_KEY);
+          if (!raw) return empty;
+          var j = JSON.parse(raw);
+          if (!j || typeof j !== "object") return empty;
+          var out = { ribbon: mushafMarkPos(j.ribbon), highlights: {}, last: mushafMarkPos(j.last) };
+          if (j.highlights && typeof j.highlights === "object"){
+            Object.keys(j.highlights).forEach(function(k){
+              var parts = String(k).split(":");
+              var pos = mushafMarkPos({ s: +parts[0], a: +parts[1] });
+              if (pos && mushafColorName(j.highlights[k]))
+                out.highlights[pos.s + ":" + pos.a] = j.highlights[k];
+            });
+          }
+          return out;
+        } catch(e){ return empty; }
+      }
+      function mushafMarksSave(m){
+        try { localStorage.setItem(MUSHAF_MARKS_KEY, JSON.stringify(m)); } catch(e){}
+      }
+      function mushafMarksCount(m){
+        m = m || mushafMarks();
+        return (m.ribbon ? 1 : 0) + Object.keys(m.highlights).length;
+      }
+      /* The explicit «وصلت هان» ribbon wins; otherwise the last read spot. */
+      function mushafContinueTarget(){
+        var m = mushafMarks();
+        if (m.ribbon) return { s: m.ribbon.s, a: m.ribbon.a, page: m.ribbon.page, kind: "ribbon" };
+        if (m.last) return { s: m.last.s, a: m.last.a, page: m.last.page, kind: "last" };
+        return null;
+      }
+      var mushafTrackTimer = null, mushafTrackPending = null;
+      function mushafTrackLast(page, s, a, immediate){
+        var pos = null;
+        if (s && a) pos = mushafMarkPos({ s: +s, a: +a, page: +page || 0 });
+        else if (page >= 1 && page <= 604 && typeof mushafPageRange === "function"){
+          var range = mushafPageRange(+page);
+          if (range && range.first && typeof mushafFromGlobal === "function"){
+            var sa = mushafFromGlobal(range.first);
+            pos = mushafMarkPos({ s: sa.s, a: sa.a, page: +page });
+          }
+        }
+        if (!pos) return;
+        var write = function(){
+          mushafTrackPending = null;
+          var m = mushafMarks();
+          if (m.last && m.last.s === pos.s && m.last.a === pos.a && m.last.page === pos.page) return;
+          pos.ts = Date.now(); m.last = pos; mushafMarksSave(m);
+        };
+        if (immediate){ clearTimeout(mushafTrackTimer); write(); return; }
+        mushafTrackPending = pos;
+        clearTimeout(mushafTrackTimer);
+        mushafTrackTimer = setTimeout(function(){ if (mushafTrackPending) write(); }, 700);
+      }
+      /* Paint saved colours + the gold ribbon onto one loaded sheet.
+         The listen .hl class is never touched here and wins in CSS. */
+      function mushafApplyMarks(sheet, page){
+        if (!sheet) return;
+        var m = mushafMarks();
+        sheet.querySelectorAll("[data-ayah-key]").forEach(function(el){
+          var key = el.getAttribute("data-ayah-key");
+          el.classList.remove("bm-gold", "bm-rose", "bm-teal", "bm-violet", "bm-ribbon");
+          if (m.highlights[key]) el.classList.add("bm-" + m.highlights[key]);
+          else if (m.ribbon && key === m.ribbon.s + ":" + m.ribbon.a) el.classList.add("bm-ribbon");
+        });
+        sheet.querySelectorAll(".mushaf-ribbon,.mushaf-ribbon-label").forEach(function(x){ x.remove(); });
+        if (!m.ribbon || +page !== m.ribbon.page) return;
+        var frags = sheet.querySelectorAll('[data-ayah-key="' + m.ribbon.s + ":" + m.ribbon.a + '"]');
+        if (!frags.length) return;
+        var sr = sheet.getBoundingClientRect(), top = null, hgt = 0;
+        frags.forEach(function(f){
+          var r = f.getBoundingClientRect();
+          if (r.height && (top === null || r.top < top)){ top = r.top; hgt = r.height; }
+        });
+        var rib = document.createElement("div");
+        rib.className = "mushaf-ribbon";
+        rib.setAttribute("aria-hidden", "true");
+        var pct = (top !== null && sr.height)
+          ? Math.max(6, Math.min(99, ((top - sr.top) + hgt / 2) / sr.height * 100)) : 18;
+        rib.style.height = pct + "%";
+        sheet.appendChild(rib);
+        var lab = document.createElement("div");
+        lab.className = "mushaf-ribbon-label";
+        lab.setAttribute("aria-hidden", "true");
+        lab.textContent = "وصلت هان";
+        sheet.appendChild(lab);
+      }
+      function mushafApplyMarksAll(){
+        document.querySelectorAll("#mushafReader .mushaf-slot").forEach(function(slot){
+          var sheet = slot.querySelector(".mushaf-sheet");
+          if (sheet && slot.dataset.state === "loaded")
+            mushafApplyMarks(sheet, +slot.getAttribute("data-page"));
+        });
+      }
+      function mushafRefText(pos){
+        return "سورة " + (MUSHAF_NAMES[pos.s - 1] || "") + "، الآية " + zadArNum(pos.a) +
+          " · صفحة " + zadArNum(pos.page);
+      }
+      function mushafContinueHTML(){
+        var t = mushafContinueTarget();
+        if (!t) return "";
+        return '<button type="button" class="mushaf-continue" data-mushaf-continue="1">' +
+          "<b>أكمل من حيث وقفت</b><span>" + esc(mushafRefText(t)) +
+          (t.kind === "ribbon" ? " · وصلت هان" : "") + "</span></button>";
+      }
+      function mushafSheetMarksHTML(s, a){
+        var m = mushafMarks(), key = s + ":" + a;
+        var isRibbon = !!(m.ribbon && m.ribbon.s === s && m.ribbon.a === a);
+        var cur = m.highlights[key] || "";
+        var h = '<div class="zad-marks">' +
+          '<button type="button" class="zad-tool zad-ribbon-btn' + (isRibbon ? " on" : "") + '" id="zadRibbonBtn">' +
+          (isRibbon ? "✦ وصلت هان ✓ — إزالة الشريط" : "✦ وصلت هان — ضع الشريط الذهبي هنا") + "</button>" +
+          '<div class="zad-colors"><span class="zad-colors-label">تلوين الآية</span>';
+        MUSHAF_COLORS.forEach(function(c){
+          h += '<button type="button" class="zad-color-dot' + (cur === c.id ? " on" : "") +
+            '" data-bm-color="' + c.id + '" title="' + c.name + '" aria-label="تلوين ' + c.name +
+            '" aria-pressed="' + (cur === c.id) + '"></button>';
+        });
+        h += '<button type="button" class="zad-tool zad-bm-clear" id="zadBmClear"' +
+          (cur ? "" : " disabled") + ">إزالة اللون</button></div></div>";
+        return h;
+      }
+      function zadMarksHTML(){
+        var m = mushafMarks();
+        var h = '<button type="button" class="zad-back" data-zad-go="quran">↩ فهرس السور</button>' +
+          '<h3 class="zad-sec">✦ علاماتي</h3>' + mushafContinueHTML();
+        var keys = Object.keys(m.highlights).sort(function(x, y){
+          var px = x.split(":"), py = y.split(":");
+          return (+px[0] - +py[0]) || (+px[1] - +py[1]);
+        });
+        if (!m.ribbon && !keys.length){
+          h += '<p class="zad-note">لا علامات بعد — افتح المصحف واضغط أيّ آية، ثم «وصلت هان» لوضع الشريط الذهبي، أو لوّن الآية بلونٍ هادئ. علاماتك محفوظة على جهازك فقط.</p>';
+          return h;
+        }
+        if (m.ribbon){
+          h += '<h4 class="zad-marks-sec">الشريط الذهبي</h4>' +
+            '<div class="zad-row" data-mushaf-jump="' + m.ribbon.s + ":" + m.ribbon.a + ":" + m.ribbon.page +
+            '" role="button" tabindex="0"><span class="zad-mark-ribbon-ic" aria-hidden="true"></span>' +
+            "<span>وصلت هان — " + esc(mushafRefText(m.ribbon)) + '</span>' +
+            '<button type="button" class="zad-mark-del" data-mushaf-delmark="ribbon" aria-label="إزالة الشريط">✕</button></div>';
+        }
+        if (keys.length){
+          h += '<h4 class="zad-marks-sec">الآيات الملوّنة</h4>';
+          keys.forEach(function(k){
+            var parts = k.split(":"), pos = { s: +parts[0], a: +parts[1] };
+            pos.page = zadAyahPage(pos.s, pos.a);
+            h += '<div class="zad-row" data-mushaf-jump="' + pos.s + ":" + pos.a + ":" + pos.page +
+              '" role="button" tabindex="0"><span class="zad-mark-dot ' + m.highlights[k] + '" aria-hidden="true"></span>' +
+              "<span>" + esc(mushafRefText(pos)) + '</span><span class="n">' +
+              esc(mushafColorName(m.highlights[k])) + "</span>" +
+              '<button type="button" class="zad-mark-del" data-mushaf-delmark="' + k +
+              '" aria-label="إزالة اللون">✕</button></div>';
+          });
+        }
+        h += '<p class="zad-note" style="text-align:center;opacity:.75">اضغط أيّ علامة للذهاب إلى موضعها في المصحف. العلامات محفوظة على جهازك فقط.</p>';
+        return h;
+      }
       function zadMushafHTML(page, surah, ayah){
         page = Math.min(604, Math.max(1, +page || 1));
+        var cont = mushafContinueTarget();
         return '<div class="mushaf-reader" id="mushafReader" data-page="' + page + '"' +
           (surah ? ' data-surah="' + surah + '"' : "") + (ayah ? ' data-ayah="' + ayah + '"' : "") + '>' +
           mushafSlotsHTML() +
           '<div class="mushaf-controls" id="mushafControls">' +
-          '<button type="button" data-mushaf-nav="index">↩ فهرس السور</button></div></div>';
+          '<button type="button" data-mushaf-nav="index">↩ فهرس السور</button>' +
+          '<button type="button" data-mushaf-nav="marks">✦ علاماتي</button>' +
+          (cont ? '<button type="button" data-mushaf-nav="continue">أكمل من حيث وقفت</button>' : "") +
+          "</div></div>";
       }
       function mushafHighlight(s, a){
         document.querySelectorAll("#mushafReader .hl").forEach(function(x){ x.classList.remove("hl"); });
@@ -9112,6 +9361,14 @@ document.addEventListener("click", function(e){
         }
         var idxBtn = reader.querySelector('[data-mushaf-nav="index"]');
         if (idxBtn) idxBtn.addEventListener("click", function(e){ e.stopPropagation(); cleanup(); zadGo({ name: "quran" }); });
+        var marksBtn = reader.querySelector('[data-mushaf-nav="marks"]');
+        if (marksBtn) marksBtn.addEventListener("click", function(e){ e.stopPropagation(); cleanup(); zadGo({ name: "marks" }); });
+        var contBtn = reader.querySelector('[data-mushaf-nav="continue"]');
+        if (contBtn) contBtn.addEventListener("click", function(e){
+          e.stopPropagation();
+          var t = mushafContinueTarget(); if (!t) return;
+          cleanup(); zadGo({ name: "mushaf", page: t.page, n: t.s, ayah: t.a });
+        });
         function loadSlot(slot){
           var p = +slot.getAttribute("data-page");
           if (slot.dataset.state) return;
@@ -9125,6 +9382,9 @@ document.addEventListener("click", function(e){
             sheet.innerHTML = '<div class="mushaf-svg">' + clean + "</div>";
             slot.dataset.state = "loaded";
             mushafPlaceBands(sheet);
+            mushafApplyMarks(sheet, p);
+            requestAnimationFrame(function(){ if (slot.dataset.state === "loaded") mushafApplyMarks(sheet, p); });
+            setTimeout(function(){ if (document.body.contains(reader) && slot.dataset.state === "loaded") mushafApplyMarks(sheet, p); }, 400);
             if (p === startPage && reader.__mushafLand) reader.__mushafLand();
             if (surah && ayah && p === startPage){
               var el = mushafHighlight(surah, ayah);
@@ -9186,6 +9446,8 @@ document.addEventListener("click", function(e){
             if (best !== current){
               current = best;
               zadScreen = { name: "mushaf", page: current };
+              if (reader.__mushafUserMoved) mushafTrackLast(current, null, null, false);
+              mushafApplyMarksAll();
               clearTimeout(hashTimer);
               hashTimer = setTimeout(function(){
                 if (document.body.contains(reader) && typeof dlSetHash === "function") dlSetHash("#page=" + current);
@@ -9223,6 +9485,8 @@ document.addEventListener("click", function(e){
             var s = +key[0], a = +key[1];
             if (s && a){
               mushafHighlight(s, a);
+              var slotEl = el.closest(".mushaf-slot");
+              mushafTrackLast(slotEl ? +slotEl.getAttribute("data-page") : zadAyahPage(s, a), s, a, true);
               mushafLoadZQ().then(function(){
                 var sur = null; (ZQ || []).forEach(function(x){ if (+x.n === s) sur = x; });
                 if (sur && sur.a && sur.a[a - 1]) zadAyahSheet(sur, a - 1, null);
@@ -9300,6 +9564,7 @@ document.addEventListener("click", function(e){
         loadSlot(slots[startPage - 1]);
         if (slots[startPage]) loadSlot(slots[startPage]);
         if (slots[startPage - 2]) loadSlot(slots[startPage - 2]);
+        mushafTrackLast(startPage, surah ? +surah : null, ayah ? +ayah : (surah ? 1 : null), true);
         onScroll();
         showControls();
       }
@@ -9310,6 +9575,10 @@ document.addEventListener("click", function(e){
         idle(function(){ mushafSlotsHTML();
           if (document.fonts && document.fonts.load) document.fonts.load('40px "SurahHeader"').catch(function(){}); });
         var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">المصحف — فهرس السور</h3>';
+        h += mushafContinueHTML();
+        var marksN = mushafMarksCount();
+        h += '<div class="zad-row" data-zad-go="marks" role="button" tabindex="0"><span>✦ علاماتي</span><span class="n">' +
+          (marksN ? zadArNum(marksN) + " علامة" : "لا علامات بعد") + "</span></div>";
         MUSHAF_NAMES.forEach(function(name, i){
           h += '<div class="zad-row" data-zad-go="surah" data-zad-id="' + (i + 1) + '" role="button" tabindex="0"><span>' +
             zadArNum(i + 1) + ' — سورة ' + esc(name) + '</span><span class="n">صفحة ' + zadArNum(MUSHAF_START[i]) +
@@ -9458,6 +9727,7 @@ document.addEventListener("click", function(e){
         if(next){mushafPreload.src=mushafAudioUrl(rec,next,false);}
         if(mushafPlay.mode!=="ayah"){var page=zadAyahPage(sa.s,sa.a);var slot=document.querySelector('.mushaf-slot[data-page="'+page+'"]');if(slot&&document.getElementById("mushafReader")){var r=slot.getBoundingClientRect();if(r.bottom<90||r.top>innerHeight-160)slot.scrollIntoView({behavior:"smooth",block:"start"});}}
         if(typeof mushafHighlight==="function")try{mushafHighlight(sa.s,sa.a);}catch(e){}
+        try{mushafTrackLast(zadAyahPage(sa.s,sa.a),sa.s,sa.a,true);}catch(e){}
       }
       function mushafListen(s,a,mode){
         var rec=mushafReciter(),g=mushafGlobalAyah(s,a),page=zadAyahPage(s,a),range=mushafPageRange(page),queue=[];
@@ -9468,6 +9738,7 @@ document.addEventListener("click", function(e){
         mushafPlayAt(0);
       }
       function zadAyahSheet(s, i, el){
+        mushafTrackLast(zadAyahPage(s.n, i + 1), s.n, i + 1, true);
         var old = document.getElementById("zadAyahSheet"); if (old) old.remove();
         document.querySelectorAll(".zad-ayah.sel").forEach(function(x){ x.classList.remove("sel"); });
         if (el) el.classList.add("sel");
@@ -9480,6 +9751,7 @@ document.addEventListener("click", function(e){
           '<div class="zad-listen-row"><button type="button" class="zad-tool zad-listen-main" id="zadListenAyah">▶ استمع للآية</button>' +
           '<button type="button" class="zad-tool" id="zadListenFrom">تشغيل من هنا</button>' +
           '<button type="button" class="zad-tool" id="zadListenPage">الصفحة كاملة</button></div>' +
+          mushafSheetMarksHTML(s.n, i + 1) +
           '<div class="row"><button type="button" class="zad-tool zad-share" id="zadAyahShare">⤴ مشاركة البطاقة</button>' +
           '<button type="button" class="zad-tool" id="zadAyahLink" data-hash="#ayah=' + s.n + ':' + (i + 1) + '" data-ref="' + esc(ref) + '" data-text="' + esc(s.a[i]) + '">🔗 مشاركة الرابط</button>' +
           '<button type="button" class="zad-tool" id="zadAyahCopy">نسخ الآية</button>' +
@@ -9502,6 +9774,41 @@ document.addEventListener("click", function(e){
         document.getElementById("zadListenFrom").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "from"); });
         document.getElementById("zadListenPage").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "page"); });
         document.getElementById("zadAyahShare").addEventListener("click", function(){ close(); zadOpenCard(s.a[i], ref, "#ayah=" + s.n + ":" + (i + 1)); });
+        (function bindMarks(){
+          var refresh = function(){
+            var sec = wrap.querySelector(".zad-marks");
+            if (!sec) return;
+            sec.outerHTML = mushafSheetMarksHTML(s.n, i + 1);
+            bindMarks();
+          };
+          var ribBtn = document.getElementById("zadRibbonBtn");
+          if (ribBtn) ribBtn.addEventListener("click", function(){
+            var m = mushafMarks();
+            if (m.ribbon && m.ribbon.s === s.n && m.ribbon.a === i + 1){
+              m.ribbon = null; mushafMarksSave(m); mushafApplyMarksAll();
+              toast("أُزيل شريط وصلت هان");
+            } else {
+              m.ribbon = { s: s.n, a: i + 1, page: zadAyahPage(s.n, i + 1), ts: Date.now() };
+              mushafMarksSave(m); mushafApplyMarksAll();
+              toast("وُضع شريط «وصلت هان» عند هذه الآية ✓");
+            }
+            refresh();
+          });
+          wrap.querySelectorAll("[data-bm-color]").forEach(function(b){
+            b.addEventListener("click", function(){
+              var m = mushafMarks(), key = s.n + ":" + (i + 1), c = b.getAttribute("data-bm-color");
+              if (m.highlights[key] === c) delete m.highlights[key];
+              else m.highlights[key] = c;
+              mushafMarksSave(m); mushafApplyMarksAll(); refresh();
+            });
+          });
+          var clr = document.getElementById("zadBmClear");
+          if (clr) clr.addEventListener("click", function(){
+            var m = mushafMarks();
+            delete m.highlights[s.n + ":" + (i + 1)];
+            mushafMarksSave(m); mushafApplyMarksAll(); refresh();
+          });
+        })();
       }
       function zadBind(box){
         if (!box) return;
@@ -9529,6 +9836,31 @@ document.addEventListener("click", function(e){
             else if (go === "theme") zadGo({ name: "theme", id: id });
             else if (go === "surah") zadGo({ name: "surah", n: id });
             else zadGo({ name: go });
+          });
+        });
+        box.querySelectorAll("[data-mushaf-continue]").forEach(function(el){
+          el.addEventListener("click", function(){
+            var t = mushafContinueTarget(); if (!t) return;
+            zadGo({ name: "mushaf", page: t.page, n: t.s, ayah: t.a });
+          });
+        });
+        box.querySelectorAll("[data-mushaf-jump]").forEach(function(el){
+          var jump = function(e){
+            if (e.target.closest("[data-mushaf-delmark]")) return;
+            var parts = String(el.getAttribute("data-mushaf-jump") || "").split(":");
+            var pos = mushafMarkPos({ s: +parts[0], a: +parts[1], page: +parts[2] });
+            if (pos) zadGo({ name: "mushaf", page: pos.page, n: pos.s, ayah: pos.a });
+          };
+          el.addEventListener("click", jump);
+          el.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); jump(e); } });
+        });
+        box.querySelectorAll("[data-mushaf-delmark]").forEach(function(el){
+          el.addEventListener("click", function(e){
+            e.stopPropagation();
+            var m = mushafMarks(), v = el.getAttribute("data-mushaf-delmark");
+            if (v === "ribbon"){ m.ribbon = null; toast("أُزيل شريط وصلت هان"); }
+            else { delete m.highlights[v]; toast("أُزيل لون الآية"); }
+            mushafMarksSave(m); mushafApplyMarksAll(); zadRender();
           });
         });
         box.querySelectorAll("[data-zad-mode]").forEach(function(el){
@@ -9831,7 +10163,7 @@ document.addEventListener("click", function(e){
         var r = dlZadGo.apply(null, arguments);
         if (!dlCold && !(/^#zad-item=/.test(location.hash) && screen.name === "cat")
             && !(/^#ayah=/.test(location.hash) && screen.name === "surah")){
-          var zh = { home: "#zad", tasbeeh: "#zad-tasbeeh", quran: "#zad-quran",
+          var zh = { home: "#zad", tasbeeh: "#zad-tasbeeh", quran: "#zad-quran", marks: "#zad-quran",
             cats: "#zad", themes: "#zad", favs: "#zad", search: "#zad" }[screen.name];
           if (screen.name === "cat") zh = "#zad-cat=" + encodeURIComponent(screen.id);
           if (screen.name === "theme") zh = "#zad-theme=" + encodeURIComponent(screen.id);
