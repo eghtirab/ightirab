@@ -1346,6 +1346,20 @@
       .zad-sheet .ayah{ font-family:var(--font-text,serif); font-size:1.2rem; line-height:2.1; text-align:center; margin:0 0 1rem; max-height:32vh; overflow:auto; }
       .zad-sheet .row{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
       .zad-sheet .row button{ font-size:1rem; padding:.65rem 1.4rem; }
+      .zad-reciters{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem .1rem .7rem;scrollbar-width:none}
+      .zad-reciters::-webkit-scrollbar{display:none}
+      .zad-reciter{flex:0 0 auto;border:1px solid rgba(241,201,164,.45);background:rgba(255,248,238,.07);color:#FFF8EE;border-radius:999px;padding:.45rem .85rem;font:inherit;cursor:pointer}
+      .zad-reciter.on{background:linear-gradient(135deg,#DCC69A,#B99A62);color:#38121F;font-weight:700}
+      .zad-listen-row{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin-bottom:.7rem}
+      .zad-listen-main{background:linear-gradient(135deg,#DCC69A,#B99A62)!important;color:#38121F!important;font-weight:700}
+      #mushafPlayer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:230;width:min(560px,calc(100% - 20px));box-sizing:border-box;background:linear-gradient(160deg,#6E2642,#2E0C24 80%);border:1px solid rgba(255,203,105,.85);border-radius:18px;color:#FFF8EE;padding:.65rem .8rem;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+      #mushafPlayer .mp-top{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
+      #mushafPlayer .mp-ref{color:#FFE9B0;font-weight:700}
+      #mushafPlayer .mp-attr{font-size:.72rem;opacity:.75;margin-top:.25rem;text-align:center}
+      #mushafPlayer .mp-row{display:flex;gap:.45rem;justify-content:center;align-items:center;margin-top:.45rem;flex-wrap:wrap}
+      #mushafPlayer button{border:1px solid rgba(241,201,164,.5);background:rgba(255,248,238,.08);color:#FFF8EE;border-radius:999px;padding:.42rem .75rem;font:inherit;cursor:pointer}
+      #mushafPlayer button.on{background:#DCC69A;color:#38121F;font-weight:700}
+
       .zad-prog{ height:5px; border-radius:5px; background:rgba(74,39,56,.9); margin-top:.9rem; overflow:hidden; }
       .zad-prog i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#CE976F,#F1C9A4); transition:width .25s; }
 
@@ -9386,6 +9400,73 @@ document.addEventListener("click", function(e){
       /* Ayah tap: clean action sheet — share card OR copy, in zad style.
          The surah view stays underneath untouched; closing returns to the
          exact reading spot (no re-render, scroll preserved). */
+
+      /* ===== Mushaf listen: ayah/page recitation, streamed on tap only ===== */
+      var MUSHAF_RECITERS=[
+        {id:"ar.shaatree",name:"أبو بكر الشاطري",ea:"Abu_Bakr_Ash-Shaatree_128kbps"},
+        {id:"ar.husary",name:"محمود خليل الحصري",ea:"Husary_128kbps"},
+        {id:"ar.minshawi",br:128,name:"محمد صديق المنشاوي",ea:"Minshawy_Murattal_128kbps"},
+        {id:"ar.abdulbasitmurattal",name:"عبد الباسط عبد الصمد",ea:"Abdul_Basit_Murattal_192kbps"},
+        {id:"ar.saoodshuraym",name:"سعود الشريم",ea:"Saood_ash-Shuraym_128kbps"},
+        {id:"ar.mahermuaiqly",name:"ماهر المعيقلي",ea:"MaherAlMuaiqly128kbps"},
+        {id:"ar.hudhaify",name:"علي الحذيفي",ea:"Hudhaify_128kbps"},
+        {id:"ar.ahmedajamy",name:"أحمد بن علي العجمي",ea:"Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net"},
+        {id:"ar.abdullahbasfar",name:"عبد الله بصفر",ea:"Abdullah_Basfar_192kbps"},
+        {id:"ar.muhammadayyoub",br:128,name:"محمد أيوب",ea:"Muhammad_Ayyoub_128kbps"}
+      ];
+      var mushafAudio=null,mushafPreload=null,mushafPlay={queue:[],idx:0,repeat:false,speed:1,reciter:null,mode:"ayah"};
+      function mushafReciter(){var id="";try{id=localStorage.getItem("ightirab_mushaf_reciter")||"";}catch(e){}return MUSHAF_RECITERS.filter(function(r){return r.id===id;})[0]||MUSHAF_RECITERS[0];}
+      function mushafGlobalAyah(s,a){var n=a;for(var i=0;i<s-1;i++)n+=MUSHAF_COUNTS[i];return n;}
+      function mushafFromGlobal(n){var s=1;while(n>MUSHAF_COUNTS[s-1]){n-=MUSHAF_COUNTS[s-1];s++;}return{s:s,a:n};}
+      function mushafPageRange(page){var first=null,last=null;for(var s=1;s<=114;s++){for(var a=1;a<=MUSHAF_COUNTS[s-1];a++){if(zadAyahPage(s,a)===page){var g=mushafGlobalAyah(s,a);if(first===null)first=g;last=g;}}}return{first:first,last:last};}
+      function mushafAudioUrl(rec,g,fallback){var sa=mushafFromGlobal(g);if(fallback&&rec.ea)return "https://everyayah.com/data/"+rec.ea+"/"+("00"+sa.s).slice(-3)+("00"+sa.a).slice(-3)+".mp3";return "https://cdn.islamic.network/quran/audio/"+(rec.br||64)+"/"+rec.id+"/"+g+".mp3";}
+      function mushafStopOthers(){document.querySelectorAll("audio,video").forEach(function(m){if(m!==mushafAudio&&m!==mushafPreload){try{m.pause();}catch(e){}}});}
+      function mushafPlayerUI(){
+        var old=document.getElementById("mushafPlayer");if(old)return old;
+        var el=document.createElement("div");el.id="mushafPlayer";
+        el.innerHTML='<div class="mp-top"><span class="mp-ref" id="mpRef"></span><span id="mpReciter"></span></div>'+
+        '<div class="mp-row"><button type="button" id="mpPrev" aria-label="الآية السابقة">⏮</button>'+
+        '<button type="button" id="mpToggle">⏸ إيقاف</button><button type="button" id="mpNext" aria-label="الآية التالية">⏭</button>'+
+        '<button type="button" id="mpRepeat">🔁 تكرار</button><button type="button" id="mpSpeed">1×</button>'+
+        '<button type="button" id="mpClose">✕ إغلاق</button></div><div class="mp-attr" id="mpAttr"></div>';
+        document.body.appendChild(el);
+        el.querySelector("#mpToggle").onclick=function(){if(!mushafAudio)return;if(mushafAudio.paused){mushafStopOthers();mushafAudio.play();this.textContent="⏸ إيقاف";}else{mushafAudio.pause();this.textContent="▶ تشغيل";}};
+        el.querySelector("#mpPrev").onclick=function(){mushafPlayAt(Math.max(0,mushafPlay.idx-1));};
+        el.querySelector("#mpNext").onclick=function(){mushafPlayAt(Math.min(mushafPlay.queue.length-1,mushafPlay.idx+1));};
+        el.querySelector("#mpRepeat").onclick=function(){mushafPlay.repeat=!mushafPlay.repeat;this.classList.toggle("on",mushafPlay.repeat);};
+        el.querySelector("#mpSpeed").onclick=function(){var speeds=[0.75,1,1.25,1.5];var i=speeds.indexOf(mushafPlay.speed);mushafPlay.speed=speeds[(i+1)%speeds.length];this.textContent=mushafPlay.speed+"×";if(mushafAudio)mushafAudio.playbackRate=mushafPlay.speed;};
+        el.querySelector("#mpClose").onclick=function(){if(mushafAudio){mushafAudio.pause();mushafAudio.removeAttribute("src");}if(mushafPreload)mushafPreload.removeAttribute("src");el.remove();};
+        return el;
+      }
+      function mushafPlayAt(idx){
+        if(idx<0||idx>=mushafPlay.queue.length)return;
+        mushafPlay.idx=idx;var g=mushafPlay.queue[idx],sa=mushafFromGlobal(g),rec=mushafPlay.reciter;
+        if(!mushafAudio){mushafAudio=new Audio();mushafAudio.preload="auto";}
+        if(!mushafPreload){mushafPreload=new Audio();mushafPreload.preload="auto";}
+        mushafStopOthers();
+        var ui=mushafPlayerUI();
+        ui.querySelector("#mpRef").textContent="سورة "+MUSHAF_NAMES[sa.s-1]+"، الآية "+zadArNum(sa.a);
+        ui.querySelector("#mpReciter").textContent=rec.name;
+        ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر Islamic Network";
+        ui.querySelector("#mpToggle").textContent="⏸ إيقاف";
+        var triedFallback=false;
+        mushafAudio.onerror=function(){if(!triedFallback&&rec.ea){triedFallback=true;ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر EveryAyah";mushafAudio.src=mushafAudioUrl(rec,g,true);mushafAudio.playbackRate=mushafPlay.speed;mushafAudio.play().catch(function(){});}else{ui.querySelector("#mpRef").textContent="تعذّر تشغيل التلاوة، تحقق من الاتصال";}};
+        mushafAudio.onended=function(){if(mushafPlay.repeat){mushafPlayAt(mushafPlay.idx);}else if(mushafPlay.idx+1<mushafPlay.queue.length){mushafPlayAt(mushafPlay.idx+1);}else{ui.querySelector("#mpToggle").textContent="▶ تشغيل";}};
+        mushafAudio.src=mushafAudioUrl(rec,g,false);mushafAudio.playbackRate=mushafPlay.speed;
+        mushafAudio.play().catch(function(){ui.querySelector("#mpToggle").textContent="▶ تشغيل";});
+        var next=mushafPlay.queue[idx+1];
+        if(next){mushafPreload.src=mushafAudioUrl(rec,next,false);}
+        if(mushafPlay.mode!=="ayah"){var page=zadAyahPage(sa.s,sa.a);var slot=document.querySelector('.mushaf-slot[data-page="'+page+'"]');if(slot&&document.getElementById("mushafReader")){var r=slot.getBoundingClientRect();if(r.bottom<90||r.top>innerHeight-160)slot.scrollIntoView({behavior:"smooth",block:"start"});}}
+        if(typeof mushafHighlight==="function")try{mushafHighlight(sa.s,sa.a);}catch(e){}
+      }
+      function mushafListen(s,a,mode){
+        var rec=mushafReciter(),g=mushafGlobalAyah(s,a),page=zadAyahPage(s,a),range=mushafPageRange(page),queue=[];
+        if(mode==="ayah")queue=[g];
+        else if(mode==="from"){for(var n=g;n<=range.last;n++)queue.push(n);}
+        else{for(var n2=range.first;n2<=range.last;n2++)queue.push(n2);}
+        mushafPlay={queue:queue,idx:0,repeat:mushafPlay.repeat,speed:mushafPlay.speed,reciter:rec,mode:mode};
+        mushafPlayAt(0);
+      }
       function zadAyahSheet(s, i, el){
         var old = document.getElementById("zadAyahSheet"); if (old) old.remove();
         document.querySelectorAll(".zad-ayah.sel").forEach(function(x){ x.classList.remove("sel"); });
@@ -9395,6 +9476,10 @@ document.addEventListener("click", function(e){
         wrap.className = "zad-sheet-wrap"; wrap.id = "zadAyahSheet";
         wrap.innerHTML = '<div class="zad-sheet" role="dialog" aria-label="' + esc(ref) + '">' +
           '<h3>' + esc(ref) + '</h3><p class="ayah">﴿' + esc(s.a[i]) + '﴾</p>' +
+          '<div class="zad-reciters" id="zadReciters">' + MUSHAF_RECITERS.map(function(r){ return '<button type="button" class="zad-reciter' + (r.id===mushafReciter().id?' on':'') + '" data-reciter="' + r.id + '">' + esc(r.name) + '</button>'; }).join("") + '</div>' +
+          '<div class="zad-listen-row"><button type="button" class="zad-tool zad-listen-main" id="zadListenAyah">▶ استمع للآية</button>' +
+          '<button type="button" class="zad-tool" id="zadListenFrom">تشغيل من هنا</button>' +
+          '<button type="button" class="zad-tool" id="zadListenPage">الصفحة كاملة</button></div>' +
           '<div class="row"><button type="button" class="zad-tool zad-share" id="zadAyahShare">⤴ مشاركة البطاقة</button>' +
           '<button type="button" class="zad-tool" id="zadAyahLink" data-hash="#ayah=' + s.n + ':' + (i + 1) + '" data-ref="' + esc(ref) + '" data-text="' + esc(s.a[i]) + '">🔗 مشاركة الرابط</button>' +
           '<button type="button" class="zad-tool" id="zadAyahCopy">نسخ الآية</button>' +
@@ -9412,6 +9497,10 @@ document.addEventListener("click", function(e){
         document.getElementById("zadAyahCopy").addEventListener("click", function(){
           copyText("﴿" + s.a[i] + "﴾\n" + ref, "نُسخت الآية ✓"); close();
         });
+        wrap.querySelectorAll("[data-reciter]").forEach(function(b){ b.addEventListener("click", function(){ try{localStorage.setItem("ightirab_mushaf_reciter", b.getAttribute("data-reciter"));}catch(e){} wrap.querySelectorAll("[data-reciter]").forEach(function(x){x.classList.toggle("on", x===b);}); }); });
+        document.getElementById("zadListenAyah").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "ayah"); });
+        document.getElementById("zadListenFrom").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "from"); });
+        document.getElementById("zadListenPage").addEventListener("click", function(){ close(); mushafListen(s.n, i+1, "page"); });
         document.getElementById("zadAyahShare").addEventListener("click", function(){ close(); zadOpenCard(s.a[i], ref, "#ayah=" + s.n + ":" + (i + 1)); });
       }
       function zadBind(box){
