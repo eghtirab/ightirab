@@ -1,6 +1,6 @@
 {
  "enabled": true,
- "cooldownHours": 1,
+ "cooldownHours": 24,
  "clip": {
   "id": "wmxi4muli",
   "url": "welcome/welcome-mxi4mr9q.mp3",
