@@ -1449,6 +1449,34 @@
       .zad-mark-del{ flex:0 0 auto; border:1px solid rgba(255,203,105,.65); background:rgba(56,18,31,.55); color:#FFE9B0;
         border-radius:999px; width:34px; height:34px; cursor:pointer; font-size:.95rem; line-height:1; }
       .zad-marks-sec{ color:#FFD98A; font-family:var(--font-art,serif); font-size:1.08rem; margin:1.1rem 0 .55rem; text-align:center; }
+
+      /* ayah sheet: tafsir (Tabari / Ibn Kathir + Tabari-summary audio) */
+      .zad-tafsir{ text-align:center; margin:0 0 .95rem; }
+      .zad-tafsir-btn{ font-size:1.06rem; padding:.68rem 1.9rem;
+        background:linear-gradient(180deg,#FFF0B8,#F6C453 55%,#D98E22) !important; color:#3A1D02 !important;
+        border:1px solid rgba(255,240,190,.95) !important;
+        box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 20px rgba(246,196,83,.4),inset 0 1px 0 rgba(255,255,255,.8) !important; }
+      .zad-tafsir-panel{ margin-top:.75rem; text-align:right; border:1px solid rgba(255,203,105,.55);
+        border-radius:16px; background:rgba(30,6,24,.55); padding:.85rem .9rem .7rem;
+        box-shadow:inset 0 1px 0 rgba(255,231,180,.25),0 10px 26px rgba(0,0,0,.4); }
+      .zad-tafsir-tabs{ display:flex; gap:.5rem; justify-content:center; margin-bottom:.7rem; }
+      .zad-tafsir-tabs button{ flex:1; max-width:200px; border:1px solid rgba(255,203,105,.7);
+        background:linear-gradient(165deg, rgba(150,52,92,.95), rgba(74,20,52,.97)); color:#FFE7BC;
+        border-radius:999px; padding:.5rem .8rem; font:inherit; font-weight:700; cursor:pointer; }
+      .zad-tafsir-tabs button.on{ background:linear-gradient(180deg,#FFF0B8,#F6C453 55%,#D98E22); color:#3A1D02; }
+      .zad-tafsir-body{ max-height:44dvh; overflow-y:auto; line-height:2; font-size:1.03rem;
+        color:#FFF3DC; padding:0 .35rem; overscroll-behavior:contain; }
+      .zad-tafsir-body p{ margin:0 0 .85em; }
+      .zad-tafsir-body::-webkit-scrollbar{ width:5px; }
+      .zad-tafsir-body::-webkit-scrollbar-thumb{ background:rgba(246,196,83,.55); border-radius:5px; }
+      .zad-tafsir-loading,.zad-tafsir-error{ text-align:center; color:#FFD98F; padding:1.1rem .4rem; line-height:1.9; }
+      .zad-tafsir-src{ text-align:center; font-size:.78rem; color:rgba(255,217,143,.8); margin:.55rem 0 0; }
+      .zad-tafsir-audio{ border-top:1px solid rgba(255,203,105,.35); margin-top:.8rem; padding-top:.75rem; text-align:center; }
+      .zad-tafsir-audio h4{ margin:0 0 .35rem; color:#FFD98A; font-family:var(--font-art,serif); font-size:1.08rem; }
+      .zad-tafsir-range{ margin:0 0 .65rem; color:#FFE9B0; font-size:.92rem; line-height:1.85; }
+      .zad-tafsir-el{ width:100%; margin-top:.65rem; }
+      .zad-tafsir-attr{ font-size:.78rem; color:rgba(255,217,143,.8); margin:.5rem 0 0; line-height:1.8; }
+      .zad-tafsir-note{ font-size:.82rem; color:rgba(255,231,196,.75); margin:.45rem 0 0; }
       #mushafPlayer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:230;width:min(560px,calc(100% - 20px));box-sizing:border-box;background:linear-gradient(160deg,#6E2642,#2E0C24 80%);border:1px solid rgba(255,203,105,.85);border-radius:18px;color:#FFF8EE;padding:.65rem .8rem;box-shadow:0 14px 40px rgba(0,0,0,.45)}
       #mushafPlayer .mp-top{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
       #mushafPlayer .mp-ref{color:#FFE9B0;font-weight:700}
@@ -10016,6 +10044,199 @@ document.addEventListener("click", function(e){
           if(g){e.preventDefault();e.stopPropagation();mushafSelTap(g);}
         },true);
       }
+
+      /* ===== تفسير الآية: الطبري وابن كثير نصًّا + خلاصة الطبري صوتًا =====
+         Text: QUL via spa5k/tafsir_api (jsDelivr), fallback Quran.com legacy.
+         Audio: «الخلاصة من تفسير الطبري» ranges streamed from MP3 Quran
+         (api.mp3quran.net tafsirs/1, 307 items, fetched 2026-12-16).
+         Map encoding per surah (114 groups, | separated): "start-end:file"
+         items space separated; file = NNN in tabari-summary/NNN.mp3.
+         Only gap in the source: An-Nahl 75-89 has no audio item. */
+      var TAFSIR_AUDIO_MAP = "1-7:1|1-25:2 26-43:3 44-59:4 60-74:5 75-91:6 92-105:7 106-123:8 124-141:9 142-157:10 158-176:11 177-188:12 189-202:13 203-218:14 219-232:15 233-242:16 243-252:17 253-262:18 263-271:19 272-282:20 283-286:21|1-14:22 15-32:23 33-51:24 52-74:25 75-92:26 93-112:27 113-132:28 133-152:29 153-171:30 172-185:31 186-200:32|1-11:33 12-23:34 24-35:35 36-57:36 58-73:37 74-87:38 88-99:39 100-113:40 114-134:41 135-147:42 148-162:43 163-176:44|1-11:45 12-26:46 27-40:47 41-50:48 51-66:49 67-81:50 82-96:51 97-108:52 109-120:53|1-12:54 13-35:55 36-58:56 59-73:57 74-94:58 95-110:59 111-126:60 127-140:61 141-150:62 151-165:63|1-30:64 31-46:65 47-64:66 65-87:67 88-116:68 117-141:69 142-155:70 156-170:71 171-188:72 189-206:73|1-21:74 22-40:75 41-60:76 61-75:77|1-18:78 19-33:79 34-45:80 46-59:81 60-74:82 75-92:83 93-110:84 111-121:85 122-129:86|1-10:87 11-25:88 26-52:89 53-70:90 71-89:91 90-109:92|1-5:93 6-23:94 24-40:95 41-60:96 61-83:97 84-107:98 108-123:99|1-6:100 7-29:101 30-52:102 53-76:103 77-100:104 101-111:105|1-4:106 5-18:107 19-34:108 35-43:109|1-9:110 10-27:111 28-52:112|1-48:113 49-99:114|1-29:115 30-50:116 51-74:117 90-110:118 111-128:119|1-22:120 23-49:121 50-69:122 70-98:123 99-111:124|1-16:125 17-31:126 32-50:127 51-74:128 75-98:129 99-110:130|1-21:131 22-58:132 59-98:133|1-54:134 55-82:135 83-110:136 111-135:137|1-28:138 29-50:139 51-82:140 83-112:141|1-18:142 19-37:143 38-59:144 60-78:145|1-35:146 36-74:147 75-118:148|1-20:149 21-34:150 35-52:151 53-64:152|1-20:153 21-52:154 53-77:155|1-51:156 52-110:157 111-180:158 181-227:159|1-26:160 27-55:161 56-81:162 82-93:163|1-11:164 12-28:165 29-50:166 51-75:167 76-88:168|1-25:169 26-45:170 46-69:171|1-30:172 31-53:173 54-60:174|1-21:175 22-34:176|1-10:177 11-30:178|1-17:179 18-30:180 31-50:181 51-59:182 60-73:183|1-9:184 10-23:185 24-45:186 46-54:187|1-14:188 15-40:189 41-45:190|1-27:191 28-59:192 60-83:193|1-21:194 22-82:195 83-144:196 145-182:197|1-20:198 21-51:199 52-88:200|1-7:201 8-31:202 32-52:203 53-75:204|1-20:205 21-40:206 41-65:207 66-85:208|1-8:209 9-24:210 25-46:211 47-54:212|1-12:213 13-26:214 27-50:215 51-53:216|1-23:217 24-56:218 57-89:219|1-16:220 17-59:221|1-11:222 12-37:223|1-20:224 21-35:225|1-9:226 10-32:227 33-38:228|1-17:229 18-29:230|1-13:231 14-18:232|1-26:233 27-45:234|1-30:235 31-60:236|1-23:237 24-49:238|1-25:239 26-62:240|1-8:241 9-55:242|1-78:243|1-74:244 75-96:245|1-15:246 16-29:247|1-13:248 14-22:249|1-10:250 11-24:251|1-6:252 7-13:253|1-14:254|1-11:255|1-11:256|1-18:257|1-12:258|1-12:259|1-30:260|1-52:261|1-52:262|1-44:263|1-28:264|1-28:265|1-20:266|1-56:267|1-40:268|1-31:269|1-50:270|1-40:271|1-46:272|1-42:273|1-29:274|1-19:275|1-36:276|1-25:277|1-22:278|1-17:279|1-19:280|1-26:281|1-30:282|1-20:283|1-15:284|1-21:285|1-11:286|1-8:287|1-8:288|1-19:289|1-5:290|1-8:291|1-8:292|1-11:293|1-11:294|1-8:295|1-3:296|1-9:297|1-5:298|1-4:299|1-7:300|1-3:301|1-6:302|1-3:303|1-5:304|1-4:305|1-5:306|1-6:307";
+      var tafsirAudioParsed = null;
+      function tafsirAudioRange(s, a){
+        if (!tafsirAudioParsed){
+          tafsirAudioParsed = TAFSIR_AUDIO_MAP.split("|").map(function(g){
+            return g.split(" ").map(function(r){
+              var m = r.match(/^(\d+)-(\d+):(\d+)$/);
+              return m ? { start:+m[1], end:+m[2], file:+m[3] } : null;
+            }).filter(Boolean);
+          });
+        }
+        var list = tafsirAudioParsed[s - 1] || [];
+        for (var k = 0; k < list.length; k++)
+          if (a >= list[k].start && a <= list[k].end) return list[k];
+        return null;
+      }
+      var TAFSIR_KINDS = {
+        tabari: { slug: "ar-tafsir-al-tabari", quranCom: 15 },
+        kathir: { slug: "ar-tafsir-ibn-kathir", quranCom: 14 }
+      };
+      var tafsirMemCache = {};
+      function tafsirClean(t){
+        t = String(t || "");
+        t = t.replace(/\s*\[\[[\s\S]*?\]\]/g, "");            /* QUL footnotes */
+        t = t.replace(/\*(?:\s*\*)+/g, "\n\n").replace(/\*/g, ""); /* * * separators */
+        t = t.replace(/[ \t]+/g, " ").replace(/ +([،.؛:؟!])/g, "$1");
+        return t.split(/\n\s*\n/).map(function(p){ return p.replace(/\n/g, " ").trim(); })
+                .filter(Boolean).join("\n\n");
+      }
+      function tafsirStore(key, val){
+        if (val.text.length > 90000) return;                    /* quota guard */
+        try { localStorage.setItem(key, JSON.stringify(val)); }
+        catch(e){
+          try {                                                  /* prune old tafsir, retry once */
+            Object.keys(localStorage).forEach(function(k){
+              if (k.indexOf("ightirab_tafsir_") === 0 && k !== "ightirab_tafsir_tab")
+                localStorage.removeItem(k);
+            });
+            localStorage.setItem(key, JSON.stringify(val));
+          } catch(e2){}
+        }
+      }
+      function tafsirFetch(kind, s, a){
+        var key = kind + ":" + s + ":" + a;
+        if (tafsirMemCache[key]) return Promise.resolve(tafsirMemCache[key]);
+        var lsKey = "ightirab_tafsir_" + kind + "_" + s + "_" + a;
+        try {
+          var hit = localStorage.getItem(lsKey);
+          if (hit){ var v = JSON.parse(hit); if (v && v.text){ tafsirMemCache[key] = v; return Promise.resolve(v); } }
+        } catch(e){}
+        var meta = TAFSIR_KINDS[kind];
+        return fetch("https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/" +
+                     meta.slug + "/" + s + "/" + a + ".json")
+          .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+          .then(function(d){
+            var text = tafsirClean(d && d.text);
+            if (!text) throw new Error("empty");
+            return { text: text, src: "المصدر: المكتبة القرآنية الشاملة (QUL)" };
+          })
+          .catch(function(){                                     /* Quran.com fallback */
+            return fetch("https://api.quran.com/api/v4/tafsirs/" + meta.quranCom +
+                         "/by_ayah/" + s + ":" + a)
+              .then(function(r){ if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+              .then(function(d){
+                var html = (d && d.tafsir && d.tafsir.text) || "";
+                var doc = new DOMParser().parseFromString(html, "text/html");
+                var paras = Array.prototype.map.call(doc.querySelectorAll("p"),
+                  function(p){ return p.textContent; });
+                var text = tafsirClean(paras.length ? paras.join("\n\n") : doc.body.textContent);
+                if (!text) throw new Error("empty");
+                return { text: text, src: "المصدر: Quran.com" };
+              });
+          })
+          .then(function(val){ tafsirMemCache[key] = val; tafsirStore(lsKey, val); return val; });
+      }
+      function zadTafsirHTML(s, a){
+        var r = tafsirAudioRange(s.n, a), audioHTML;
+        if (r){
+          var rangeTxt = (r.start === 1 && r.end === s.a.length)
+            ? "سورة " + esc(s.name) + " كاملة"
+            : (r.start === r.end
+                ? "الآية " + zadArNum(r.start) + " من سورة " + esc(s.name)
+                : "الآيات " + zadArNum(r.start) + "–" + zadArNum(r.end) + " من سورة " + esc(s.name));
+          audioHTML = '<p class="zad-tafsir-range">مقطع صوتي يغطي ' + rangeTxt +
+              ' — خلاصة مختصرة من التفسير، ليست التفسير كاملًا.</p>' +
+            '<button type="button" class="zad-tool" id="zadTafsirPlay">▶ تشغيل المقطع</button>' +
+            '<audio class="zad-tafsir-el" id="zadTafsirAudio" controls preload="none" controlsList="nodownload" hidden></audio>' +
+            '<p class="zad-tafsir-attr">بصوت د. علي بشير أحمد — عبر منصة MP3 Quran</p>';
+        } else {
+          audioHTML = '<p class="zad-tafsir-range">المقطع الصوتي لهذه الآيات غير متاح في المصدر بعد.</p>';
+        }
+        return '<div class="zad-tafsir">' +
+          '<button type="button" class="zad-tool zad-tafsir-btn" id="zadTafsirBtn" aria-expanded="false">📖 تفسير الآية</button>' +
+          '<div class="zad-tafsir-panel" id="zadTafsirPanel" hidden>' +
+            '<div class="zad-tafsir-tabs" role="tablist">' +
+              '<button type="button" role="tab" data-tafsir="tabari">تفسير الطبري</button>' +
+              '<button type="button" role="tab" data-tafsir="kathir">تفسير ابن كثير</button>' +
+            '</div>' +
+            '<div class="zad-tafsir-body" id="zadTafsirBody"></div>' +
+            '<p class="zad-tafsir-src" id="zadTafsirSrc"></p>' +
+            '<div class="zad-tafsir-audio"><h4>🎧 استمع: الخلاصة من تفسير الطبري</h4>' + audioHTML +
+            '<p class="zad-tafsir-note">صوت تفسير ابن كثير غير متاح بعد.</p></div>' +
+          '</div></div>';
+      }
+      function zadTafsirBind(wrap, s, a){
+        var btn = wrap.querySelector("#zadTafsirBtn");
+        var panel = wrap.querySelector("#zadTafsirPanel");
+        var body = wrap.querySelector("#zadTafsirBody");
+        var srcEl = wrap.querySelector("#zadTafsirSrc");
+        if (!btn || !panel || !body) return;
+        var kind = "tabari";
+        try { if (localStorage.getItem("ightirab_tafsir_tab") === "kathir") kind = "kathir"; } catch(e){}
+        var seq = 0, loaded = {};
+        function markTabs(){
+          panel.querySelectorAll("[data-tafsir]").forEach(function(b){
+            var on = b.getAttribute("data-tafsir") === kind;
+            b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+        }
+        function load(){
+          var my = ++seq, want = kind;
+          markTabs();
+          if (loaded[want]){ render(loaded[want]); return; }
+          body.innerHTML = '<div class="zad-tafsir-loading">جارٍ تحميل التفسير…</div>';
+          srcEl.textContent = "";
+          tafsirFetch(want, s, a).then(function(val){
+            loaded[want] = val;
+            if (my !== seq || kind !== want || !wrap.isConnected) return;  /* race / sheet recreated */
+            render(val);
+          }).catch(function(){
+            if (my !== seq || kind !== want || !wrap.isConnected) return;
+            body.innerHTML = '<div class="zad-tafsir-error">تعذّر تحميل التفسير، تحقق من الاتصال.<br>' +
+              '<button type="button" class="zad-tool" id="zadTafsirRetry" style="margin-top:.6rem">إعادة المحاولة</button></div>';
+            var rb = body.querySelector("#zadTafsirRetry");
+            if (rb) rb.addEventListener("click", load);
+          });
+        }
+        function render(val){
+          body.innerHTML = val.text.split("\n\n").map(function(p){
+            return "<p>" + esc(p) + "</p>";
+          }).join("");
+          body.scrollTop = 0;
+          srcEl.textContent = val.src;
+        }
+        btn.addEventListener("click", function(){
+          var open = panel.hidden;
+          panel.hidden = !open;
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          btn.textContent = open ? "📖 إخفاء التفسير" : "📖 تفسير الآية";
+          if (open && !loaded[kind]) load(); else if (open) markTabs();
+          if (!open){
+            var au = panel.querySelector("#zadTafsirAudio");
+            if (au && !au.paused) au.pause();
+          }
+        });
+        panel.querySelectorAll("[data-tafsir]").forEach(function(b){
+          b.addEventListener("click", function(){
+            kind = b.getAttribute("data-tafsir");
+            try { localStorage.setItem("ightirab_tafsir_tab", kind); } catch(e){}
+            load();
+          });
+        });
+        var playBtn = panel.querySelector("#zadTafsirPlay");
+        var audio = panel.querySelector("#zadTafsirAudio");
+        if (playBtn && audio){
+          var r = tafsirAudioRange(s, a);
+          audio.addEventListener("play", function(){          /* one voice at a time */
+            if (typeof mushafAudio !== "undefined" && mushafAudio && !mushafAudio.paused) mushafAudio.pause();
+            document.querySelectorAll("audio,video").forEach(function(m){
+              if (m !== audio && !m.paused){ try { m.pause(); } catch(e){} }
+            });
+          });
+          playBtn.addEventListener("click", function(){
+            if (!r) return;
+            if (!audio.getAttribute("src")){
+              audio.src = "https://cdn.mp3quran.net/tafsir/tabari-summary/" +
+                          ("00" + r.file).slice(-3) + ".mp3";   /* set only on tap */
+              audio.hidden = false;
+            }
+            audio.play().catch(function(){});
+            playBtn.textContent = "🎧 المقطع يعمل الآن — تحكّم به من المشغّل بالأسفل";
+          });
+        }
+        markTabs();
+      }
       function zadAyahSheet(s, i, el){
         var returnScrollY = window.scrollY || window.pageYOffset || 0;
         mushafTrackLast(zadAyahPage(s.n, i + 1), s.n, i + 1, true);
@@ -10027,6 +10248,7 @@ document.addEventListener("click", function(e){
         wrap.className = "zad-sheet-wrap"; wrap.id = "zadAyahSheet";
         wrap.innerHTML = '<div class="zad-sheet" role="dialog" aria-label="' + esc(ref) + '">' +
           '<div class="zad-sheet-head"><button type="button" class="zad-ayah-back" id="zadAyahBack" aria-label="رجوع إلى المصحف">→ رجوع</button><h3>' + esc(ref) + '</h3></div><p class="ayah">﴿' + esc(s.a[i]) + '﴾</p>' +
+          zadTafsirHTML(s, i + 1) +
           '<div class="zad-reciters" id="zadReciters">' + MUSHAF_RECITERS.map(function(r){ return '<button type="button" class="zad-reciter' + (r.id===mushafReciter().id?' on':'') + '" data-reciter="' + r.id + '">' + esc(r.name) + '</button>'; }).join("") + '</div>' +
           '<div class="zad-listen-row"><button type="button" class="zad-tool zad-listen-main" id="zadListenAyah">▶ استمع للآية</button>' +
           '<button type="button" class="zad-tool" id="zadListenFrom">تشغيل من هنا</button>' +
@@ -10042,6 +10264,8 @@ document.addEventListener("click", function(e){
           '<button type="button" class="zad-tool" id="zadAyahCancel">إلغاء</button></div></div>';
         document.body.appendChild(wrap);
         function close(){
+          var _ta = wrap.querySelector("#zadTafsirAudio");
+          if (_ta){ try { _ta.pause(); _ta.removeAttribute("src"); } catch(e){} }
           wrap.remove();
           document.querySelectorAll(".zad-ayah.sel").forEach(function(x){ x.classList.remove("sel"); });
           document.removeEventListener("keydown", onKey, true);
@@ -10064,6 +10288,7 @@ document.addEventListener("click", function(e){
         document.getElementById("zadDlAyah").addEventListener("click", function(){ mushafDownload(s.n, i+1, "ayah", wrap); });
         document.getElementById("zadDlPage").addEventListener("click", function(){ mushafDownload(s.n, i+1, "page", wrap); });
         document.getElementById("zadAyahShare").addEventListener("click", function(){ close(); zadOpenCard(s.a[i], ref, "#ayah=" + s.n + ":" + (i + 1)); });
+        zadTafsirBind(wrap, s.n, i + 1);
         (function bindMarks(){
           var refresh = function(){
             var sec = wrap.querySelector(".zad-marks");
