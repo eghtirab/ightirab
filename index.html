@@ -1353,21 +1353,21 @@
       .zad-listen-row{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;margin-bottom:.7rem}
       .zad-listen-main{background:linear-gradient(135deg,#DCC69A,#B99A62)!important;color:#38121F!important;font-weight:700}
 
-      /* ===== Mushaf bookmarks: وصلت هان ribbon + ayah colours (device-local) ===== */
+      /* ===== Mushaf bookmarks: وصلت هنا ribbon + ayah colours (device-local) ===== */
       .zad-sheet{ max-height:92dvh; overflow-y:auto; }
       .mushaf-controls{ flex-wrap:wrap; bottom:4.6rem; }
       .mushaf-controls button{ padding:.58rem .95rem; font-size:.92rem; }
       /* bookmark ink on the printed page; listen .hl always wins over a
          saved colour, which wins over the ribbon's gold ink */
-      .mushaf-svg .ayah-fragment.bm-ribbon path{ fill:#9A6B12 !important; }
-      .mushaf-svg .ayah-fragment.bm-gold path{ fill:#B8860B !important; }
-      .mushaf-svg .ayah-fragment.bm-rose path{ fill:#B84A6B !important; }
-      .mushaf-svg .ayah-fragment.bm-teal path{ fill:#1F7A6D !important; }
-      .mushaf-svg .ayah-fragment.bm-violet path{ fill:#6D4FA1 !important; }
-      .mushaf-svg .ayah-mark.bm-gold path[data-kind="ayah_mark_ornament"]{ fill:#B8860B !important; }
-      .mushaf-svg .ayah-mark.bm-rose path[data-kind="ayah_mark_ornament"]{ fill:#B84A6B !important; }
-      .mushaf-svg .ayah-mark.bm-teal path[data-kind="ayah_mark_ornament"]{ fill:#1F7A6D !important; }
-      .mushaf-svg .ayah-mark.bm-violet path[data-kind="ayah_mark_ornament"]{ fill:#6D4FA1 !important; }
+      .mushaf-svg .ayah-fragment.bm-ribbon path{ fill:#C4002E !important; }
+      .mushaf-svg .ayah-fragment.bm-gold path{ fill:#E07B00 !important; }
+      .mushaf-svg .ayah-fragment.bm-rose path{ fill:#E0115F !important; }
+      .mushaf-svg .ayah-fragment.bm-teal path{ fill:#008F7A !important; }
+      .mushaf-svg .ayah-fragment.bm-violet path{ fill:#7C1FE0 !important; }
+      .mushaf-svg .ayah-mark.bm-gold path[data-kind="ayah_mark_ornament"]{ fill:#E07B00 !important; }
+      .mushaf-svg .ayah-mark.bm-rose path[data-kind="ayah_mark_ornament"]{ fill:#E0115F !important; }
+      .mushaf-svg .ayah-mark.bm-teal path[data-kind="ayah_mark_ornament"]{ fill:#008F7A !important; }
+      .mushaf-svg .ayah-mark.bm-violet path[data-kind="ayah_mark_ornament"]{ fill:#7C1FE0 !important; }
       .mushaf-svg .ayah-fragment.hl.bm-gold path,.mushaf-svg .ayah-fragment.hl.bm-rose path,
       .mushaf-svg .ayah-fragment.hl.bm-teal path,.mushaf-svg .ayah-fragment.hl.bm-violet path,
       .mushaf-svg .ayah-fragment.hl.bm-ribbon path{ fill:#B8798B !important; }
@@ -1376,14 +1376,25 @@
       .mushaf-svg .ayah-mark.hl.bm-teal path[data-kind="ayah_mark_ornament"],
       .mushaf-svg .ayah-mark.hl.bm-violet path[data-kind="ayah_mark_ornament"]{ fill:#B8798B !important; }
       /* gold ribbon hanging from the top of the sheet down to the ayah */
-      .mushaf-ribbon{ position:absolute; top:0; right:7px; width:21px; min-height:34px; z-index:4; pointer-events:none;
-        background:linear-gradient(90deg,#8A5E10,#E9C766 32%,#FFF0B8 50%,#D9A93B 68%,#8A5E10);
-        clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 11px),0 100%);
-        filter:drop-shadow(0 3px 5px rgba(56,18,31,.45)); }
-      .mushaf-ribbon-label{ position:absolute; top:9px; left:50%; transform:translateX(-50%); z-index:4; pointer-events:none; white-space:nowrap;
-        background:linear-gradient(165deg,#6E2642,#38121F); color:#FFE9B0; border:1px solid rgba(255,203,105,.9);
-        border-radius:999px; padding:.14rem .62rem; font-family:var(--font-ui); font-size:.78rem; font-weight:800;
-        box-shadow:0 6px 16px rgba(56,18,31,.4); }
+      .mushaf-ribbon{ position:absolute; top:0; right:10px; width:30px; min-height:44px; z-index:4; pointer-events:none;
+        background:
+          repeating-linear-gradient(180deg, rgba(255,215,130,.16) 0 2px, transparent 2px 9px),
+          linear-gradient(90deg,#4A0E1B 0%,#8E1230 22%,#C21847 50%,#8E1230 78%,#4A0E1B 100%);
+        clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 15px),0 100%);
+        filter:drop-shadow(0 5px 7px rgba(56,18,31,.5)); }
+      .mushaf-ribbon::before{ content:""; position:absolute; inset:0;
+        background:linear-gradient(90deg,#F6C453 0 2.5px,transparent 2.5px calc(100% - 2.5px),#F6C453 calc(100% - 2.5px));
+        opacity:.95; }
+      .mushaf-ribbon::after{ content:"✦"; position:absolute; left:50%; bottom:17px; transform:translateX(-50%);
+        width:21px; height:21px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        background:radial-gradient(circle at 35% 30%,#FFF3C4,#F6C453 55%,#B45309);
+        color:#5A1A02; font-size:11px; line-height:1;
+        box-shadow:0 0 0 1.5px rgba(255,240,184,.95),0 3px 8px rgba(56,18,31,.55),0 0 14px rgba(246,196,83,.75); }
+      .mushaf-ribbon-label{ position:absolute; top:58px; left:50%; transform:translateX(-50%); z-index:4; pointer-events:none; white-space:nowrap;
+        background:linear-gradient(165deg,#8E1230,#38121F 75%); color:#FFE9B0;
+        border:1.5px solid #F6C453; outline:1px solid rgba(246,196,83,.45); outline-offset:2.5px;
+        border-radius:999px; padding:.22rem .85rem; font-family:var(--font-ui); font-size:.85rem; font-weight:800; letter-spacing:.01em;
+        box-shadow:0 8px 20px rgba(56,18,31,.45),0 0 16px rgba(246,196,83,.35); }
       /* ayah sheet: ribbon + colours */
       .zad-marks{ border-top:1px solid rgba(255,203,105,.35); padding:.75rem 0 .15rem; margin-bottom:.7rem; text-align:center; }
       .zad-ribbon-btn{ font-size:1rem; padding:.6rem 1.5rem; }
@@ -1392,10 +1403,10 @@
       .zad-colors-label{ color:#FFE9B0; font-family:var(--font-ui); font-weight:700; font-size:.92rem; }
       .zad-color-dot{ width:34px; height:34px; border-radius:50%; border:2px solid rgba(255,248,238,.55); cursor:pointer; padding:0;
         box-shadow:inset 0 2px 5px rgba(255,255,255,.45),0 5px 12px rgba(0,0,0,.4); }
-      .zad-color-dot[data-bm-color="gold"]{ background:radial-gradient(circle at 35% 30%,#FFE9A8,#C9A227 62%,#8A5E10); }
-      .zad-color-dot[data-bm-color="rose"]{ background:radial-gradient(circle at 35% 30%,#F3B7C8,#C05B7A 62%,#7E2A45); }
-      .zad-color-dot[data-bm-color="teal"]{ background:radial-gradient(circle at 35% 30%,#A9DCD2,#2F7F76 62%,#14524B); }
-      .zad-color-dot[data-bm-color="violet"]{ background:radial-gradient(circle at 35% 30%,#CDB9EC,#7C5CB0 62%,#46306E); }
+      .zad-color-dot[data-bm-color="gold"]{ background:radial-gradient(circle at 35% 30%,#FFD54F,#F59E00 55%,#B45309); }
+      .zad-color-dot[data-bm-color="rose"]{ background:radial-gradient(circle at 35% 30%,#FF7AA8,#E0115F 55%,#8E0038); }
+      .zad-color-dot[data-bm-color="teal"]{ background:radial-gradient(circle at 35% 30%,#4FE3C1,#009E85 55%,#00594C); }
+      .zad-color-dot[data-bm-color="violet"]{ background:radial-gradient(circle at 35% 30%,#C084FC,#7C1FE0 55%,#42008F); }
       .zad-color-dot.on{ border-color:#FFF0B8; outline:2px solid rgba(255,203,105,.95); outline-offset:2px; transform:scale(1.12); }
       .zad-bm-clear{ font-size:.85rem; padding:.38rem .85rem; }
       .zad-bm-clear[disabled]{ opacity:.38; cursor:default; }
@@ -1408,11 +1419,12 @@
       .mushaf-continue span{ display:block; margin-top:.18rem; font-size:.88rem; font-weight:700; color:#5A3410; }
       .zad-mark-dot{ flex:0 0 auto; width:18px; height:18px; border-radius:50%; border:1.5px solid rgba(255,240,184,.9);
         box-shadow:inset 0 2px 4px rgba(255,255,255,.5),0 3px 8px rgba(0,0,0,.4); }
-      .zad-mark-dot.gold{ background:#C9A227; } .zad-mark-dot.rose{ background:#C05B7A; }
-      .zad-mark-dot.teal{ background:#2F7F76; } .zad-mark-dot.violet{ background:#7C5CB0; }
-      .zad-mark-ribbon-ic{ flex:0 0 auto; width:15px; height:26px;
-        background:linear-gradient(90deg,#8A5E10,#E9C766 40%,#FFF0B8 55%,#D9A93B);
-        clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%); }
+      .zad-mark-dot.gold{ background:#F59E00; } .zad-mark-dot.rose{ background:#E0115F; }
+      .zad-mark-dot.teal{ background:#009E85; } .zad-mark-dot.violet{ background:#7C1FE0; }
+      .zad-mark-ribbon-ic{ flex:0 0 auto; width:17px; height:30px;
+        background:linear-gradient(90deg,#F6C453 0 1.5px,#8E1230 1.5px 45%,#C21847 50%,#8E1230 55% calc(100% - 1.5px),#F6C453 calc(100% - 1.5px));
+        clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);
+        filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
       .zad-mark-del{ flex:0 0 auto; border:1px solid rgba(255,203,105,.65); background:rgba(56,18,31,.55); color:#FFE9B0;
         border-radius:999px; width:34px; height:34px; cursor:pointer; font-size:.95rem; line-height:1; }
       .zad-marks-sec{ color:#FFD98A; font-family:var(--font-art,serif); font-size:1.08rem; margin:1.1rem 0 .55rem; text-align:center; }
@@ -9079,7 +9091,7 @@ document.addEventListener("click", function(e){
         return h;
       }
 
-      /* ===== Mushaf bookmarks (وصلت هان + ayah colours + علاماتي) =====
+      /* ===== Mushaf bookmarks (وصلت هنا + ayah colours + علاماتي) =====
          Saved on the reader's device only (localStorage), nothing is
          published and nothing loads before the mushaf is opened. */
       var MUSHAF_MARKS_KEY = "ightirab_mushaf_marks_v1";
@@ -9125,7 +9137,7 @@ document.addEventListener("click", function(e){
         m = m || mushafMarks();
         return (m.ribbon ? 1 : 0) + Object.keys(m.highlights).length;
       }
-      /* The explicit «وصلت هان» ribbon wins; otherwise the last read spot. */
+      /* The explicit «وصلت هنا» ribbon wins; otherwise the last read spot. */
       function mushafContinueTarget(){
         var m = mushafMarks();
         if (m.ribbon) return { s: m.ribbon.s, a: m.ribbon.a, page: m.ribbon.page, kind: "ribbon" };
@@ -9185,7 +9197,7 @@ document.addEventListener("click", function(e){
         var lab = document.createElement("div");
         lab.className = "mushaf-ribbon-label";
         lab.setAttribute("aria-hidden", "true");
-        lab.textContent = "وصلت هان";
+        lab.textContent = "✦ وصلت هنا ✦";
         sheet.appendChild(lab);
       }
       function mushafApplyMarksAll(){
@@ -9204,7 +9216,7 @@ document.addEventListener("click", function(e){
         if (!t) return "";
         return '<button type="button" class="mushaf-continue" data-mushaf-continue="1">' +
           "<b>أكمل من حيث وقفت</b><span>" + esc(mushafRefText(t)) +
-          (t.kind === "ribbon" ? " · وصلت هان" : "") + "</span></button>";
+          (t.kind === "ribbon" ? " · وصلت هنا" : "") + "</span></button>";
       }
       function mushafSheetMarksHTML(s, a){
         var m = mushafMarks(), key = s + ":" + a;
@@ -9212,7 +9224,7 @@ document.addEventListener("click", function(e){
         var cur = m.highlights[key] || "";
         var h = '<div class="zad-marks">' +
           '<button type="button" class="zad-tool zad-ribbon-btn' + (isRibbon ? " on" : "") + '" id="zadRibbonBtn">' +
-          (isRibbon ? "✦ وصلت هان ✓ — إزالة الشريط" : "✦ وصلت هان — ضع الشريط الذهبي هنا") + "</button>" +
+          (isRibbon ? "✦ وصلت هنا ✓ — إزالة الشريط" : "✦ وصلت هنا — ضع الشريط المخملي المذهّب هنا") + "</button>" +
           '<div class="zad-colors"><span class="zad-colors-label">تلوين الآية</span>';
         MUSHAF_COLORS.forEach(function(c){
           h += '<button type="button" class="zad-color-dot' + (cur === c.id ? " on" : "") +
@@ -9232,14 +9244,14 @@ document.addEventListener("click", function(e){
           return (+px[0] - +py[0]) || (+px[1] - +py[1]);
         });
         if (!m.ribbon && !keys.length){
-          h += '<p class="zad-note">لا علامات بعد — افتح المصحف واضغط أيّ آية، ثم «وصلت هان» لوضع الشريط الذهبي، أو لوّن الآية بلونٍ هادئ. علاماتك محفوظة على جهازك فقط.</p>';
+          h += '<p class="zad-note">لا علامات بعد — افتح المصحف واضغط أيّ آية، ثم «وصلت هنا» لوضع الشريط المخملي المذهّب، أو لوّن الآية بلونٍ مشبع. علاماتك محفوظة على جهازك فقط.</p>';
           return h;
         }
         if (m.ribbon){
-          h += '<h4 class="zad-marks-sec">الشريط الذهبي</h4>' +
+          h += '<h4 class="zad-marks-sec">الشريط المخملي المذهّب</h4>' +
             '<div class="zad-row" data-mushaf-jump="' + m.ribbon.s + ":" + m.ribbon.a + ":" + m.ribbon.page +
             '" role="button" tabindex="0"><span class="zad-mark-ribbon-ic" aria-hidden="true"></span>' +
-            "<span>وصلت هان — " + esc(mushafRefText(m.ribbon)) + '</span>' +
+            "<span>وصلت هنا — " + esc(mushafRefText(m.ribbon)) + '</span>' +
             '<button type="button" class="zad-mark-del" data-mushaf-delmark="ribbon" aria-label="إزالة الشريط">✕</button></div>';
         }
         if (keys.length){
@@ -9786,11 +9798,11 @@ document.addEventListener("click", function(e){
             var m = mushafMarks();
             if (m.ribbon && m.ribbon.s === s.n && m.ribbon.a === i + 1){
               m.ribbon = null; mushafMarksSave(m); mushafApplyMarksAll();
-              toast("أُزيل شريط وصلت هان");
+              toast("أُزيل شريط وصلت هنا");
             } else {
               m.ribbon = { s: s.n, a: i + 1, page: zadAyahPage(s.n, i + 1), ts: Date.now() };
               mushafMarksSave(m); mushafApplyMarksAll();
-              toast("وُضع شريط «وصلت هان» عند هذه الآية ✓");
+              toast("وُضع شريط «وصلت هنا» عند هذه الآية ✓");
             }
             refresh();
           });
@@ -9858,7 +9870,7 @@ document.addEventListener("click", function(e){
           el.addEventListener("click", function(e){
             e.stopPropagation();
             var m = mushafMarks(), v = el.getAttribute("data-mushaf-delmark");
-            if (v === "ribbon"){ m.ribbon = null; toast("أُزيل شريط وصلت هان"); }
+            if (v === "ribbon"){ m.ribbon = null; toast("أُزيل شريط وصلت هنا"); }
             else { delete m.highlights[v]; toast("أُزيل لون الآية"); }
             mushafMarksSave(m); mushafApplyMarksAll(); zadRender();
           });
