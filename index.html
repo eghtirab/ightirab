@@ -9754,14 +9754,14 @@ document.addEventListener("click", function(e){
 
       /* ===== Mushaf listen: ayah/page recitation, streamed on tap only ===== */
       var MUSHAF_RECITERS=[
-        {id:"ar.shaatree",name:"أبو بكر الشاطري",ea:"Abu_Bakr_Ash-Shaatree_128kbps"},
-        {id:"ar.husary",name:"محمود خليل الحصري",ea:"Husary_128kbps"},
+        {id:"ar.shaatree",br:128,name:"أبو بكر الشاطري",ea:"Abu_Bakr_Ash-Shaatree_128kbps"},
+        {id:"ar.husary",br:128,name:"محمود خليل الحصري",ea:"Husary_128kbps"},
         {id:"ar.minshawi",br:128,name:"محمد صديق المنشاوي",ea:"Minshawy_Murattal_128kbps"},
         {id:"ar.abdulbasitmurattal",name:"عبد الباسط عبد الصمد",ea:"Abdul_Basit_Murattal_192kbps"},
         {id:"ar.saoodshuraym",name:"سعود الشريم",ea:"Saood_ash-Shuraym_128kbps"},
         {id:"ar.mahermuaiqly",name:"ماهر المعيقلي",ea:"MaherAlMuaiqly128kbps"},
-        {id:"ar.hudhaify",name:"علي الحذيفي",ea:"Hudhaify_128kbps"},
-        {id:"ar.ahmedajamy",name:"أحمد بن علي العجمي",ea:"Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net"},
+        {id:"ar.hudhaify",br:128,name:"علي الحذيفي",ea:"Hudhaify_128kbps"},
+        {id:"ar.ahmedajamy",br:128,name:"أحمد بن علي العجمي",ea:"ahmed_ibn_ali_al_ajamy_128kbps"},
         {id:"ar.abdullahbasfar",name:"عبد الله بصفر",ea:"Abdullah_Basfar_192kbps"},
         {id:"ar.muhammadayyoub",br:128,name:"محمد أيوب",ea:"Muhammad_Ayyoub_128kbps"}
       ];
@@ -9770,7 +9770,7 @@ document.addEventListener("click", function(e){
       function mushafGlobalAyah(s,a){var n=a;for(var i=0;i<s-1;i++)n+=MUSHAF_COUNTS[i];return n;}
       function mushafFromGlobal(n){var s=1;while(n>MUSHAF_COUNTS[s-1]){n-=MUSHAF_COUNTS[s-1];s++;}return{s:s,a:n};}
       function mushafPageRange(page){var first=null,last=null;for(var s=1;s<=114;s++){for(var a=1;a<=MUSHAF_COUNTS[s-1];a++){if(zadAyahPage(s,a)===page){var g=mushafGlobalAyah(s,a);if(first===null)first=g;last=g;}}}return{first:first,last:last};}
-      function mushafAudioUrl(rec,g,fallback){var sa=mushafFromGlobal(g);if(fallback&&rec.ea)return "https://everyayah.com/data/"+rec.ea+"/"+("00"+sa.s).slice(-3)+("00"+sa.a).slice(-3)+".mp3";return "https://cdn.islamic.network/quran/audio/"+(rec.br||64)+"/"+rec.id+"/"+g+".mp3";}
+      function mushafAudioUrl(rec,g,fallback){var sa=mushafFromGlobal(g);if(!fallback&&rec.ea)return "https://everyayah.com/data/"+rec.ea+"/"+("00"+sa.s).slice(-3)+("00"+sa.a).slice(-3)+".mp3";return "https://cdn.islamic.network/quran/audio/"+(rec.br||64)+"/"+rec.id+"/"+g+".mp3";}
       function mushafStopOthers(){document.querySelectorAll("audio,video").forEach(function(m){if(m!==mushafAudio&&m!==mushafPreload){try{m.pause();}catch(e){}}});}
       function mushafPlayerUI(){
         var old=document.getElementById("mushafPlayer");if(old)return old;
@@ -9809,7 +9809,7 @@ document.addEventListener("click", function(e){
         ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر Islamic Network";
         ui.querySelector("#mpToggle").textContent="⏸ إيقاف";
         var triedFallback=false;
-        mushafAudio.onerror=function(){if(!triedFallback&&rec.ea){triedFallback=true;ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر EveryAyah";mushafAudio.src=mushafAudioUrl(rec,g,true);mushafAudio.playbackRate=mushafPlay.speed;mushafAudio.play().catch(function(){});}else{ui.querySelector("#mpRef").textContent="تعذّر تشغيل التلاوة، تحقق من الاتصال";}};
+        mushafAudio.onerror=function(){if(!triedFallback&&rec.ea){triedFallback=true;ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر Islamic Network";mushafAudio.src=mushafAudioUrl(rec,g,true);mushafAudio.playbackRate=mushafPlay.speed;mushafAudio.play().catch(function(){});}else{ui.querySelector("#mpRef").textContent="تعذّر تشغيل التلاوة، تحقق من الاتصال";}};
         mushafAudio.onended=function(){if(mushafPlay.repeat){mushafPlayAt(mushafPlay.idx);}else if(mushafPlay.idx+1<mushafPlay.queue.length){mushafPlayAt(mushafPlay.idx+1);}else{ui.querySelector("#mpToggle").textContent="▶ تشغيل";}};
         mushafAudio.src=mushafAudioUrl(rec,g,false);mushafAudio.playbackRate=mushafPlay.speed;
         mushafAudio.play().catch(function(){ui.querySelector("#mpToggle").textContent="▶ تشغيل";});
@@ -9883,7 +9883,7 @@ document.addEventListener("click", function(e){
             done("نُزّل التسجيل ✓ "+(page?"صفحة "+zadArNum(page)+" كاملة في ملف واحد":(queue.length>1?zadArNum(queue.length)+" آيات محدّدة في ملف واحد":"الآية"))+" بصوت "+rec.name);
             return;
           }
-          var gg=queue[i],url=mushafAudioUrl(rec,gg,true);
+          var gg=queue[i],url=mushafAudioUrl(rec,gg,false);
           fetch(url).then(function(r){
             if(!r.ok)throw new Error("http "+r.status);
             if(!r.body||!r.body.getReader)return r.arrayBuffer();
@@ -9903,7 +9903,7 @@ document.addEventListener("click", function(e){
           }).catch(function(){
             btns.forEach(function(b){b.disabled=false;});
             prog(0,"تعذّر التنزيل المباشر، فُتح التسجيل في نافذة جديدة لحفظه يدوياً");
-            window.open(mushafAudioUrl(rec,queue[0],false),"_blank");
+            window.open(mushafAudioUrl(rec,queue[0],true),"_blank");
           });
         }
         next();
