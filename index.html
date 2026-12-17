@@ -6509,6 +6509,19 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
             }).catch(function(){});
           } else if (d.path === "zad.json" && typeof loadZad === "function" && state.view === "zad"){
             loadZad();
+          } else if (d.path === "index.html" || d.path === ""){
+            /* A newer page was just cached by the service worker: reload
+               once so code fixes (e.g. reciter audio sources) actually
+               reach this device instead of waiting for a future open. */
+            try {
+              if (sessionStorage.getItem("ightirab_index_reloaded")) return;
+              sessionStorage.setItem("ightirab_index_reloaded", "1");
+            } catch(e){}
+            toast("وصل تحديث جديد، جارٍ إعادة تحميل الصفحة…");
+            setTimeout(function(){
+              try { var u = new URL(location.href); u.searchParams.set("v", String(Date.now())); location.replace(u.toString()); }
+              catch(e){ location.reload(); }
+            }, 600);
           }
         });
       } catch(e){}
@@ -9806,10 +9819,13 @@ document.addEventListener("click", function(e){
         var ui=mushafPlayerUI();
         ui.querySelector("#mpRef").textContent="سورة "+MUSHAF_NAMES[sa.s-1]+"، الآية "+zadArNum(sa.a);
         ui.querySelector("#mpReciter").textContent=rec.name;
-        ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر Islamic Network";
+        ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+(rec.ea?" عبر EveryAyah":" عبر Islamic Network");
         ui.querySelector("#mpToggle").textContent="⏸ إيقاف";
-        var triedFallback=false;
-        mushafAudio.onerror=function(){if(!triedFallback&&rec.ea){triedFallback=true;ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر Islamic Network";mushafAudio.src=mushafAudioUrl(rec,g,true);mushafAudio.playbackRate=mushafPlay.speed;mushafAudio.play().catch(function(){});}else{ui.querySelector("#mpRef").textContent="تعذّر تشغيل التلاوة، تحقق من الاتصال";}};
+        var triedRetry=false,triedFallback=false;
+        mushafAudio.onerror=function(){
+          if(rec.ea&&!triedRetry){triedRetry=true;mushafAudio.src=mushafAudioUrl(rec,g,false)+"?r="+Date.now();mushafAudio.playbackRate=mushafPlay.speed;mushafAudio.play().catch(function(){});return;}
+          if(!triedFallback&&rec.ea){triedFallback=true;ui.querySelector("#mpAttr").textContent="التلاوة بصوت "+rec.name+" عبر Islamic Network";mushafAudio.src=mushafAudioUrl(rec,g,true);mushafAudio.playbackRate=mushafPlay.speed;mushafAudio.play().catch(function(){});return;}
+          ui.querySelector("#mpRef").textContent="تعذّر تشغيل التلاوة، تحقق من الاتصال";};
         mushafAudio.onended=function(){if(mushafPlay.repeat){mushafPlayAt(mushafPlay.idx);}else if(mushafPlay.idx+1<mushafPlay.queue.length){mushafPlayAt(mushafPlay.idx+1);}else{ui.querySelector("#mpToggle").textContent="▶ تشغيل";}};
         mushafAudio.src=mushafAudioUrl(rec,g,false);mushafAudio.playbackRate=mushafPlay.speed;
         mushafAudio.play().catch(function(){ui.querySelector("#mpToggle").textContent="▶ تشغيل";});

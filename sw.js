@@ -13,7 +13,7 @@
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v6';
+var CACHE = 'ightirab-v7';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
@@ -22,7 +22,9 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
       return Promise.all(['./', 'manifest.webmanifest', 'logo.jpg'].map(function (u) {
-        return cache.add(u).catch(function () {});
+        return fetch(new Request(u, { cache: 'reload' })).then(function (resp) {
+          if (resp && resp.status === 200) return cache.put(u, resp);
+        }).catch(function () {});
       }));
     }).catch(function () {})
   );
@@ -41,6 +43,9 @@ self.addEventListener('activate', function (event) {
           return caches.open(key).then(function (oldCache) {
             return oldCache.keys().then(function (reqs) {
               return Promise.all(reqs.map(function (req) {
+                var reqPath = '';
+                try { reqPath = new URL(req.url).pathname; } catch (e) {}
+                if (/\/(index\.html)?$/.test(reqPath)) return null;
                 return cache.match(req).then(function (hit) {
                   if (hit) return null;
                   return oldCache.match(req).then(function (resp) {
@@ -184,10 +189,10 @@ function staleWhileRevalidate(event, request, url) {
         if (resp && resp.status === 200) {
           var newTag = resp.headers.get('etag') || resp.headers.get('last-modified') || '';
           return cache.put(key, resp.clone()).then(function () {
-            if (cached && newTag && oldTag && newTag !== oldTag && /\.json$/i.test(url.pathname)) {
+            if (cached && newTag && oldTag && newTag !== oldTag && (/\.json$/i.test(url.pathname) || isNav)) {
               return self.clients.matchAll({ type: 'window' }).then(function (cs) {
                 cs.forEach(function (c) {
-                  c.postMessage({ type: 'ightirab-updated', path: url.pathname.split('/').pop() });
+                  c.postMessage({ type: 'ightirab-updated', path: isNav ? 'index.html' : url.pathname.split('/').pop() });
                 });
               }).then(function () { return resp; });
             }
@@ -285,7 +290,20 @@ self.addEventListener('fetch', function (event) {
     url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
     var isHero = /\/hero\.mp4$/i.test(url.pathname);
-    if (!isHero && url.searchParams.has('v')) return; /* «تحديث» bust: network only */
+    if (!isHero && url.searchParams.has('v')) {
+      if (request.mode === 'navigate') {
+        event.respondWith(fetch(request, { cache: 'no-cache' }).then(function (resp) {
+          if (resp && resp.status === 200) {
+            var copy = resp.clone();
+            event.waitUntil(caches.open(CACHE).then(function (cache) {
+              return cache.put(new Request(url.origin + url.pathname), copy);
+            }).catch(function () {}));
+          }
+          return resp;
+        }).catch(function () { return fetch(request); }));
+      }
+      return; /* «تحديث» bust: network only */
+    }
   } catch (e) {
     return;
   }
