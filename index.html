@@ -185,11 +185,36 @@
 
       /* doors — panoramic bands */
       .door-band{
+        --dg:#EFDBA4;
         position:relative; display:block; text-decoration:none; overflow:hidden; color:#F3EBD9;
         padding:clamp(2rem,6vw,3.4rem) clamp(1.3rem,5vw,3rem); margin-bottom:1.1rem;
-        transition:transform .35s ease;
+        -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+        transition:transform .35s ease, box-shadow .18s ease, filter .18s ease;
       }
       .door-band:hover{ transform:translateY(-3px); }
+      /* press glow: EXACT original dominant colour of each door (middle gradient stop), opacity/intensity only — no hue shift, no filter, no white mix */
+      .door-band::after{
+        content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0;
+        background:radial-gradient(ellipse 95% 140% at 50% 50%, color-mix(in srgb, var(--dg) 85%, transparent) 0%, color-mix(in srgb, var(--dg) 55%, transparent) 45%, transparent 80%);
+        transition:opacity .16s ease;
+      }
+      .door-band:active, .door-band.pressing{
+        z-index:3;
+        transform:translateY(-2px) scale(1.012);
+        box-shadow:
+          0 0 0 3px var(--dg),
+          0 0 34px 10px color-mix(in srgb, var(--dg) 100%, transparent),
+          0 0 80px 28px color-mix(in srgb, var(--dg) 85%, transparent),
+          0 0 170px 64px color-mix(in srgb, var(--dg) 60%, transparent),
+          0 0 260px 110px color-mix(in srgb, var(--dg) 40%, transparent),
+          inset 0 0 80px color-mix(in srgb, var(--dg) 70%, transparent);
+        transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+      }
+      .door-band:active::after, .door-band.pressing::after{ opacity:.9; }
+      .door-nathr{ --dg:#EFDBA4; } /* exact middle stop of #F5E7BE→#EFDBA4→#E3C887 */
+      .door-shiir{ --dg:#07406E; } /* exact middle stop of #062A42→#07406E→#0B5E74 */
+      .door-mawris{ --dg:#12634A; } /* exact middle stop of #0A3325→#12634A→#187A5B */
+      @media (prefers-reduced-motion:reduce){ .door-band, .door-band::after{ transition:none; } .door-band:active, .door-band.pressing{ transform:none; } }
       .door-band .db-in{ position:relative; z-index:2; max-width:640px; }
       .door-band h3{ font-family:var(--font-art); font-size:clamp(1.9rem,6.5vw,3rem); margin:0 0 .3rem; line-height:1.5; font-weight:700; }
       .door-band p{ margin:0 0 1rem; font-family:var(--font-lit); font-size:1.08rem; line-height:2; opacity:.92; }
@@ -4581,10 +4606,13 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       });
       /* atlas press glow: light a feeling box in its own colour while pressed */
       document.addEventListener("pointerdown", function(e){
-        var fb = (e.target && e.target.closest) ? e.target.closest("#feelCloud button") : null;
+        if (!e.target || !e.target.closest) return;
+        var fb = e.target.closest("#feelCloud button");
         if (fb) fb.classList.add("pressing");
+        var db = e.target.closest(".door-band[data-door]");
+        if (db && !e.target.closest(".adm-edit-btn")) db.classList.add("pressing");
       });
-      function clearPressing(){ document.querySelectorAll(".feel-cloud button.pressing").forEach(function(b){ b.classList.remove("pressing"); }); }
+      function clearPressing(){ document.querySelectorAll(".feel-cloud button.pressing, .door-band.pressing").forEach(function(b){ if (!b.hasAttribute("data-door-going")) b.classList.remove("pressing"); }); }
       document.addEventListener("pointerup", clearPressing);
       document.addEventListener("pointercancel", clearPressing);
       document.addEventListener("click", function(e){
@@ -4597,7 +4625,20 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           return;
         }
         var door = e.target.closest("[data-door]");
-        if (door){ e.preventDefault(); state.door = door.getAttribute("data-door"); state.ownOnly=false; state.topic="all"; state.author="all"; state.query=""; showView("library"); return; }
+        if (door){
+          e.preventDefault();
+          if (door.hasAttribute("data-door-going")) return;
+          door.setAttribute("data-door-going","1");
+          door.classList.add("pressing");
+          var goDoor = function(){
+            door.removeAttribute("data-door-going"); door.classList.remove("pressing");
+            state.door = door.getAttribute("data-door"); state.ownOnly=false; state.topic="all"; state.author="all"; state.query=""; showView("library");
+          };
+          /* hold briefly so the radiant press glow is clearly seen on touch before opening */
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) goDoor();
+          else setTimeout(goDoor, 380);
+          return;
+        }
         var tp = e.target.closest("[data-topic]");
         if (tp){
           var goTopic = function(){ state.topic = tp.getAttribute("data-topic"); state.door="all"; state.ownOnly=false; state.author="all"; state.query=""; showView("library"); };
