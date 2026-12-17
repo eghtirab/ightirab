@@ -1,10 +1,5 @@
 {
  "enabled": true,
  "cooldownHours": 24,
- "clip": {
-  "id": "wmxi4muli",
-  "url": "welcome/welcome-mxi4mr9q.mp3",
-  "title": "السكينة",
-  "updatedAt": "2026-12-10T22:26:42.918Z"
- }
+ "clip": null
 }
