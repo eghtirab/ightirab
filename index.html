@@ -7,7 +7,7 @@
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
     <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__igFresh=0;window.__igAdminData=0;try{var __igq=new URLSearchParams(location.search);if(__igq.has("v"))window.__igFresh=Date.now();if(localStorage.getItem("ightirab_gh_token")||location.hash==="#admin")window.__igAdminData=Date.now();}catch(e){}window.igJsonUrl=function(n){return window.__igFresh?n+"?v="+window.__igFresh:n;};window.igDataUrl=function(){return window.__igFresh?"data.json?v="+window.__igFresh:"data.json";};window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
-    <script>try{var __dlh=location.hash||"";window.__dlRoute=/[?&]dl=/.test(location.search)||/^#(t=\d+|door=[a-z]+|feel=.+|library|qalami|favorites|home|books|book=.+|anasheed|nash=.+|videos|video=.+|apps|app=.+|sky(=\d+)?|zad|zad-cat=.+|zad-item=.+|zad-theme=.+|zad-tasbeeh|zad-quran|page=\d+|surah=\d+|ayah=\d+:\d+)$/.test(__dlh);if(window.__dlRoute){document.documentElement.classList.add("dl-pending");setTimeout(function(){document.documentElement.classList.remove("dl-pending");},9000);}}catch(e){}</script>
+    <script>try{var __dlh=location.hash||"";window.__dlRoute=/[?&]dl=/.test(location.search)||/^#(t=\d+|door=[a-z]+|feel=.+|library|qalami|favorites|home|books|book=.+|anasheed|nash=.+|videos|video=.+|apps|app=.+|qalam|sky(=\d+)?|zad|zad-cat=.+|zad-item=.+|zad-theme=.+|zad-tasbeeh|zad-quran|page=\d+|surah=\d+|ayah=\d+:\d+)$/.test(__dlh);if(window.__dlRoute){document.documentElement.classList.add("dl-pending");setTimeout(function(){document.documentElement.classList.remove("dl-pending");},9000);}}catch(e){}</script>
     <style>html.dl-pending body>*{visibility:hidden!important}html.dl-pending body::after{content:"اغتراب ✦";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#041928;color:#F9BA26;font-family:'Aref Ruqaa',serif;font-size:2rem;z-index:9999}.dl-hit{outline:2px solid #F9BA26!important;outline-offset:3px;transition:outline-color .4s}</style>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="logo.jpg" />
@@ -806,6 +806,19 @@
       .apps-home-btn svg{ width:1.15em; height:1.15em; flex:none; color:#FFE9A8; }
       .apps-home-btn:hover{ border-color:#FFE9A8; filter:brightness(1.12) saturate(1.15); }
       .apps-home-btn:active{ transform:scale(.98); filter:brightness(1.18) saturate(1.2); }
+      /* ===== اكتب بالقلم ===== */
+      .qalam-home-btn{ background:linear-gradient(160deg,#8A5A12 0%,#5C3A08 38%,#123B4F 78%,#062636 100%); color:#FFF7E0; border:1px solid rgba(246,215,137,.8); box-shadow:0 10px 24px rgba(20,12,0,.55), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -10px 18px rgba(0,0,0,.35); padding:.55rem 1.15rem; font-size:.95rem; font-weight:700; min-height:0; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+      .qalam-home-btn svg{ width:1.15em; height:1.15em; flex:none; color:#FFE9A8; }
+      .qalam-home-btn:hover{ border-color:#FFE9A8; filter:brightness(1.12) saturate(1.12); }
+      .qalam-home-btn:active{ transform:scale(.98); filter:brightness(1.18) saturate(1.18); }
+      #view-qalam{ min-height:100svh; background:radial-gradient(90% 42% at 50% -4%, rgba(246,215,137,.14), transparent 60%), linear-gradient(180deg,#07131F 0%,#040B13 100%); }
+      .qalam-shell{ position:relative; padding-top:4.1rem; }
+      .qalam-frame{ display:block; width:100%; height:calc(100svh - 4.1rem); border:0; background:#07131F; }
+      .qalam-loading{ position:absolute; inset:4.1rem 0 0; display:flex; flex-direction:column; gap:.6rem; align-items:center; justify-content:center; color:#E8DCC0; font-family:var(--font-lit); font-size:1rem; pointer-events:none; transition:opacity .45s ease; }
+      .qalam-loading .qalam-pen{ font-size:1.7rem; color:#E9CD8A; animation:qalamDip 1.6s ease-in-out infinite; }
+      @keyframes qalamDip{ 0%,100%{ transform:translateY(0) rotate(-6deg);} 50%{ transform:translateY(7px) rotate(4deg);} }
+      .qalam-loading.done{ opacity:0; }
+      @media (max-width:820px){ .qalam-frame{ height:calc(100svh - 4.1rem - 3.9rem); } }
       #view-apps{ background:
         linear-gradient(115deg, transparent 42%, rgba(246,215,137,.16) 42.15%, transparent 42.4%),
         linear-gradient(63deg, transparent 68%, rgba(246,215,137,.10) 68.12%, transparent 68.35%),
@@ -2167,6 +2180,10 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M17.25 13.8l1.1 2.35 2.55.35-1.85 1.8.45 2.55-2.25-1.2-2.25 1.2.45-2.55-1.85-1.8 2.55-.35z"/></svg>
           تطبيقات اغتراب
         </button>
+        <button type="button" class="btn qalam-home-btn" data-nav="qalam" aria-label="اكتب بالقلم">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-4.6.4-9.4 3.2-12.3 7.4-1.9 2.8-3 6-3.4 9.3l-.2 1.7 1.7-.2c3.3-.4 6.5-1.5 9.3-3.4 4.2-2.9 7-7.7 7.4-12.3l.1-2.6z"/><path d="M4.5 20.5C7 15.8 11.4 11 16.8 7.2"/></svg>
+          اكتب بالقلم
+        </button>
       </div>
 
       <!-- closing -->
@@ -2313,6 +2330,13 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           <div class="apps-grid" id="appsGrid"><p class="apps-note">جارٍ تحميل التطبيقات…</p></div>
           <p class="apps-note">✦ اضغط «مشاركة» لنسخ رابط أيِّ تطبيقٍ وإهدائه لمن تحب ✦</p>
         </div>
+      </div>
+    </main>
+
+    <main class="view" id="view-qalam">
+      <div class="qalam-shell">
+        <div class="qalam-loading" id="qalamLoading"><span class="qalam-pen" aria-hidden="true">✒</span><span>جارٍ تجهيز المحبرة والقلم…</span></div>
+        <iframe class="qalam-frame" id="qalamFrame" title="اكتب بالقلم" allow="autoplay; clipboard-write; web-share" allowfullscreen></iframe>
       </div>
     </main>
 
@@ -4348,6 +4372,14 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         try { window.scrollTo(0, y || 0); } catch(e){}
         de.style.scrollBehavior = prev;
       }
+      /* اكتب بالقلم: the 9.6MB tool loads only on first opening the tab */
+      function loadQalam(){
+        var f = $("#qalamFrame"); if (!f || f.getAttribute("src")) return;
+        f.addEventListener("load", function(){
+          var l = $("#qalamLoading"); if (l){ l.classList.add("done"); setTimeout(function(){ l.remove(); }, 600); }
+        });
+        f.setAttribute("src", "qalam.html");
+      }
       function showViewCore(v, restoreY){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
         if (v==="qalami"){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=true; state.query=""; showViewCore("library"); return; }
@@ -4373,6 +4405,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           showViewCore.zadImmediate = false;
           if (v==="videos") loadVideos();
           if (v==="apps") loadApps();
+          if (v==="qalam") loadQalam();
           if (v==="favorites") renderFavorites();
           if (v==="admin") renderAdmin();
           observeRise();
@@ -4380,6 +4413,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if ((v==="zad"||v==="anasheed") && !showViewCore.decoded){ showViewCore.decoded = true;
           ["images/zad-ultra.webp","images/anasheed-ultra.webp"].forEach(function(src){ var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function(){}); }); }
         if (v==="apps") loadApps();
+        if (v==="qalam") loadQalam();
         if (v==="zad"){ showViewCore.zadImmediate = true; loadZad(); }
         if (restoring){
           /* Back: render + restore scroll in the SAME task, before the browser
@@ -10703,6 +10737,7 @@ document.addEventListener("click", function(e){
           return;
         }
         if (h === "#apps"){ showViewCore("apps"); updateBackBtn(); dlDone(); return; }
+        if (h === "#qalam"){ showViewCore("qalam"); updateBackBtn(); dlDone(); return; }
         if ((m = /^#app=(.+)$/.exec(h))){
           var aname = decodeURIComponent(m[1]);
           showViewCore("apps"); updateBackBtn();
@@ -10795,7 +10830,7 @@ document.addEventListener("click", function(e){
       /* keep the address bar pointing at what is on screen (replaceState:
          no extra history entries, internal back stack untouched) */
       var dlViewHash = { home: "#home", library: "#library", books: "#books",
-        anasheed: "#anasheed", videos: "#videos", apps: "#apps", zad: "#zad",
+        anasheed: "#anasheed", videos: "#videos", apps: "#apps", qalam: "#qalam", zad: "#zad",
         favorites: "#favorites" };
       var dlShowViewCore = showViewCore;
       showViewCore = function(v){
