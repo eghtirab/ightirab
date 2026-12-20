@@ -243,16 +243,24 @@
         border:35px solid transparent !important;
         border-image:url("daily-frame.jpg") 102 stretch !important;
         padding:1.8rem 1.65rem 1.65rem !important;
-        box-shadow:0 18px 44px rgba(2,10,16,.42), 0 0 34px 4px rgba(249,186,38,.34);
-        animation:dailyHalo 3.6s ease-in-out infinite !important;
-        transition:box-shadow .6s ease;
+        /* heartbeat halo lives OUTSIDE the card only: no inset glow, no ring,
+           no overlay — the gold/teal ornament colours stay true at all times */
+        box-shadow:0 18px 44px rgba(2,10,16,.42), 0 0 30px 3px rgba(249,186,38,.30);
+        animation:dailyHeartbeat 2.2s ease-in-out infinite !important;
       }
-      #dailyCard::before{ content:""; position:absolute; inset:-35px; z-index:3; pointer-events:none; border:none;
-        background:linear-gradient(115deg,transparent 42%,rgba(255,243,196,.13) 50%,transparent 58%);
-        background-size:260% 100%; animation:dailyEdgeSheen 4.6s linear infinite !important; }
+      /* travelling sheen removed: it washed over the frame and spoiled its colours */
+      #dailyCard::before{ display:none !important; }
+      /* lub-dub: strong beat, smaller echo beat, then rest — like a heartbeat */
+      @keyframes dailyHeartbeat{
+        0%,100%{ box-shadow:0 18px 44px rgba(2,10,16,.42), 0 0 30px 3px rgba(249,186,38,.30); }
+        12%{ box-shadow:0 18px 44px rgba(2,10,16,.42), 0 0 58px 10px rgba(249,186,38,.50); }
+        22%{ box-shadow:0 18px 44px rgba(2,10,16,.42), 0 0 38px 5px rgba(249,186,38,.36); }
+        32%{ box-shadow:0 18px 44px rgba(2,10,16,.42), 0 0 48px 8px rgba(249,186,38,.43); }
+        48%{ box-shadow:0 18px 44px rgba(2,10,16,.42), 0 0 30px 3px rgba(249,186,38,.30); }
+      }
       #dailyCard::after{ display:none !important; }
       #dailyCard .daily-orn{ display:none !important; }
-      @media (max-width:560px){ #dailyCard{ width:80%; border-width:26px !important; padding:1.45rem .85rem 1.3rem !important; } #dailyCard::before{ inset:-26px; } }
+      @media (max-width:560px){ #dailyCard{ width:80%; border-width:26px !important; padding:1.45rem .85rem 1.3rem !important; } }
 
       /* owner explicitly wants the daily ornaments to keep glowing */
       .daily-body{ font-family:var(--font-lit); font-size:clamp(1.02rem, 3.4vw, 1.34rem); line-height:2.15; text-align:center; white-space:pre-line; }
