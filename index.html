@@ -4093,14 +4093,14 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         var v = VIDEOS[i];
         var p = igParse(v.url);
         if (!p){ window.open(v.url, "_blank", "noopener"); return; }
-        var fr = $("#vidFrame"); if (fr) fr.src = p.embed;
+        var fr = $("#vidFrame"); if (fr){ try { fr.contentWindow.location.replace(p.embed); } catch(e){ fr.src = p.embed; } }
         var lk = $("#vidOpenIg"); if (lk) lk.href = v.url;
         var vsb = $("#vidShareBtn"); if (vsb){ vsb.setAttribute("data-dl-share", "#video=" + encodeURIComponent(v.id || "")); vsb.setAttribute("data-dl-title", v.title || "فيديو | اغتراب"); }
         var ov = $("#vidOverlay"); if (ov) ov.classList.add("open");
       }
       function closeVideo(){
         var ov = $("#vidOverlay"); if (ov) ov.classList.remove("open");
-        var fr = $("#vidFrame"); if (fr) fr.removeAttribute("src");
+        var fr = $("#vidFrame"); if (fr){ try { fr.contentWindow.location.replace("about:blank"); } catch(e){ fr.removeAttribute("src"); } }
       }
       function renderAdminVideos(){
         var box = $("#adminVidList"); if (!box) return;
@@ -4396,11 +4396,14 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       }
       /* اكتب بالقلم: the 9.6MB tool loads only on first opening the tab */
       function loadQalam(){
-        var f = $("#qalamFrame"); if (!f || f.getAttribute("src")) return;
+        var f = $("#qalamFrame"); if (!f || f.getAttribute("src") || f.dataset.igLoaded) return;
+        f.dataset.igLoaded = "1";
         f.addEventListener("load", function(){
           var l = $("#qalamLoading"); if (l){ l.classList.add("done"); setTimeout(function(){ l.remove(); }, 600); }
         });
-        f.setAttribute("src", "qalam.html");
+        /* location.replace: an iframe src assignment would add a joint
+           history entry and swallow one phone-back press */
+        try { f.contentWindow.location.replace("qalam.html"); } catch(e){ f.setAttribute("src", "qalam.html"); }
       }
       function showViewCore(v, restoreY){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
@@ -10710,7 +10713,9 @@ document.addEventListener("click", function(e){
       function dlBase(){ return location.origin + location.pathname; }
       function dlLink(hash){ return dlBase() + "?dl=" + encodeURIComponent(hash.slice(1)) + hash; } /* ?dl= survives apps that strip the #fragment */
       function dlSetHash(hash){
-        try { if (location.hash !== hash) history.replaceState(null, "", dlBase() + hash); } catch(e){}
+        /* preserve history.state: the phone-back module stores its place
+           descriptor there; replaceState(null) would erase it */
+        try { if (location.hash !== hash) history.replaceState(history.state, "", dlBase() + hash); } catch(e){}
       }
       function dlShare(title, text, hash){
         var url = dlLink(hash);
@@ -10922,10 +10927,381 @@ document.addEventListener("click", function(e){
       };
       window.addEventListener("hashchange", function(){
         if (location.hash === "#admin") return;
+        if (window.__igHistSuppressHash && Date.now() - window.__igHistSuppressHash < 1200) return;
         dlCold = true; dlRoute(); dlCold = false;
+        if (window.__igHistNav) window.__igHistNav();
       });
       dlRoute();
       dlCold = false;
+
+      /* ================= phone back button (زرّ رجوع الهاتف) =================
+         Every in-app step (view, reader, book, zad screen, sky, overlay)
+         pushes one real history entry carrying a descriptor of the place.
+         The phone/browser back button then walks those entries one step
+         at a time — closing overlays first, then the sky, then zad/admin
+         internal steps, then views with their exact scroll — and only
+         leaves the app from the true home root (depth 0). Forward walks
+         the same entries back. A cold deep link gets a synthetic parent
+         chain underneath (text -> its door -> home, ayah -> mushaf index
+         -> zad home -> home, ...) so back never exits immediately.
+         In-app back buttons route through history.back() so the two
+         stacks can never desync; closing an overlay by its own button
+         consumes its entry silently. */
+      var histDepth = 0, histReady = false, histRestoring = false;
+      var histSuppress = 0, histLastDesc = null, histPushTimer = null;
+      var histInitHash = location.hash || "";
+      function histModal(){
+        if (exploreOpen) return "explore";
+        if (document.querySelector("#cardOverlay.on")) return "card";
+        if (document.getElementById("zadAyahSheet")) return "ayah";
+        if (document.getElementById("zadEditor")) return "zadEditor";
+        if (typeof admSheetIsOpen === "function" && admSheetIsOpen()) return "admSheet";
+        if (document.querySelector("#vidOverlay.open")) return "video";
+        var wb = document.getElementById("wbOverlay");
+        if (wb && wb.classList.contains("on")) return "wordbook";
+        if (welBox) return "welcome";
+        var af = document.getElementById("adminFormCard");
+        if (state.view === "admin" && af && !af.hidden) return "admForm";
+        return null;
+      }
+      function histSkyOpen(){ return !!(window.IghtirabSky && IghtirabSky.isOpen && IghtirabSky.isOpen()); }
+      function histDesc(){
+        return { view: state.view, hash: location.hash || "", y: Math.round(window.scrollY || 0),
+          lib: { door: state.door, topic: state.topic, author: state.author, ownOnly: state.ownOnly, query: state.query },
+          zad: zadScreen ? { name: zadScreen.name, id: zadScreen.id, n: zadScreen.n, page: zadScreen.page, ayah: zadScreen.ayah, q: zadScreen.q } : null,
+          modal: histModal(), sky: histSkyOpen(),
+          admTab: (typeof admTab !== "undefined" ? admTab : null),
+          booksCat: (typeof booksCat !== "undefined" ? booksCat : null),
+          pdfPage: (typeof pdfPageNum !== "undefined" ? pdfPageNum : null) };
+      }
+      function histKey(d){
+        if (!d) return "";
+        return [d.view, d.hash, d.modal || "", d.sky ? "sky" : "",
+          d.zad ? d.zad.name + ":" + (d.zad.id || "") + ":" + (d.zad.n || "") : "",
+          d.lib ? d.lib.door + "/" + d.lib.topic + (d.lib.ownOnly ? "/own" : "") : "",
+          d.view === "admin" ? d.admTab : "", d.booksCat || ""].join("|");
+      }
+      function histSchedule(){
+        if (!histReady || histRestoring) return;
+        clearTimeout(histPushTimer);
+        histPushTimer = setTimeout(histPushNow, 70);
+      }
+      window.__igHistNav = function(){ /* manual hash edit: route settles async */
+        if (!histReady || histRestoring) return;
+        clearTimeout(histPushTimer);
+        histPushTimer = setTimeout(histPushNow, 600);
+      };
+      function histPushNow(){
+        if (!histReady || histRestoring) return;
+        var d = histDesc();
+        if (histLastDesc && histKey(d) === histKey(histLastDesc)) return;
+        histDepth++;
+        try { history.pushState({ ig: 1, d: histDepth, desc: d }, "", dlBase() + (d.hash || "")); } catch(e){}
+        histLastDesc = d;
+      }
+      function histConsumeModal(kind){
+        /* overlay closed by its own UI: silently consume its entry */
+        if (!histReady || histRestoring || histDepth <= 0) return;
+        if (!histLastDesc || histLastDesc.modal !== kind) return;
+        histSuppress++;
+        try { history.back(); } catch(e){ histSuppress--; }
+      }
+      function histCloseModal(kind){
+        if (kind === "card") closeCardStudio();
+        else if (kind === "video") closeVideo();
+        else if (kind === "ayah"){
+          var zs = document.getElementById("zadAyahSheet"); if (zs) zs.remove();
+          document.querySelectorAll(".zad-ayah.sel").forEach(function(x){ x.classList.remove("sel"); });
+        }
+        else if (kind === "zadEditor"){ var ze = document.getElementById("zadEditor"); if (ze) ze.remove(); }
+        else if (kind === "admSheet") admSheetClose(true);
+        else if (kind === "wordbook") closeWordBook();
+        else if (kind === "welcome") welBoxDismiss();
+        else if (kind === "admForm") closeTextForm();
+        else if (kind === "explore") histExploreCancel();
+      }
+      function histExploreCancel(){
+        /* phone back during the gold film: close it and stay where the
+           reader was — the skip button still proceeds to the library */
+        exploreDone = true;
+        var wrap = document.getElementById("exploreVideoWrap");
+        var vid = document.getElementById("exploreVideo");
+        if (vid){ try { vid.pause(); } catch(e){} }
+        exploreOpen = false;
+        document.body.classList.remove("explore-video-open");
+        if (wrap) wrap.classList.remove("on", "shown", "leaving", "playing"), wrap.hidden = true;
+        if (vid){ vid.removeAttribute("src"); try { vid.load(); } catch(e){} }
+      }
+      function histRestoreInner(d, dir){
+        if (!d) d = { view: "home", hash: "#home", y: 0 };
+        var wasRestoring = histRestoring, wasBusy = navBusy;
+        histRestoring = true; navBusy = true;
+        try {
+          if (!d.sky && histSkyOpen()){
+            var g = 0;
+            while (histSkyOpen() && g++ < 6){ if (!IghtirabSky.backStep()) break; }
+          }
+          var mk = histModal();
+          if (mk && mk !== d.modal) histCloseModal(mk);
+          if (dir === "fwd"){
+            if (d.view !== state.view){ navStack.push(snapshotPlace()); if (navStack.length > 30) navStack.shift(); }
+            if (d.view === "zad" && state.view === "zad" && d.zad && !zadSameScreen(zadScreen, d.zad)){
+              zadStack.push({ screen: zadScreen, y: window.scrollY || 0 });
+              if (zadStack.length > 30) zadStack.shift();
+            }
+          }
+          if (d.lib){ state.door = d.lib.door; state.topic = d.lib.topic; state.author = d.lib.author; state.ownOnly = d.lib.ownOnly; state.query = d.lib.query; }
+          var m, mushafPlace = false;
+          if (d.view === "reader" && (m = /^#t=(\d+)$/.exec(d.hash || "")) && byId(+m[1])){
+            openReader(+m[1]); scrollInstant(d.y || 0);
+          } else if (d.view === "bookreader" && (m = /^#book=(.+)$/.exec(d.hash || ""))){
+            openBook(decodeURIComponent(m[1])); scrollInstant(d.y || 0);
+            if (d.pdfPage && d.pdfPage > 1){
+              var wantPage = d.pdfPage, tries = 0;
+              var goPage = function(){
+                if (state.view !== "bookreader") return;
+                if (typeof pdfDoc !== "undefined" && pdfDoc){ if (pdfPageNum !== wantPage) pdfGo(wantPage - pdfPageNum); return; }
+                if (tries++ < 40) setTimeout(goPage, 250);
+              };
+              setTimeout(goPage, 400);
+            }
+          } else if (d.view === "zad"){
+            showViewCore("zad");
+            if (d.zad){
+              zadScreen = { name: d.zad.name, id: d.zad.id, n: d.zad.n, page: d.zad.page, ayah: d.zad.ayah, q: d.zad.q };
+              mushafPlace = (zadScreen.name === "surah" || zadScreen.name === "mushaf");
+              if (ZAD) zadRender();
+            }
+            if (!mushafPlace) scrollInstant(d.y || 0);
+          } else {
+            showViewCore(d.view || "home", d.y || 0);
+          }
+          if (d.booksCat && typeof booksCat !== "undefined"){ booksCat = d.booksCat; if (d.view === "books" && typeof renderBooks === "function") renderBooks(); }
+          if (d.view === "admin" && d.admTab && typeof admGoTab === "function") admGoTab(d.admTab, false);
+          if (d.sky && !histSkyOpen()){
+            loadSkyEngine().then(function(sky){ sky.open(); }).catch(function(){});
+          }
+          dlSetHash(d.hash || "");
+        } catch(e){}
+        navBusy = wasBusy; histRestoring = wasRestoring;
+        updateBackBtn();
+      }
+      function histBackStep(target){
+        histRestoring = true;
+        try {
+          if (exploreOpen){ histExploreCancel(); histRestoreInner(target, "back"); return; }
+          var mk = histModal();
+          if (mk){
+            histCloseModal(mk);
+            if (histKey(target) !== histKey(histDesc())) histRestoreInner(target, "back");
+            return;
+          }
+          if (histSkyOpen()){
+            IghtirabSky.backStep();
+            if (histSkyOpen()){
+              /* a star closed, the sky itself remains: stay, re-push */
+              histDepth++;
+              var d = histDesc();
+              try { history.pushState({ ig: 1, d: histDepth, desc: d }, "", dlBase() + (d.hash || "")); } catch(e){}
+              histLastDesc = d;
+              return;
+            }
+            histRestoreInner(target, "back");
+            return;
+          }
+          if (state.view === "admin" && typeof admBackStep === "function" && admBackStep()){
+            if (target && target.view !== "admin") histRestoreInner(target, "back");
+            else if (target) dlSetHash(target.hash || "");
+            return;
+          }
+          if (state.view === "zad" && target && target.view === "zad" && zadStack.length &&
+              target.zad && !zadSameScreen(zadScreen, target.zad)){
+            zadBackStep(); /* exact screen + scroll from the zad stack */
+            dlSetHash(target.hash || "");
+            return;
+          }
+          if (navStack.length && target && target.view !== state.view){
+            goBack(); /* exact place + scroll from the nav stack */
+            if (state.view !== target.view) histRestoreInner(target, "back");
+            else dlSetHash(target.hash || "");
+            return;
+          }
+          histRestoreInner(target, "back");
+        } finally {
+          histRestoring = false;
+          updateBackBtn();
+        }
+      }
+      window.addEventListener("popstate", function(e){
+        if (!histReady) return;
+        var st = e.state;
+        window.__igHistSuppressHash = Date.now();
+        if (histSuppress > 0){
+          histSuppress--;
+          if (st && st.ig){ histDepth = st.d; histLastDesc = st.desc; }
+          return;
+        }
+        if (!st || !st.ig) return;
+        var td = st.d;
+        if (td < histDepth){
+          var steps = histDepth - td;
+          histDepth = td;
+          for (var i = 0; i < steps; i++) histBackStep(st.desc);
+          histLastDesc = st.desc;
+        } else if (td > histDepth){
+          histDepth = td;
+          histRestoreInner(st.desc, "fwd");
+          histLastDesc = st.desc;
+        }
+      });
+      /* keep the current entry's scroll/page fresh for forward restore */
+      var histScrollT = null;
+      window.addEventListener("scroll", function(){
+        if (!histReady || histRestoring) return;
+        clearTimeout(histScrollT);
+        histScrollT = setTimeout(function(){
+          if (!histReady || histRestoring || !histLastDesc) return;
+          var d = histDesc();
+          if (histKey(d) !== histKey(histLastDesc)) return;
+          histLastDesc = d;
+          try { history.replaceState({ ig: 1, d: histDepth, desc: d }, "", dlBase() + (d.hash || "")); } catch(e){}
+        }, 350);
+      }, { passive: true });
+      /* overlay closed by its own button/backdrop/Escape: consume entry.
+         A different overlay replacing it pushes its own entry instead. */
+      var histModalObsT = null;
+      try {
+        new MutationObserver(function(){
+          if (!histReady || histRestoring || !histLastDesc || !histLastDesc.modal) return;
+          clearTimeout(histModalObsT);
+          histModalObsT = setTimeout(function(){
+            if (!histReady || histRestoring || !histLastDesc || !histLastDesc.modal) return;
+            var now = histModal();
+            if (now === histLastDesc.modal) return;
+            if (now) histSchedule();
+            else histConsumeModal(histLastDesc.modal);
+          }, 90);
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+      } catch(e){}
+      /* in-app back buttons go through history so stacks never desync */
+      document.addEventListener("click", function(e){
+        if (!histReady || histDepth <= 0 || !e.target.closest) return;
+        if (e.target.closest("#backBtn")){
+          if (typeof admSheetIsOpen === "function" && admSheetIsOpen()) return; /* existing handler closes it; observer consumes */
+          e.preventDefault(); e.stopPropagation();
+          history.back();
+          return;
+        }
+        if (e.target.closest("#readerBack") || e.target.closest(".zad-back")){
+          e.preventDefault(); e.stopPropagation();
+          history.back();
+        }
+      }, true);
+      /* every navigation entry point schedules one history step
+         (coalesced: openReader+showView in one tap = one entry) */
+      (function(){ var o = showView; showView = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = zadGo; zadGo = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = openReader; openReader = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = openBook; openBook = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = openVideo; openVideo = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = openCardStudio; openCardStudio = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = zadAyahSheet; zadAyahSheet = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = zadEditor; zadEditor = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = admSheetOpen; admSheetOpen = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = openWordBook; openWordBook = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = exploreStart; exploreStart = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = admGoTab; admGoTab = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = openTextForm; openTextForm = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = welShowBox; welShowBox = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ var o = renderBooks; renderBooks = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){
+        var origLoadSky = loadSkyEngine;
+        loadSkyEngine = function(){
+          return origLoadSky.apply(null, arguments).then(function(sky){
+            if (sky && !sky.__igHistWrapped){
+              sky.__igHistWrapped = true;
+              var origOpen = sky.open;
+              sky.open = function(){ var r = origOpen.apply(sky, arguments); histSchedule(); return r; };
+            }
+            return sky;
+          });
+        };
+        var origPdfGo = pdfGo;
+        pdfGo = function(){ var r = origPdfGo.apply(null, arguments); window.dispatchEvent(new Event("scroll")); return r; };
+      })();
+      /* cold deep link: synthetic parent chain under the landing place */
+      function histMk(view, hash, zadName, lib){
+        return { view: view, hash: hash, y: 0,
+          lib: lib || { door: "all", topic: "all", author: "all", ownOnly: false, query: "" },
+          zad: zadName ? { name: zadName } : { name: "home" },
+          modal: null, sky: false, admTab: null, pdfPage: null };
+      }
+      function histParentChain(hash){
+        var home = histMk("home", "#home");
+        var zadHome = histMk("zad", "#zad", "home");
+        var m;
+        if (!hash || hash === "#" || hash === "#home" || hash === "#admin") return [];
+        if ((m = /^#t=(\d+)$/.exec(hash))){
+          var t = byId(+m[1]);
+          var door = t ? t.door : "all";
+          return [home, histMk("library", t ? "#door=" + door : "#library", null,
+            { door: door, topic: "all", author: "all", ownOnly: false, query: "" })];
+        }
+        if (/^#(door=|feel=|library|qalami|favorites|books|anasheed|videos|apps|qalam|zad|sky)$/.test(hash)) return [home];
+        if (/^#book=/.test(hash)) return [home, histMk("books", "#books")];
+        if (/^#nash=/.test(hash)) return [home, histMk("anasheed", "#anasheed")];
+        if (/^#video=/.test(hash)) return [home, histMk("videos", "#videos")];
+        if (/^#app=/.test(hash)) return [home, histMk("apps", "#apps")];
+        if (/^#zad-cat=/.test(hash)) return [home, zadHome, histMk("zad", "#zad", "cats")];
+        if (/^#zad-theme=/.test(hash)) return [home, zadHome, histMk("zad", "#zad", "themes")];
+        if ((m = /^#zad-item=(.+)$/.exec(hash))){
+          var chain = [home, zadHome, histMk("zad", "#zad", "cats")];
+          var it = (typeof zadItem === "function" && ZAD) ? zadItem(decodeURIComponent(m[1])) : null;
+          if (it){
+            var cat = histMk("zad", "#zad-cat=" + encodeURIComponent(it.c), "cat");
+            cat.zad.id = String(it.c);
+            chain.push(cat);
+          }
+          return chain;
+        }
+        if (/^#(zad-tasbeeh|zad-quran)$/.test(hash)) return [home, zadHome];
+        if (/^#(surah|ayah|page)=/.test(hash)) return [home, zadHome, histMk("zad", "#zad-quran", "quran")];
+        if (/^#sky=\d+$/.test(hash)){
+          var sky = histMk("home", "#sky"); sky.sky = true;
+          return [home, sky];
+        }
+        return [home];
+      }
+      function histInit(){
+        if (histReady) return;
+        var d = histDesc();
+        var chain = histParentChain(histInitHash);
+        try {
+          if (chain.length){
+            history.replaceState({ ig: 1, d: 0, desc: chain[0] }, "", dlBase() + (chain[0].hash || ""));
+            for (var i = 1; i < chain.length; i++)
+              history.pushState({ ig: 1, d: i, desc: chain[i] }, "", dlBase() + (chain[i].hash || ""));
+            histDepth = chain.length;
+            history.pushState({ ig: 1, d: histDepth, desc: d }, "", dlBase() + (d.hash || ""));
+          } else {
+            histDepth = 0;
+            history.replaceState({ ig: 1, d: 0, desc: d }, "", dlBase() + (d.hash || ""));
+          }
+        } catch(e){}
+        histLastDesc = d;
+        histReady = true;
+        if (d.modal) histSchedule(); /* welcome box already up: back dismisses it */
+      }
+      (function(){
+        var tries = 0;
+        var wait = function(){
+          tries++;
+          var pending = document.documentElement.classList.contains("dl-pending");
+          if ((!pending && tries > 2) || tries > 40){ histInit(); return; }
+          setTimeout(wait, 150);
+        };
+        setTimeout(wait, 150);
+      })();
 
       })();
 </script>
