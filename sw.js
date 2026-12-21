@@ -13,7 +13,7 @@
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v15';
+var CACHE = 'ightirab-v16';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
@@ -22,6 +22,14 @@ self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
       return Promise.all(['./', 'manifest.webmanifest', 'logo.jpg'].map(function (u) {
+        if (u !== './') {
+          return caches.match(u).then(function (hit) {
+            if (hit) return cache.put(u, hit);
+            return fetch(new Request(u, { cache: 'reload' })).then(function (resp) {
+              if (resp && resp.status === 200) return cache.put(u, resp);
+            });
+          }).catch(function () {});
+        }
         return fetch(new Request(u, { cache: 'reload' })).then(function (resp) {
           if (resp && resp.status === 200) return cache.put(u, resp);
         }).catch(function () {});
@@ -31,6 +39,7 @@ self.addEventListener('install', function (event) {
 });
 
 self.addEventListener('activate', function (event) {
+  event.waitUntil(self.clients.claim());
   event.waitUntil(
     caches.keys().then(function (keys) {
       /* Migrate entries from older app caches into the new one so a version
@@ -61,8 +70,6 @@ self.addEventListener('activate', function (event) {
           return (key === CACHE || key === BOOK_CACHE) ? null : caches.delete(key);
         }));
       });
-    }).then(function () {
-      return self.clients.claim();
     })
   );
 });
@@ -98,6 +105,118 @@ var MEDIA_TTL = 24 * 3600 * 1000;      /* images/js: refresh at most daily */
 var HERO_TTL = 7 * 24 * 3600 * 1000;   /* hero video: weekly at most */
 var JSON_REVALIDATE_AFTER = 60 * 1000; /* pages/JSON: skip bg refresh if <1min old */
 
+/* Conditional revalidation using the cached copy's own ETag/Last-Modified,
+   so a refresh is a tiny 304 even if the browser HTTP cache was evicted
+   (previously a full re-download of e.g. qalam.html / sky6.js). On 304 the
+   cached entry's Date is refreshed so TTLs restart. */
+function revalidate(request, cached) {
+  var headers = {};
+  try {
+    var et = cached.headers.get('etag');
+    var lm = cached.headers.get('last-modified');
+    if (et) headers['If-None-Match'] = et;
+    else if (lm) headers['If-Modified-Since'] = lm;
+  } catch (e) {}
+  return fetch(request.url, { cache: 'no-cache', headers: headers });
+}
+function touchCache(key, cached) {
+  try {
+    var headers = new Headers(cached.headers);
+    headers.set('date', new Date().toUTCString());
+    return caches.open(CACHE).then(function (cache) {
+      return cache.put(key, new Response(cached.clone().body, {
+        status: cached.status, statusText: cached.statusText, headers: headers
+      }));
+    }).catch(function () {});
+  } catch (e) { return Promise.resolve(); }
+}
+/* Mark cache-served page/JSON responses so the page can skip re-reading and
+   re-parsing a body it already has; a changed file still arrives via the
+   background refresh + ightirab-updated message. */
+function markCached(resp) {
+  try {
+    var headers = new Headers(resp.headers);
+    headers.set('x-ightirab-cached', '1');
+    return new Response(resp.clone().body, {
+      status: resp.status, statusText: resp.statusText, headers: headers
+    });
+  } catch (e) { return resp; }
+}
+var sliceMemo = {};
+function sliceResponse(cached, range) {
+  var memoKey = (cached.headers.get('etag') || '') + ':' + (cached.headers.get('content-length') || '');
+  if (!sliceMemo[memoKey]) sliceMemo[memoKey] = cached.clone().arrayBuffer();
+  return sliceMemo[memoKey].then(function (buf) {
+    var total = buf.byteLength, a = 0, b = total - 1;
+    var m = /bytes=(\d*)-(\d*)/.exec(range || '');
+    if (m) {
+      if (m[1] === '' && m[2] !== '') { a = Math.max(0, total - parseInt(m[2], 10)); }
+      else { a = parseInt(m[1] || '0', 10); if (m[2] !== '') b = Math.min(b, parseInt(m[2], 10)); }
+    }
+    if (a > b || a >= total) {
+      return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + total } });
+    }
+    var headers = new Headers();
+    headers.set('Content-Type', cached.headers.get('content-type') || 'application/octet-stream');
+    headers.set('Accept-Ranges', 'bytes');
+    headers.set('Content-Length', String(b - a + 1));
+    headers.set('Content-Range', 'bytes ' + a + '-' + b + '/' + total);
+    return new Response(buf.slice(a, b + 1), { status: 206, statusText: 'Partial Content', headers: headers });
+  });
+}
+var CHUNK_LIMIT = 260;
+function trimChunks(cache) {
+  return cache.keys().then(function (keys) {
+    var chunks = keys.filter(function (k) { return k.url.indexOf('__chunk=') > -1; });
+    var excess = chunks.length - CHUNK_LIMIT;
+    if (excess <= 0) return null;
+    return Promise.all(chunks.slice(0, excess).map(function (k) { return cache.delete(k); }));
+  }).catch(function () {});
+}
+/* Range playback (hero/explore video, nasheeds, feeling/sky audio): the
+   chunks the player actually fetched are stored, so repeat plays serve
+   from device instead of re-streaming megabytes. Nothing is fetched
+   before the reader's own playback requests it. */
+function rangeFetch(event, request, url, fullKey) {
+  var range = request.headers.get('range');
+  return caches.open(CACHE).then(function (cache) {
+    /* exact match only: ignoreSearch would also match a stored __chunk entry */
+    return cache.match(fullKey).then(function (full) {
+      if (full) return sliceResponse(full, range);
+      var chunkKey = new Request(url.origin + url.pathname + '?__chunk=' + encodeURIComponent(range));
+      return cache.match(chunkKey).then(function (chunk) {
+        if (chunk) {
+          return chunk.arrayBuffer().then(function (buf) {
+            var headers = new Headers();
+            headers.set('Content-Type', chunk.headers.get('content-type') || 'application/octet-stream');
+            headers.set('Accept-Ranges', 'bytes');
+            headers.set('Content-Length', String(buf.byteLength));
+            var cr = chunk.headers.get('X-Content-Range');
+            if (cr) headers.set('Content-Range', cr);
+            return new Response(buf, { status: 206, statusText: 'Partial Content', headers: headers });
+          });
+        }
+        return fetch(request).then(function (resp) {
+          if (resp && resp.status === 206) {
+            var cr2 = resp.headers.get('Content-Range');
+            var ct = resp.headers.get('content-type');
+            var store = resp.clone().arrayBuffer().then(function (buf) {
+              var h = new Headers();
+              if (ct) h.set('Content-Type', ct);
+              if (cr2) h.set('X-Content-Range', cr2);
+              return cache.put(chunkKey, new Response(buf, { status: 200, headers: h }));
+            }).then(function () { return trimChunks(cache); }).catch(function () {});
+            event.waitUntil(store);
+          } else if (resp && resp.status === 200) {
+            event.waitUntil(cachePut(fullKey, resp.clone()));
+          }
+          return resp;
+        });
+      });
+    });
+  });
+}
+
 function cachePut(request, response) {
   return caches.open(CACHE).then(function (cache) {
     return cache.put(request, response);
@@ -113,20 +232,19 @@ function heroFetch(event, request, url) {
   var key = new Request(url.origin + url.pathname);
   var hasRange = request.headers.has('range');
   return caches.open(CACHE).then(function (cache) {
-    return cache.match(key, { ignoreSearch: true }).then(function (cached) {
+    return cache.match(key).then(function (cached) {
       if (cached) {
         if (cacheAgeMs(cached) > HERO_TTL) {
-          var refresh = fetch(request).then(function (resp) {
-            if (resp && resp.status === 200) {
-              return cachePut(key, resp.clone());
-            }
+          var refresh = revalidate(key, cached).then(function (resp) {
+            if (resp && resp.status === 200) return cachePut(key, resp.clone());
+            if (resp && resp.status === 304) return touchCache(key, cached);
           }).catch(function () {});
           event.waitUntil(refresh);
         }
-        return cached;
+        return hasRange ? sliceResponse(cached, request.headers.get('range')) : cached;
       }
       if (hasRange) {
-        return fetch(request);
+        return rangeFetch(event, request, url, key);
       }
       return fetch(request).then(function (resp) {
         if (resp && resp.status === 200) {
@@ -143,23 +261,22 @@ function heroFetch(event, request, url) {
    responses. Range requests are never cached (a 206 is partial); with no
    cache entry they pass straight through, with one the full cached response
    is returned. */
-function mediaFetch(event, request) {
+function mediaFetch(event, request, url) {
   var hasRange = request.headers.has('range');
   return caches.open(CACHE).then(function (cache) {
     return cache.match(request).then(function (cached) {
       if (cached) {
         if (cacheAgeMs(cached) > MEDIA_TTL) {
-          var refresh = fetch(request).then(function (resp) {
-            if (resp && resp.status === 200) {
-              return cachePut(request, resp.clone());
-            }
+          var refresh = revalidate(request, cached).then(function (resp) {
+            if (resp && resp.status === 200) return cachePut(request, resp.clone());
+            if (resp && resp.status === 304) return touchCache(request, cached);
           }).catch(function () {});
           event.waitUntil(refresh);
         }
-        return cached;
+        return hasRange ? sliceResponse(cached, request.headers.get('range')) : cached;
       }
       if (hasRange) {
-        return fetch(request);
+        return rangeFetch(event, request, url, new Request(url.origin + url.pathname));
       }
       return fetch(request).then(function (resp) {
         if (resp && resp.status === 200) {
@@ -183,9 +300,12 @@ function staleWhileRevalidate(event, request, url) {
   var key = isNav ? new Request(url.origin + url.pathname) : request;
   return caches.open(CACHE).then(function (cache) {
     return cache.match(key, { ignoreSearch: isNav }).then(function (cached) {
-      if (cached && cacheAgeMs(cached) < JSON_REVALIDATE_AFTER) return cached;
+      if (cached && cacheAgeMs(cached) < JSON_REVALIDATE_AFTER) return markCached(cached);
       var oldTag = cached ? (cached.headers.get('etag') || cached.headers.get('last-modified') || '') : '';
-      var refresh = fetch(request, { cache: 'no-cache' }).then(function (resp) {
+      var refresh = (cached ? revalidate(request, cached) : fetch(request, { cache: 'no-cache' })).then(function (resp) {
+        if (resp && resp.status === 304 && cached) {
+          return touchCache(key, cached).then(function () { return cached; });
+        }
         if (resp && resp.status === 200) {
           var newTag = resp.headers.get('etag') || resp.headers.get('last-modified') || '';
           return cache.put(key, resp.clone()).then(function () {
@@ -203,7 +323,7 @@ function staleWhileRevalidate(event, request, url) {
       });
       if (cached) {
         event.waitUntil(refresh.catch(function () {}));
-        return cached;
+        return markCached(cached);
       }
       return refresh.catch(function () { return fetch(request); });
     });
@@ -277,7 +397,7 @@ function handleFetch(event, request, url) {
     return heroFetch(event, request, url);
   }
   if (MEDIA_RE.test(url.pathname)) {
-    return mediaFetch(event, request);
+    return mediaFetch(event, request, url);
   }
   return staleWhileRevalidate(event, request, url);
 }
