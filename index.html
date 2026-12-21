@@ -8908,6 +8908,10 @@ document.addEventListener("click", function(e){
             var host = document.getElementById("zadCatsMore");
             if (!host || !rest.length) return;
             host.insertAdjacentHTML("beforebegin", rest.splice(0, 48).join(""));
+            /* Rows inserted after the initial zadBind() have no click
+               handler unless bound now — without this, every door past
+               the first 48 in فهرس الأذكار was a dead tap. */
+            zadBind(box);
             if (rest.length) requestAnimationFrame(step);
             else host.remove();
           };
@@ -10509,6 +10513,9 @@ document.addEventListener("click", function(e){
         var search = document.getElementById("zadSearch");
         if (search) search.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); zadGo({ name: "search", q: search.value }); } });
         box.querySelectorAll("[data-zad-go]").forEach(function(el){
+          if (el.__zadGoBound) return;
+          el.__zadGoBound = true;
+          if (el.tagName !== "BUTTON") el.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); } });
           if (el.getAttribute("data-zad-go") === "surah"){
             var warm = function(){
               try { mushafFetch(zadSurahPage(el.getAttribute("data-zad-id"))).catch(function(){}); } catch(err){}
@@ -10622,13 +10629,13 @@ document.addEventListener("click", function(e){
           if (zadTas.vibrate && navigator.vibrate) navigator.vibrate(25);
         });
         if (document.getElementById("zadMisbaha")) zadMisInit();
-        box.querySelectorAll("[data-zad-edit]").forEach(function(el){
+        box.querySelectorAll("[data-zad-edit]").forEach(function(el){ if (el.__zadAdmBound) return; el.__zadAdmBound = true;
           el.addEventListener("click", function(e){ e.stopPropagation(); zadEditor(el.getAttribute("data-zad-edit"), el.getAttribute("data-zad-id")); });
         });
-        box.querySelectorAll("[data-zad-add]").forEach(function(el){
+        box.querySelectorAll("[data-zad-add]").forEach(function(el){ if (el.__zadAdmBound) return; el.__zadAdmBound = true;
           el.addEventListener("click", function(){ zadEditor(el.getAttribute("data-zad-add"), null, el.getAttribute("data-zad-id")); });
         });
-        box.querySelectorAll("[data-zad-del]").forEach(function(el){
+        box.querySelectorAll("[data-zad-del]").forEach(function(el){ if (el.__zadAdmBound) return; el.__zadAdmBound = true;
           el.addEventListener("click", function(e){
             e.stopPropagation();
             if (!el.dataset.arm){ el.dataset.arm = "1"; el.textContent = "تأكيد الحذف؟"; setTimeout(function(){ el.dataset.arm=""; el.textContent="حذف"; }, 3500); return; }
