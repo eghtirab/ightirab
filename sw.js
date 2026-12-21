@@ -13,7 +13,7 @@
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v20';
+var CACHE = 'ightirab-v21';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
@@ -241,17 +241,22 @@ function heroFetch(event, request, url) {
           }).catch(function () {});
           event.waitUntil(refresh);
         }
-        return hasRange ? sliceResponse(cached, request.headers.get('range')) : cached;
+        /* Serve the full cached file as-is (200) even for Range requests:
+           slicing read the whole 3.1MB into memory and copied it on every
+           open/loop, which chopped playback. A 200 answer to a Range
+           request is valid; the player keeps the whole resource and the
+           8s loop seek stays local. */
+        return cached;
       }
-      if (hasRange) {
-        return rangeFetch(event, request, url, key);
-      }
-      return fetch(request).then(function (resp) {
+      /* No full copy yet: fetch the whole file once (hero preloads fully
+         anyway), store it under the plain key, and hand the player the
+         full response — no chunk copies. */
+      return fetch(key).then(function (resp) {
         if (resp && resp.status === 200) {
-          cachePut(key, resp.clone());
+          event.waitUntil(cachePut(key, resp.clone()));
         }
         return resp;
-      });
+      }).catch(function () { return fetch(request); });
     });
   });
 }
