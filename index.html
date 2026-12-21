@@ -17,7 +17,7 @@
     <title>اغتراب | EGHTIRAB</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       * { box-sizing: border-box; }
@@ -2150,7 +2150,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       <section class="blk" id="skySec" style="padding-top:1rem" aria-label="سماء اغتراب">
         <div class="wrap">
           <button type="button" class="sky-entry rise" id="skyEntryBtn" aria-label="سماء اغتراب — ادخل السماء" style="padding:0;border:none;background:none">
-            <img src="sky-cover.webp" alt="سماء اغتراب — كل نص نجمة وكل شعور كوكب" style="display:block;width:100%;height:auto;border-radius:26px" loading="lazy">
+            <img src="sky-cover.webp" alt="سماء اغتراب — كل نص نجمة وكل شعور كوكب" style="display:block;width:100%;height:auto;border-radius:26px" loading="lazy" decoding="async" fetchpriority="low">
           </button>
         </div>
       </section>
@@ -2996,7 +2996,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         return '<article class="tcard'+(feat?' feat-card':'')+'">'
           + '<div><span class="door-tag">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
           + (t.own ? '<span class="own-badge">بقلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
-          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
+          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" decoding="async" />' : '')
           + '<h3>'+esc(t.title)+'</h3>'
           + '<p class="ex">'+esc(excerpt(t, feat?340:170))+'</p>'
           + '<div class="meta">'+(dispAuthor(t)?'<span>'+esc(dispAuthor(t))+'</span><span>·</span>':'')+'<span>'+fmtDate(t.date)+'</span></div>'
@@ -3107,7 +3107,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         return '<article class="tcard th-'+t.door+'">'
           + '<div><span class="door-tag">'+esc(DOORS[t.door].name)+' · '+esc(t.type)+'</span> '
           + (t.own ? '<span class="own-badge">بقلمي</span>' : '') + ' ' + demoChip(t) + '</div>'
-          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" />' : '')
+          + (t.image ? '<img class="tcard-img" src="'+esc(t.image)+'" alt="" loading="lazy" decoding="async" />' : '')
           + '<h3>'+hlText(t.title, q)+'</h3>'
           + '<p class="ex">'+hlText(excerpt(t, 170), q)+'</p>'
           + '<div class="meta">'+(dispAuthor(t)?'<span>'+esc(dispAuthor(t))+'</span><span>·</span>':'')+'<span>'+fmtDate(t.date)+'</span></div>'
@@ -3349,7 +3349,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           });
       }
       function bookCardHTML(b){
-        var cover = b.cover ? '<img src="' + esc(b.cover) + '" alt="" loading="lazy" />' : '<span class="bk-fallback">✦</span>';
+        var cover = b.cover ? '<img src="' + esc(b.cover) + '" alt="" loading="lazy" decoding="async" />' : '<span class="bk-fallback">✦</span>';
         return '<article class="book-card"><div class="book-cover">' + cover + '</div><div class="book-info"><h3>' + esc(b.title) + '</h3>'
           + (b.author ? '<div class="book-author">' + esc(b.author) + '</div>' : '')
           + (b.desc ? '<p class="book-desc">' + esc(b.desc) + '</p>' : '')
@@ -3364,7 +3364,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         if (!withCovers.length) return;
         bandDone = true;
         wrap.innerHTML = withCovers.map(function(b){
-          return '<a class="band-book" href="#" data-nav="books" aria-label="'+esc(b.title)+'"><img src="'+esc(b.cover)+'" alt="" loading="lazy" /><span>'+esc(b.title)+'</span></a>';
+          return '<a class="band-book" href="#" data-nav="books" aria-label="'+esc(b.title)+'"><img src="'+esc(b.cover)+'" alt="" loading="lazy" decoding="async" /><span>'+esc(b.title)+'</span></a>';
         }).join("");
         var shelf = $("#bandShelf"); if (shelf) shelf.hidden = false;
       }
@@ -3812,7 +3812,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       function nashCardHTML(n, i){
         var a = nashAudio();
         var cur = i === nashIdx, playing = cur && a && !a.paused;
-        var cover = n.cover ? '<img src="' + esc(n.cover) + '" alt="" loading="lazy" />' : '<span class="nash-fallback">' + NASH_MOON + '</span>';
+        var cover = n.cover ? '<img src="' + esc(n.cover) + '" alt="" loading="lazy" decoding="async" />' : '<span class="nash-fallback">' + NASH_MOON + '</span>';
         var ico = playing
           ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
           : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
@@ -4048,7 +4048,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       }
       function vidCardHTML(v, i){
         var inner = v.cover
-          ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy" />'
+          ? '<img src="' + esc(v.cover) + '" alt="" loading="lazy" decoding="async" />'
           : '<span class="vid-glyph">' + IG_GLYPH + '</span>';
         return '<button type="button" class="vid-card" data-vidplay="' + i + '" aria-label="' + esc(v.title) + '">'
           + '<span class="vid-ring"><span class="vid-circle">' + inner
@@ -4219,7 +4219,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       function appCardStyle(a){ var c=appColorOf(a); return ' style="border-color:'+appRgba(c,.75)+';box-shadow:0 18px 38px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,233,168,.28),inset 0 0 46px '+appRgba(c,.38)+',0 0 22px '+appRgba(c,.22)+'"'; }
       function appIconHtml(a){
         var ic = String(a.icon || "✦");
-        if (/^(https?:|\/|images\/|apps-icons\/|logo\.jpg|data:image|blob:)/.test(ic) || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(ic)){ var isSvg=/\.svg(\?|$)/i.test(ic)||(/^blob:/.test(ic)&&typeof appIconFile!=="undefined"&&appIconFile&&(/svg/i.test(appIconFile.type||"")||/\.svg$/i.test(appIconFile.name||""))); return '<img'+(isSvg?' class="app-ic-svg"':'')+' src="' + esc(ic) + '" alt="" loading="lazy">'; }
+        if (/^(https?:|\/|images\/|apps-icons\/|logo\.jpg|data:image|blob:)/.test(ic) || /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(ic)){ var isSvg=/\.svg(\?|$)/i.test(ic)||(/^blob:/.test(ic)&&typeof appIconFile!=="undefined"&&appIconFile&&(/svg/i.test(appIconFile.type||"")||/\.svg$/i.test(appIconFile.name||""))); return '<img'+(isSvg?' class="app-ic-svg"':'')+' src="' + esc(ic) + '" alt="" loading="lazy" decoding="async">'; }
         return '<span class="app-emoji">' + esc(ic) + '</span>';
       }
       function appPreviewRender(){
@@ -4410,8 +4410,8 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (v==="admin") renderAdmin();
           observeRise();
         };
-        if ((v==="zad"||v==="anasheed") && !showViewCore.decoded){ showViewCore.decoded = true;
-          ["images/zad-ultra.webp","images/anasheed-ultra.webp"].forEach(function(src){ var im = new Image(); im.src = src; if (im.decode) im.decode().catch(function(){}); }); }
+        if ((v==="zad"||v==="anasheed")){
+          var im = new Image(); im.src = (v==="zad" ? "images/zad-ultra.webp" : "images/anasheed-ultra.webp"); if (im.decode) im.decode().catch(function(){}); }
         if (v==="apps") loadApps();
         if (v==="qalam") loadQalam();
         if (v==="zad"){ showViewCore.zadImmediate = true; loadZad(); }
@@ -4785,7 +4785,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       $$("[data-suggest]").forEach(function(ch){ ch.addEventListener("click", function(){ var inp = $("#homeSearchInput"); inp.value = ch.getAttribute("data-suggest"); runHomeSearch(inp.value); }); });
       var homeSearchDeb;
       $("#homeSearchInput").addEventListener("input", function(e){ clearTimeout(homeSearchDeb); homeSearchDeb = setTimeout(function(){ runHomeSearch(e.target.value); }, 350); });
-      $("#libSearch").addEventListener("input", function(e){ state.query = e.target.value; renderLibrarySoft(); });
+      var libSearchDeb; $("#libSearch").addEventListener("input", function(e){ state.query = e.target.value; clearTimeout(libSearchDeb); libSearchDeb = setTimeout(renderLibrarySoft, 150); });
       $("#libAuthor").addEventListener("change", function(e){ state.author = e.target.value; state.ownOnly = false; renderLibrary(); });
       $("#libTopic").addEventListener("change", function(e){ state.topic = e.target.value; state.ownOnly = false; renderLibrary(); });
       $("#ownToggle").addEventListener("click", function(){ state.ownOnly = !state.ownOnly; renderLibrary(); });
@@ -5780,7 +5780,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
         }).join("") || '<p class="hint">لا نصوص مطابقة — جرّب كلمة أخرى أو بابًا آخر.</p>';
         $("#admMore").hidden = list.length <= admShown;
         var si = $("#admSearch");
-        if (si && !si._bound){ si._bound = true; si.addEventListener("input", function(){ admQuery = si.value; admShown = 60; renderAdminTexts(); }); }
+        if (si && !si._bound){ si._bound = true; si.addEventListener("input", function(){ admQuery = si.value; admShown = 60; clearTimeout(si._deb); si._deb = setTimeout(renderAdminTexts, 150); }); }
       }
       (function(){
         var hv = document.querySelector(".bgimg video");
@@ -6622,7 +6622,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
          Signatures guard admin publishing against overwriting a newer copy. */
       function igSig(str){ var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return str.length + ":" + (h >>> 0); }
       function igCacheRead(key){ try { return localStorage.getItem(key) || ""; } catch(e){ return ""; } }
-      function igCacheWrite(key, val){ try { localStorage.setItem(key, val); } catch(e){ try { localStorage.removeItem(key); } catch(e2){} } }
+      function igCacheWrite(key, val){ try { localStorage.setItem(key, val); try { localStorage.setItem(key + "_sig", igSig(val)); } catch(e3){} } catch(e){ try { localStorage.removeItem(key); localStorage.removeItem(key + "_sig"); } catch(e2){} } }
       var __igDataSig = "", __igDataPrevSig = "", __igDataPublishAt = 0;
       var __igZadSig = "", __igZadPrevSig = "", __igZadPublishAt = 0;
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
@@ -6633,7 +6633,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       var __igCachedData = igCacheRead("ightirab_data_cache_v1");
       if (__igCachedData){
         try { var __cd = JSON.parse(__igCachedData);
-          if (__cd && __cd.texts && __cd.doors){ applyData(__cd); __igDataSig = igSig(__igCachedData); }
+          if (__cd && __cd.texts && __cd.doors){ applyData(__cd); __igDataSig = igCacheRead("ightirab_data_cache_v1_sig") || igSig(__igCachedData); }
         } catch(e){ __igCachedData = ""; }
       }
       renderDaily(); renderDoors(); renderFeelings(); renderLatest();
@@ -6642,8 +6642,9 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       if (window.fetch){
         try {
           fetch(igDataUrl(), { cache: "no-cache" })
-            .then(function(r){ if (!r.ok) throw new Error("no data.json"); return r.text(); })
+            .then(function(r){ if (!r.ok) throw new Error("no data.json"); if (r.headers.get("x-ightirab-cached") && __igDataSig) return ""; return r.text(); })
             .then(function(txt){
+              if (!txt) return;
               var sig = igSig(txt);
               if (sig === __igDataSig) return;
               var d = JSON.parse(txt);
@@ -8834,11 +8835,13 @@ document.addEventListener("click", function(e){
             '<button type="button" class="zad-card"><span class="ic">◉</span><h3>السُّبحة</h3><p>عدّاد تسبيحٍ هادئ بيدك</p></button></div>';
         }
         if (ZAD_LOADING) return;
-        ZAD_LOADING = true;
+        if (ZAD && loadZad.lastFetch && Date.now() - loadZad.lastFetch < 60000) return;
+        ZAD_LOADING = true; loadZad.lastFetch = Date.now();
         fetch(igJsonUrl("zad.json"), { cache: "no-cache" })
-          .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); return r.text(); })
+          .then(function(r){ if (!r.ok) throw new Error("HTTP "+r.status); if (r.headers.get("x-ightirab-cached") && ZAD) return ""; return r.text(); })
           .then(function(txt){
             ZAD_LOADING = false;
+            if (!txt) return;
             if (igSig(txt) === __igZadSig && ZAD) return;
             var editing = !!document.getElementById("zadEditor");
             zadApplyTxt(txt); igCacheWrite("ightirab_zad_cache_v1", txt);
@@ -10875,6 +10878,6 @@ document.addEventListener("click", function(e){
       })();
 </script>
   
-  <script>if('serviceWorker' in navigator && location.protocol==='https:'){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_sw_reloaded'))return;sessionStorage.setItem('ightirab_sw_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{var k='ightirab_sw_check',last=+localStorage.getItem(k)||0;if(r&&r.update&&Date.now()-last>60000){localStorage.setItem(k,String(Date.now()));r.update();}}catch(e){}}).catch(function(){});});}</script>
+  <script>if('serviceWorker' in navigator && location.protocol==='https:'){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_index_reloaded'))return;sessionStorage.setItem('ightirab_index_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{var k='ightirab_sw_check',last=+localStorage.getItem(k)||0;if(r&&r.update&&Date.now()-last>60000){localStorage.setItem(k,String(Date.now()));r.update();}}catch(e){}}).catch(function(){});});}</script>
   </body>
 </html>
