@@ -8923,7 +8923,7 @@ document.addEventListener("click", function(e){
         h += '<button type="button" class="zad-card" data-zad-go="cat" data-zad-id="3"><span class="ic">✦</span><h3>أذكار الاستيقاظ</h3><p>أولُّ ما يقوله القلب عند الفجر</p></button>';
         h += '<button type="button" class="zad-card" data-zad-go="cat" data-zad-id="2"><span class="ic">☾</span><h3>أذكار النوم</h3><p>سكينةُ الليل قبل المنام</p></button>';
         h += '<button type="button" class="zad-card" data-zad-go="cats"><span class="ic">▦</span><h3>فهرس الأذكار</h3><p>' + cats.length + ' بابًا من حصن المسلم</p></button>';
-        h += '<button type="button" class="zad-card" data-zad-go="themes"><span class="ic">♡</span><h3>أدعية بحسب الحال</h3><p>' + (ZAD.themes||[]).length + ' موضوعًا من أدعية القرآن</p></button>';
+        h += '<button type="button" class="zad-card" data-zad-go="themes"><span class="ic">♡</span><h3>أدعية بحسب الحال</h3><p>' + (ZAD.themes||[]).length + ' بابًا بحسب حالك</p></button>';
         h += '<button type="button" class="zad-card" data-zad-go="quran"><span class="ic">📖</span><h3>المصحف</h3><p>القرآن الكريم كاملًا — ١١٤ سورة</p></button>';
         h += '<button type="button" class="zad-card" data-zad-go="tasbeeh"><span class="ic">◉</span><h3>السُّبحة</h3><p>عدّاد تسبيحٍ هادئ بيدك</p></button>';
         h += '<button type="button" class="zad-card" data-zad-go="favs"><span class="ic">♡</span><h3>مفضّلتي</h3><p>ما حفظه قلبك من الأذكار</p></button>';
@@ -8990,7 +8990,7 @@ document.addEventListener("click", function(e){
       function zadThemesHTML(){
         var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><h3 class="zad-sec">أدعية بحسب الحال</h3><div class="zad-grid">';
         (ZAD.themes||[]).forEach(function(t){
-          h += '<button type="button" class="zad-card" data-zad-go="theme" data-zad-id="' + esc(t.id) + '"><span class="ic">♡</span><h3>' + esc(t.title) + '</h3><p>' + ((t.duas||[]).length) + ' دعاءً</p></button>';
+          var _tn=(t.duas||[]).length; (t.cats||[]).forEach(function(cid){ var _c=zadCat(cid); if(_c) _tn+=_c.items.length; }); h += '<button type="button" class="zad-card" data-zad-go="theme" data-zad-id="' + esc(t.id) + '"><span class="ic">♡</span><h3>' + esc(t.title) + '</h3><p>' + _tn + ' ذكرًا ودعاءً</p></button>';
         });
         return h + '</div>';
       }
