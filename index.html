@@ -2010,6 +2010,12 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
 .sky-entry .sky-count{color:#9fd8cf;font-weight:700}
 </style>
 <style>.zad-row,.zad-item{content-visibility:auto;contain-intrinsic-size:auto 64px}.zad-item{contain-intrinsic-size:auto 320px}</style>
+<style>/* reduced-motion completion 2026-12-21 */
+@media (prefers-reduced-motion: reduce){
+  #dailyCard,#dailyCard::before,#dailyCard::after,#dailyCard .daily-edge,#dailyCard .daily-corner{animation:none!important}
+  .hero .bgimg img,.scroll-cue i{animation:none!important}
+}
+</style>
   </head>
   <body>
 
@@ -11322,5 +11328,10 @@ document.addEventListener("click", function(e){
 </script>
   
   <script>if('serviceWorker' in navigator && location.protocol==='https:'){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_index_reloaded'))return;sessionStorage.setItem('ightirab_index_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{var k='ightirab_sw_check',last=+localStorage.getItem(k)||0;if(r&&r.update&&Date.now()-last>60000){localStorage.setItem(k,String(Date.now()));r.update();}}catch(e){}}).catch(function(){});});}</script>
-  </body>
+  <script>/* reduced-motion: pause autoplay hero video */
+(function(){try{var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+function apply(){document.querySelectorAll('video[autoplay]').forEach(function(v){if(mq.matches){v.removeAttribute('autoplay');v.pause();}});}
+apply();if(mq.addEventListener)mq.addEventListener('change',apply);}catch(e){}})();
+</script>
+</body>
 </html>
