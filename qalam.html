@@ -2679,7 +2679,69 @@ function downloadBlob(blob,name){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(url);},8000);
+  /* a long reel is tens of megabytes, and a phone's download manager
+     may still be copying it seconds after the tap — revoking the URL
+     early can cut the file off mid-copy, so it lives for ten minutes */
+  setTimeout(function(){URL.revokeObjectURL(url);},600000);
+}
+/* Safety net for the reel's duration. The recorder is started without a
+   timeslice precisely so the browser can finalise the file with its true
+   duration (see startRecording), but if some device still hands back an
+   MP4 whose headers claim zero seconds, write the measured duration into
+   mvhd/tkhd/mdhd ourselves — a zero there is what makes phone galleries
+   and Instagram show only the first fragment of an otherwise complete
+   recording. Anything unexpected in the box layout leaves the blob
+   exactly as it was. */
+function patchMp4Duration(blob,seconds){
+  if(!seconds||!blob.arrayBuffer)return Promise.resolve(blob);
+  return blob.arrayBuffer().then(function(buf){
+    var d=new DataView(buf),patched=false,movieScale=0;
+    function boxes(from,to,fn){
+      var i=from;
+      while(i+8<=to){
+        var size=d.getUint32(i),type='';
+        for(var k=0;k<4;k++)type+=String.fromCharCode(d.getUint8(i+4+k));
+        var head=8;
+        if(size===1){size=Number(d.getBigUint64(i+8));head=16;}
+        else if(size===0)size=to-i;
+        if(size<head||i+size>to)break;
+        fn(type,i+head,i+size);
+        i+=size;
+      }
+    }
+    function setDur(at,version,value){
+      if(version===1){
+        if(d.getBigUint64(at)===0n){d.setBigUint64(at,BigInt(Math.round(value)));patched=true;}
+      }else if(d.getUint32(at)===0){d.setUint32(at,Math.round(value));patched=true;}
+    }
+    function header(from){ /* mvhd and mdhd share a layout */
+      var v=d.getUint8(from);
+      var scaleAt=from+4+(v===1?16:8);
+      return {version:v,scale:d.getUint32(scaleAt),durAt:scaleAt+4};
+    }
+    boxes(0,buf.byteLength,function(type,from,to){
+      if(type!=='moov')return;
+      boxes(from,to,function(t2,f2,e2){
+        if(t2==='mvhd'){var h=header(f2);movieScale=h.scale;
+          if(h.scale)setDur(h.durAt,h.version,seconds*h.scale);}
+      });
+      boxes(from,to,function(t2,f2,e2){
+        if(t2!=='trak')return;
+        boxes(f2,e2,function(t3,f3,e3){
+          if(t3==='tkhd'&&movieScale){
+            var v=d.getUint8(f3);
+            setDur(f3+4+(v===1?24:16),v,seconds*movieScale);
+          }else if(t3==='mdia'){
+            boxes(f3,e3,function(t4,f4){
+              if(t4==='mdhd'){var h=header(f4);
+                if(h.scale)setDur(h.durAt,h.version,seconds*h.scale);}
+            });
+          }
+        });
+      });
+    });
+    return patched?new Blob([buf],{type:blob.type}):blob;
+  }).catch(function(){return blob;});
 }
 function finishRecordingCleanup(){
   recording=false;
@@ -2739,19 +2801,28 @@ function startRecording(action){
       }
     }
     recording=true;
+    var recordStartedAt=0;
     recorder.ondataavailable=function(e){if(e.data&&e.data.size)recordChunks.push(e.data);};
     recorder.onerror=function(){recordCancelled=true;};
     recorder.onstop=function(){
       var wasCancelled=recordCancelled,act=pendingExport,specDone=recordingSpec;
+      var seconds=recordStartedAt?(performance.now()-recordStartedAt)/1000:0;
+      var actualMime=recorder.mimeType||reelMime||'video/webm';
+      var ext=actualMime.indexOf('mp4')>=0?'mp4':'webm';
       finishRecordingCleanup();
       if(wasCancelled||!recordChunks.length){
         setStatus('أُلغي التسجيل — النص كامل على الورقة، وسجّل من جديد متى شئت');return;
       }
-      var blob=new Blob(recordChunks,{type:reelMime||'video/webm'});
-      recordedVideo={blob:blob,ext:reelExt,key:videoKeyFor(specDone)};
-      setStatus('الريل جاهز، مع ختم اغتراب في آخره');
-      if(act==='download')downloadVideo();
-      else if(act==='share')shareVideo(true);
+      var blob=new Blob(recordChunks,{type:actualMime});
+      var ready=ext==='mp4'?patchMp4Duration(blob,seconds):Promise.resolve(blob);
+      ready.then(function(finalBlob){
+        recordedVideo={blob:finalBlob,ext:ext,key:videoKeyFor(specDone),
+                       seconds:seconds};
+        setStatus('الريل جاهز كاملاً — مدته '+Math.round(seconds)+
+                  ' ثانية، مع ختم اغتراب في آخره');
+        if(act==='download')downloadVideo();
+        else if(act==='share')shareVideo(true);
+      });
     };
     var started=performWrite({reel:true,spec:spec,onDone:function(){
       setTimeout(function(){
@@ -2767,7 +2838,21 @@ function startRecording(action){
        frame could otherwise be whatever the next animation tick
        happened to show, seconds into the writing. */
     applyCamera(0);renderer.render(scene,camera);drawReelFrame();
-    recorder.start(250);
+    /* NEVER pass a timeslice here — recorder.start(250) was the bug
+       behind "the download is only four seconds". Asking for the file
+       in slices makes Chrome write a fragmented MP4 (and a WebM) whose
+       headers claim a duration of zero, because a stream that has
+       already handed over its beginning cannot go back and fill the
+       duration in. The writing was all in the file, but a phone's
+       gallery and Instagram read the header, find no duration and no
+       fragment index, and show only the first fragment — about four
+       seconds of a complete reel. Started with no timeslice, the
+       browser keeps the recording whole and finalises it on stop with
+       its true duration and index, which every player then honours.
+       Verified by recording the same ten seconds both ways: slices
+       gave duration 0 and no mfra, whole gave 9.995s with the index. */
+    recordStartedAt=performance.now();
+    recorder.start();
     applyCamera(0);renderer.render(scene,camera);drawReelFrame();
     var vt=stream.getVideoTracks&&stream.getVideoTracks()[0];
     if(vt&&vt.requestFrame)try{vt.requestFrame();}catch(e6){}
@@ -2776,7 +2861,9 @@ function startRecording(action){
 function downloadVideo(){
   if(!recordedVideo)return;
   downloadBlob(recordedVideo.blob,'ightirab-reel.'+recordedVideo.ext);
-  setStatus('نُزّل الريل بصيغة '+recordedVideo.ext.toUpperCase()+' — جاهز للنشر');
+  setStatus('نُزّل الريل كاملاً بصيغة '+recordedVideo.ext.toUpperCase()+
+            (recordedVideo.seconds?' — مدته '+Math.round(recordedVideo.seconds)+' ثانية':'')+
+            '، جاهز للنشر');
 }
 function shareVideo(justRecorded){
   if(!recordedVideo)return;
