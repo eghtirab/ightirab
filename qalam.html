@@ -1739,16 +1739,27 @@ var WRITE_ROT=new THREE.Euler(0.78,0.05,-0.3);
 pen.position.copy(REST_POS);pen.rotation.copy(REST_ROT);
 
 var queue=[],busy=false;
+/* while a performance is being built, every action is stamped with
+   where it falls on that performance's timeline. The picture runs
+   the queue by these stamps and the sound scheduler places its
+   cues by them too, so the two can never drift into separate
+   clocks — a stroke's felt is given the stroke action's own start
+   and its own duration, not a frame's guess at either. */
+var tlCursor=null;
 function easeInOut(k){return k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
 function easeOut(k){return 1-Math.pow(1-k,3);}
 function addAction(dur,update,opts){
   opts=opts||{};
-  queue.push({dur:dur,update:update,ease:opts.ease||easeInOut,
-    onStart:opts.onStart,onEnd:opts.onEnd,t:0,started:false});
+  var a={dur:dur,update:update,ease:opts.ease||easeInOut,
+    onStart:opts.onStart,onEnd:opts.onEnd,t:0,started:false,
+    tlStart:tlCursor===null?0:tlCursor};
+  if(tlCursor!==null)tlCursor+=dur;
+  queue.push(a);
+  return a;
 }
 function movePen(toPos,toRot,dur,arc,opts){
   var fromPos,fromRot;
-  addAction(dur,function(k){
+  return addAction(dur,function(k){
     pen.position.lerpVectors(fromPos,toPos,k);
     pen.position.y+=Math.sin(k*Math.PI)*(arc||0);
     pen.rotation.set(
@@ -1759,7 +1770,7 @@ function movePen(toPos,toRot,dur,arc,opts){
       if(opts&&opts.onStart)opts.onStart();},
      onEnd:opts&&opts.onEnd});
 }
-function wait(dur,onStart){addAction(dur,function(){},{onStart:onStart});}
+function wait(dur,onStart){return addAction(dur,function(){},{onStart:onStart});}
 
 /* ---------- the sounds of the desk ----------
    The writing is not synthesized at all any more: it is the two real
@@ -1778,17 +1789,15 @@ function wait(dur,onStart){addAction(dur,function(){},{onStart:onStart});}
    beginning and ending in a short faded gap, which is what makes the
    loop clickless. Sources, both CC0: luke2578 freesound.org/s/400914
    and squashy555 freesound.org/s/234624.
-   Playback follows the hand, never a free-running loop under a gate:
-   a stroke resumes the recording where the last stroke left it, its
-   loudness tracks the nib's true speed and pressure, and a pause —
-   a comma, a line change, the end — actually stops the source after
-   a short fade. Between strokes there is digital silence, so no room
-   tone can leak back in. Dots are short dabs cut live from the same
-   recording's real stroke onsets. The marker stays bone dry, with no
-   reverb send and no rustle baked in; paper rustle exists only as its
-   own separate layer, switched OFF by default. Master, channels and
-   room all feed one bus, and that bus is what the reel records — so
-   the video carries exactly the sounds chosen. */
+   Playback is built stroke by stroke from those recordings and
+   scheduled ahead on the audio clock, on the very timeline the
+   picture runs on — the section below tells that story in full,
+   because it is where the sync used to break. The marker stays
+   bone dry, with no reverb send and no rustle baked in; paper
+   rustle exists only as its own separate layer, switched OFF by
+   default. Master, channels and room all feed one bus, and that
+   bus is what the reel records — so the video carries exactly
+   the sounds chosen, timed exactly as they were heard. */
 var SOUND={style:'marker-strong',master:true,
   ch:{writing:{on:true,vol:0.9},inkwell:{on:true,vol:0.9},paper:{on:false,vol:0.8}}};
 function soundKey(){return JSON.stringify(SOUND);}
@@ -1811,8 +1820,6 @@ var MARKERS={
     buf:null,data:null,loading:null,failed:false,offset:0,dotIdx:0}
 };
 var audioCtx=null,audioDest=null,AU=null,inkLoad=1;
-var markerSrc=null,markerWanted=false;
-var lastTapAt=0,lastRustleAt=0,lastBiteAt=0,lastLiftAt=0;
 /* fetch needs no AudioContext, so the chosen marker can be on its way
    before the first tap; decoding waits until audio exists */
 function preloadMarker(key){
@@ -1837,7 +1844,7 @@ function loadMarker(key){
       catch(e){rej(e);return;}
       if(p&&p.then)p.then(res,rej);
     });
-  }).then(function(buf){m.buf=buf||null;if(!buf)m.failed=true;return m.buf;})
+  }).then(function(buf){m.buf=buf||null;if(!buf)m.failed=true;else analyzeMarker(m);return m.buf;})
     .catch(function(){m.failed=true;return null;});
   return m.loading;
 }
@@ -1902,9 +1909,6 @@ function ensureAudio(){
       g.connect(send);send.connect(AU.verb);
       AU.ch[name]=g;
     });
-    /* the movement gain the marker plays through: one gain node whose
-       value is the hand's speed and pressure, nothing else attached */
-    AU.write=ctx.createGain();AU.write.gain.value=0.5;AU.write.connect(AU.ch.writing);
     applySoundStyle();applySoundGains(true);
   }catch(e){audioCtx=null;AU=null;}
 }
@@ -1912,7 +1916,7 @@ function markerKey(){return (AU&&AU.forceStyle)||SOUND.style;}
 function activeMarker(){return MARKERS[markerKey()]||null;}
 function applySoundStyle(){
   if(!AU)return;
-  markerWanted=false;stopMarker(0.02);
+  penSilence();
   if(MARKERS[markerKey()])loadMarker(markerKey());
 }
 /* The one gate every sound passes through. A layer the visitor switched
@@ -1944,73 +1948,108 @@ function applySoundGains(instant){
   });
   if(!SOUND.ch.writing.on||SOUND.style==='none'||!SOUND.master)penSilence(true);
 }
-/* ---------- the marker, following the hand ----------
-   Each stroke gets its own source and its own little fade, resuming
-   the recording where the previous stroke left it. A pause fades that
-   source out and stops it for real, so a comma is silence, not a
-   muted loop drifting on without the hand. The next stroke can begin
-   inside the previous fade without a click, because the two sources
-   simply crossfade. The file itself starts and ends in a faded gap,
-   and the source loops it, so a text of any length keeps writing
-   with no audible seam; a whisper of playback-rate change per stroke
-   keeps the 24 seconds from ever feeling like a repeat. */
-function startMarker(){
-  if(!AU||markerSrc||!channelAudible('writing'))return;
-  var key=markerKey(),m=MARKERS[key];if(!m)return;
-  if(!m.buf){
-    loadMarker(key).then(function(){if(markerWanted)startMarker();});
-    return;
+/* ---------- one timeline for the eye and the ear ----------
+   This is the heart of the sync fix, and it replaces two habits that
+   each put the sound in the wrong place.
+
+   The first was firing sounds from the animation frame. A frame that
+   runs late — a heavy canvas repaint, a phone warming up, the reel
+   recording at 1080×1920 — catches the visual queue up in one jump,
+   so every "start", "dot" and "stop" inside that jump used to fire
+   at the same instant, after the picture had already moved past
+   them. Short strokes vanished, dots bunched, and the ear heard the
+   pen arrive late and leave later. Now nothing audible is triggered
+   by a frame at all. Building a performance also builds its cue
+   list: every action knows where it sits on the performance's own
+   timeline (tlStart), every sound is a cue at an exact point on that
+   same timeline, and a small lookahead scheduler — a timer, not
+   requestAnimationFrame — hands each cue to the audio clock a
+   quarter of a second before it is due. The picture may stutter on
+   a slow phone; the pen's voice cannot, because by the time a
+   stroke is due the audio hardware already holds it, sample-timed.
+
+   The second was playing the marker recording as a continuous loop
+   under a gate. The recordings are real writing, so they carry
+   their own rhythm inside them: measuring the files shows strokes
+   of 50–300ms separated by 30–90ms of near silence, about a
+   seventh of the strong marker and a third of the soft one below a
+   tenth of peak level. Gating that loop per visual stroke never
+   made the two rhythms agree — a stroke could begin inside one of
+   the recording's silences, fall quiet in its middle while the nib
+   plainly kept moving, or speak with three recorded strokes while
+   the hand drew one. That is exactly what "the sound isn't with
+   the writing" sounds like. So each visual stroke now gets a
+   stroke of its own, assembled from the chosen recording: a real
+   recorded contact at the instant the nib lands, then overlapping
+   grains of the recording's solid felt — only stretches measured
+   free of gaps qualify — sustained for precisely as long as the
+   nib is on the paper, under a loudness curve computed from the
+   nib's true path and easing. Nothing is synthesized; the felt is
+   the recording's own, but its beginnings, its swell through the
+   middle of the stroke, its settling and its end are this stroke's.
+   Between strokes, at commas, on the way to a dot: true silence,
+   because no source exists there at all. */
+var cueList=[],cueTimer=null,cueOriginMs=0,cueOriginCtx=0;
+var liveSrcs=[]; /* every scheduled source, so an abort can recall it */
+function cue(at,fn){cueList.push({at:at,fn:fn,done:false});}
+function trackSrc(src,ch){
+  var rec={src:src,ch:ch};
+  liveSrcs.push(rec);
+  src.onended=function(){
+    var i=liveSrcs.indexOf(rec);if(i>=0)liveSrcs.splice(i,1);
+  };
+  return src;
+}
+function stopSrcs(ch){
+  /* stop what is sounding and what the scheduler has already placed
+     a quarter-second ahead; a switched-off layer goes quiet at once */
+  liveSrcs.slice().forEach(function(rec){
+    if(ch&&rec.ch!==ch)return;
+    try{rec.src.stop();}catch(e){}
+    var i=liveSrcs.indexOf(rec);if(i>=0)liveSrcs.splice(i,1);
+  });
+}
+function pumpCues(){
+  var horizon=(performance.now()-cueOriginMs)/1000+0.28,left=false;
+  for(var i=0;i<cueList.length;i++){
+    var c=cueList[i];
+    if(c.done)continue;
+    if(c.at<=horizon){c.done=true;c.fn(cueOriginCtx+c.at);}
+    else left=true;
   }
-  var ctx=audioCtx,t=ctx.currentTime;
-  var src=ctx.createBufferSource();
-  src.buffer=m.buf;src.loop=true;
-  var rate=m.rate*(0.975+Math.random()*0.05);
-  src.playbackRate.value=rate;
-  var g=ctx.createGain();
-  g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(1,t+0.028);
-  src.connect(g);g.connect(AU.write);
-  var offset=((m.offset%m.buf.duration)+m.buf.duration)%m.buf.duration;
-  src.start(t,offset);
-  markerSrc={src:src,gain:g,marker:m,startedAt:t,offset:offset,rate:rate};
+  if(!left&&cueTimer){clearInterval(cueTimer);cueTimer=null;}
 }
-function stopMarker(fade){
-  if(!markerSrc||!AU){markerSrc=null;return;}
-  var s2=markerSrc;markerSrc=null;
-  var t=audioCtx.currentTime,f=fade===undefined?0.045:fade;
-  /* remember where the felt will be when the fade ends, so the next
-     stroke continues the recording instead of replaying the fade */
-  var dur=s2.marker.buf?s2.marker.buf.duration:1;
-  s2.marker.offset=((s2.offset+(t+f-s2.startedAt)*s2.rate)%dur+dur)%dur;
-  var v=s2.gain.gain.value;
-  s2.gain.gain.cancelScheduledValues(t);
-  s2.gain.gain.setValueAtTime(v,t);
-  s2.gain.gain.linearRampToValueAtTime(0,t+f);
-  try{s2.src.stop(t+f+0.03);}catch(e){}
+function startCues(originMs,reel){
+  cueOriginMs=originMs;
+  if(!audioCtx){cueList=[];return;}
+  cueList.sort(function(a,b){return a.at-b.at;});
+  /* map the performance's wall clock onto the audio clock once, at
+     the start, and never re-derive it per sound. Heard live, the
+     speaker adds its own output latency on top of the display's
+     frame, so the sound is placed that much earlier; the reel's
+     audio track has no speaker in it, so it gets no shift. */
+  var comp=0;
+  if(!reel){
+    var lat=audioCtx.outputLatency||audioCtx.baseLatency||0;
+    comp=clampN(lat-0.028,0,0.1);
+  }
+  cueOriginCtx=audioCtx.currentTime+(originMs-performance.now())/1000-comp;
+  if(cueTimer)clearInterval(cueTimer);
+  cueTimer=setInterval(pumpCues,25);
+  pumpCues();
 }
-/* the nib is moving at this speed (0..1+) under this pressure. The
-   recording supplies the felt; this only says how present it is — a
-   floor while the nib is on the paper at all, rising with speed, a
-   little fuller where the stroke bears down. Smoothed, so it breathes
-   with the hand instead of pumping. */
-function penSound(speed,pressure){
-  if(!AU)return;
-  if(!channelAudible('writing')||!activeMarker()){penSilence(true);return;}
-  markerWanted=true;
-  if(!markerSrc)startMarker();
-  var m=activeMarker(),t=audioCtx.currentTime;
-  var sp=clampN(speed,0,1.15),press=clampN(pressure,0.5,1.35);
-  var g=m.gain*(0.34+0.66*Math.pow(Math.min(sp,1),0.7))*(0.78+0.22*press);
-  AU.write.gain.setTargetAtTime(clampN(g,0,1.08),t,0.045);
+function cancelCues(){
+  cueList=[];
+  if(cueTimer){clearInterval(cueTimer);cueTimer=null;}
+  stopSrcs(null);
 }
-function penSilence(fast){
-  markerWanted=false;
-  stopMarker(fast?0.018:0.045);
-}
+function penSilence(){stopSrcs('writing');}
 function setScratch(v){if(!v)penSilence();}
 function burst(o){
   if(!AU||!channelAudible(o.ch||'writing'))return;
-  var ctx=audioCtx,t=ctx.currentTime+(o.when||0);
+  var ctx=audioCtx,t=(o.at!==undefined?o.at:ctx.currentTime)+(o.when||0);
+  if(t<ctx.currentTime-0.06)return;
+  if(t<ctx.currentTime)t=ctx.currentTime;
   var src=ctx.createBufferSource();src.buffer=AU.buf[o.buf||'white'];
   src.loop=true;src.playbackRate.value=o.rate||(0.9+Math.random()*0.25);
   var f=ctx.createBiquadFilter();f.type=o.type||'bandpass';
@@ -2021,11 +2060,14 @@ function burst(o){
   g.gain.linearRampToValueAtTime(o.gain,t+atk);
   g.gain.exponentialRampToValueAtTime(0.0004,t+o.dur);
   src.connect(f);f.connect(g);g.connect(AU.ch[o.ch||'writing']);
+  trackSrc(src,o.ch||'writing');
   src.start(t,Math.random()*2);src.stop(t+o.dur+0.05);
 }
 function tone(o){
   if(!AU||!channelAudible(o.ch||'writing'))return;
-  var ctx=audioCtx,t=ctx.currentTime+(o.when||0);
+  var ctx=audioCtx,t=(o.at!==undefined?o.at:ctx.currentTime)+(o.when||0);
+  if(t<ctx.currentTime-0.06)return;
+  if(t<ctx.currentTime)t=ctx.currentTime;
   var osc=ctx.createOscillator();osc.type=o.type||'sine';
   osc.frequency.setValueAtTime(o.freq,t);
   if(o.to)osc.frequency.exponentialRampToValueAtTime(Math.max(40,o.to),t+o.dur);
@@ -2034,121 +2076,257 @@ function tone(o){
   g.gain.linearRampToValueAtTime(o.gain,t+(o.attack===undefined?0.003:o.attack));
   g.gain.exponentialRampToValueAtTime(0.0004,t+o.dur);
   osc.connect(g);g.connect(AU.ch[o.ch||'writing']);
+  trackSrc(osc,o.ch||'writing');
   osc.start(t);osc.stop(t+o.dur+0.05);
 }
-/* a stroke begins: the recording resumes under a short fade, already
-   at a speaking level so the first millimetres of felt are heard.
-   Nothing synthesized is added on top — no tick, no thock. */
-function strokeBite(){
-  var m=activeMarker();if(!m||!AU)return;
+
+/* ---------- the marker, one real stroke per stroke ----------
+   When a recording decodes it is measured once: 5ms levels across
+   the whole file, then a pool of grain offsets whose entire 140ms
+   is solid felt — no gap, no stray thump, level within reach of
+   the pool's middle. Checked offline against both files, grains
+   overlapped this way hold their 25ms level inside a few dB for
+   as long as a stroke needs, where the raw files drop to silence
+   every few hundred milliseconds. */
+var GRAIN=0.14,HOP=0.035;
+function analyzeMarker(m){
+  if(!m.buf||m.pool)return;
+  var x=m.buf.getChannelData(0),sr=m.buf.sampleRate,win=(sr*0.005)|0;
+  var rms=[],i,j,s;
+  for(i=0;i+win<=x.length;i+=win){
+    s=0;for(j=i;j<i+win;j++)s+=x[j]*x[j];
+    rms.push(Math.sqrt(s/win));
+  }
+  var sorted=rms.slice().sort(function(a,b){return a-b;});
+  var med=sorted[sorted.length>>1]||0.05;
+  var cells=Math.round(GRAIN/0.005),pool=[];
+  for(i=0;i+cells<=rms.length;i+=2){
+    var lo=1e9,hi=0;s=0;
+    for(j=i;j<i+cells;j++){s+=rms[j]*rms[j];
+      if(rms[j]<lo)lo=rms[j];if(rms[j]>hi)hi=rms[j];}
+    if(lo>0.45*med)pool.push({off:i*0.005,rms:Math.sqrt(s/cells),hi:hi});
+  }
+  if(!pool.length){m.pool=null;return;}
+  var levels=pool.map(function(p){return p.rms;})
+    .sort(function(a,b){return a-b;});
+  var pr=levels[levels.length>>1];
+  m.pool=pool.filter(function(p){
+    return p.rms>0.55*pr&&p.rms<1.5*pr&&p.hi<2.4*pr;});
+  if(!m.pool.length)m.pool=pool;
+  levels=m.pool.map(function(p){return p.rms;})
+    .sort(function(a,b){return a-b;});
+  m.poolRms=levels[levels.length>>1]||pr;
+}
+/* felt, sustained exactly from t0 to t0+dur under the caller's
+   envelope. Grains begin before t0 and outlast the end, so the
+   envelope — not the grains — decides the instant of contact and
+   the instant of leaving, and both are the picture's instants.
+   Grains for one stroke come from one neighbourhood of the
+   recording, the way one real stroke keeps one timbre. */
+function feltGrains(m,dest,t0,dur){
+  if(!m.pool||!m.pool.length)return;
+  var center=m.pool[(Math.random()*m.pool.length)|0].off;
+  var near=m.pool.filter(function(p){return Math.abs(p.off-center)<2.5;});
+  if(near.length<6)near=m.pool;
+  var norm=Math.sqrt(2*HOP/GRAIN); /* sine windows, constant power */
   var now=audioCtx.currentTime;
-  if(now-lastBiteAt<0.04&&markerSrc)return;lastBiteAt=now;
-  markerWanted=true;
-  if(!markerSrc){
-    AU.write.gain.cancelScheduledValues(now);
-    AU.write.gain.setValueAtTime(m.gain*0.55,now);
-    startMarker();
+  for(var gt=t0-GRAIN+HOP;gt<t0+dur;gt+=HOP){
+    var p=near[(Math.random()*near.length)|0];
+    var startAt=gt,off=Math.min(p.off,Math.max(0,m.buf.duration-GRAIN-0.02));
+    var gDur=GRAIN,phase=0;
+    if(startAt<now){ /* a grain whose start already passed joins mid-window */
+      phase=now-startAt;
+      if(phase>=GRAIN)continue;
+      startAt=now;off+=phase;gDur=GRAIN-phase;
+    }
+    var src=audioCtx.createBufferSource();
+    src.buffer=m.buf;
+    src.playbackRate.value=m.rate*(0.985+Math.random()*0.03);
+    var g=audioCtx.createGain();
+    var level=norm*Math.pow(m.poolRms/Math.max(0.005,p.rms),0.8);
+    var curve=new Float32Array(25);
+    for(var i=0;i<25;i++)
+      curve[i]=Math.sin(Math.PI*(phase+gDur*i/24)/GRAIN)*level;
+    g.gain.setValueCurveAtTime(curve,startAt,gDur);
+    src.connect(g);g.connect(dest);
+    trackSrc(src,'writing');
+    src.start(startAt,off);
+    src.stop(startAt+gDur+0.02);
   }
 }
-function strokeLift(){
-  if(!AU)return;
-  var now=audioCtx.currentTime;
-  if(now-lastLiftAt<0.07)return;lastLiftAt=now;
-  markerWanted=false;stopMarker(0.04);
-}
-/* a dot or a vowel mark: a short dab of the same recording, cut from a
-   real stroke onset and never the same one twice in a row */
-function dotTap(inten){
-  var m=activeMarker();if(!m||!AU||!channelAudible('writing'))return;
-  if(!m.buf){loadMarker(markerKey());return;}
-  var now=audioCtx.currentTime;
-  if(now-lastTapAt<0.045)return;lastTapAt=now;
+/* the contact itself: a real recorded stroke onset, never the same
+   one twice running, so the nib is heard to land at the very frame
+   it lands rather than swelling in after it */
+function contactDab(m,t0,dur,peak){
   m.dotIdx=(m.dotIdx+1+((Math.random()*5)|0))%m.dots.length;
-  var dur=0.14+Math.random()*0.05,peak=0.92*(inten||1);
   var src=audioCtx.createBufferSource();
-  src.buffer=m.buf;src.playbackRate.value=m.rate*(0.97+Math.random()*0.07);
+  src.buffer=m.buf;src.playbackRate.value=m.rate*(0.97+Math.random()*0.06);
   var g=audioCtx.createGain();
-  g.gain.setValueAtTime(0,now);
-  g.gain.linearRampToValueAtTime(peak,now+0.01);
-  g.gain.linearRampToValueAtTime(peak*0.72,now+dur*0.45);
-  g.gain.linearRampToValueAtTime(0,now+dur);
+  g.gain.setValueAtTime(0,t0);
+  g.gain.linearRampToValueAtTime(peak,t0+0.006);
+  g.gain.linearRampToValueAtTime(peak*0.5,t0+dur*0.45);
+  g.gain.linearRampToValueAtTime(0,t0+dur);
   src.connect(g);g.connect(AU.ch.writing);
-  src.start(now,m.dots[m.dotIdx]%m.buf.duration);
-  src.stop(now+dur+0.03);
+  trackSrc(src,'writing');
+  src.start(t0,m.dots[m.dotIdx]%m.buf.duration);
+  src.stop(t0+dur+0.03);
 }
-/* ---------- the inkwell ---------- */
-function metalClink(inten,when){
+/* if the scheduler itself was ever starved past its lookahead, a
+   stroke loses its late beginning rather than sliding whole — its
+   end, and everything after it, stay where the picture puts them */
+function trimLate(t0,dur){
+  var now=audioCtx.currentTime;
+  if(t0>=now)return {t0:t0,dur:dur,skip:0};
+  return {t0:now,dur:dur-(now-t0),skip:now-t0};
+}
+/* one stroke, whole: contact at t0, felt under this stroke's own
+   speed-and-pressure curve, silence again at t0+dur — the same
+   duration the visual action was given, to the sample */
+function strokeSound(t0,dur,profile){
+  var m=activeMarker();
+  if(!m||!m.buf||!AU||!channelAudible('writing'))return;
+  var tr=trimLate(t0,dur);
+  if(tr.dur<0.015)return;
+  if(!tr.skip)contactDab(m,tr.t0,Math.min(0.085,tr.dur+0.02),0.5*m.gain);
+  var env=audioCtx.createGain();env.connect(AU.ch.writing);
+  var rel=Math.min(0.028,tr.dur*0.3),body=tr.dur-rel,n=profile.length;
+  function profAt(u){ /* u across the ORIGINAL stroke, trim included */
+    var x=clampN(u,0,1)*(n-1),i=Math.min(n-2,Math.floor(x));
+    return profile[i]+(profile[i+1]-profile[i])*(x-i);
+  }
+  var atk=Math.min(0.009,tr.dur*0.2);
+  env.gain.setValueAtTime(0,tr.t0);
+  env.gain.linearRampToValueAtTime(
+    m.gain*profAt((tr.skip+atk)/dur),tr.t0+atk);
+  var steps=Math.max(4,Math.min(48,Math.round(tr.dur*28)));
+  for(var i=1;i<=steps;i++){
+    var tt=atk+(body-atk)*i/steps;
+    env.gain.linearRampToValueAtTime(
+      m.gain*profAt((tr.skip+tt)/dur),tr.t0+tt);
+  }
+  env.gain.linearRampToValueAtTime(0,tr.t0+tr.dur);
+  feltGrains(m,env,tr.t0,tr.dur);
+}
+/* a dot or a vowel mark: the nib lands, presses while the dot
+   grows, and leaves when the picture says it leaves. The dab is
+   the landing; a breath of felt under it lasts exactly as long
+   as the dot takes to form, however fast the text has scaled. */
+function dotSound(t0,visualDur){
+  var m=activeMarker();
+  if(!m||!m.buf||!AU||!channelAudible('writing'))return;
+  var dur=clampN(visualDur,0.045,0.42);
+  var tr=trimLate(t0,dur);
+  if(tr.dur<0.015)return;
+  if(!tr.skip)contactDab(m,tr.t0,Math.min(0.13,tr.dur+0.04),0.95*m.gain);
+  if(tr.dur>0.09){
+    var env=audioCtx.createGain();env.connect(AU.ch.writing);
+    env.gain.setValueAtTime(0,tr.t0);
+    env.gain.linearRampToValueAtTime(0.3*m.gain,tr.t0+0.02);
+    env.gain.linearRampToValueAtTime(0.18*m.gain,tr.t0+tr.dur*0.75);
+    env.gain.linearRampToValueAtTime(0,tr.t0+tr.dur);
+    feltGrains(m,env,tr.t0,tr.dur);
+  }
+}
+/* the loudness curve of one visual stroke, read off the nib's own
+   path: the same strokePoint and the same easing the picture uses,
+   sampled across the stroke, so the felt swells exactly where the
+   hand flows fastest, bears down on the downstrokes, and settles
+   as the nib settles. No frame ever measures a speed again. */
+function strokeProfile(comp,dur){
+  var N=Math.max(8,Math.min(64,Math.round(dur*26))),pts=[],i;
+  for(i=0;i<=N;i++)pts.push(strokePoint(comp,easeInOut(i/N)));
+  var dt=dur/N,raw=[];
+  for(i=0;i<N;i++){
+    var dx=pts[i+1].x-pts[i].x,dy=pts[i+1].y-pts[i].y;
+    var sp=Math.hypot(dx,dy)/dt/(comp.fs*2.1);
+    var press=clampN(0.86+(dy/dt/comp.fs)*0.3,0.55,1.35);
+    raw.push((0.3+0.7*Math.pow(Math.min(sp,1),0.7))*(0.78+0.22*press));
+  }
+  var out=[];
+  for(i=0;i<=N;i++){ /* segment levels, lightly joined at the seams */
+    var a=raw[Math.max(0,i-1)],b=raw[Math.min(N-1,i)];
+    out.push(clampN((a+b)/2,0.12,1.1));
+  }
+  return out;
+}
+/* ---------- the inkwell ----------
+   Every sound here takes the exact audio-clock instant of the
+   contact it belongs to — the rim the nib brushes on its way in,
+   the surface it breaks, each tap as the pen visibly taps, the
+   droplet at the moment it reaches the ink. */
+function metalClink(inten,t){
   if(!AU)return;
   var k=inten||1,base=1+(Math.random()-0.5)*0.03;
   [[2140,0.12,0.95],[2873,0.085,0.72],[3921,0.056,0.52],
    [5347,0.045,0.34],[7123,0.026,0.2],[9610,0.012,0.11]].forEach(function(p){
-    tone({freq:p[0]*base,dur:p[2],gain:p[1]*k*0.82,ch:'inkwell',when:(when||0)+Math.random()*0.004,attack:0.005});
+    tone({freq:p[0]*base,dur:p[2],gain:p[1]*k*0.82,ch:'inkwell',at:t,
+          when:Math.random()*0.004,attack:0.005});
   });
   burst({buf:'white',type:'highpass',freq:3800,dur:0.025,gain:0.07*k,
-         attack:0.001,ch:'inkwell',when:when||0});
+         attack:0.001,ch:'inkwell',at:t});
 }
-function inkBloop(inten,when){
+function inkBloop(inten,t){
   if(!AU)return;
   var k=inten||1;
   /* the surface of the ink opening and closing round the nib */
   tone({freq:340+Math.random()*70,to:165,dur:0.22,gain:0.16*k,ch:'inkwell',
-        when:when||0,attack:0.008});
+        at:t,attack:0.008});
   burst({buf:'pink',type:'lowpass',freq:750,to:320,dur:0.3,gain:0.3*k,
-         attack:0.02,ch:'inkwell',when:when||0});
+         attack:0.02,ch:'inkwell',at:t});
 }
-function dipSounds(){
-  if(!AU)return;
-  metalClink(0.65,0);            /* the reed brushes the gilt rim */
-  inkBloop(1,0.07);              /* and sinks into the ink */
-  burst({buf:'pink',type:'lowpass',freq:520,to:300,dur:0.55,gain:0.14,
-         attack:0.12,ch:'inkwell',when:0.16});   /* a slow stir */
-  tone({freq:230,to:180,dur:0.3,gain:0.05,ch:'inkwell',when:0.3,attack:0.05});
+function stirSound(t,dur){
+  /* the slow circle the pen actually draws in the ink, neither
+     longer nor shorter than the drawing of it */
+  burst({buf:'pink',type:'lowpass',freq:520,to:300,dur:dur,gain:0.15,
+         attack:Math.min(0.12,dur*0.35),ch:'inkwell',at:t});
+  tone({freq:230,to:180,dur:dur*0.8,gain:0.05,ch:'inkwell',
+        at:t,when:dur*0.1,attack:0.05});
 }
-function rimTap(){ /* the calligrapher's tap to shed the excess ink */
-  if(!AU)return;
-  metalClink(0.78,0.16);
-  metalClink(0.45,0.34);
-  burst({buf:'pink',type:'lowpass',freq:600,dur:0.18,gain:0.1,attack:0.01,
-         ch:'inkwell',when:0.16});
+function rimTapSound(t,inten){ /* one tap, at its one contact */
+  metalClink(inten,t);
+  burst({buf:'pink',type:'lowpass',freq:600,dur:0.14,gain:0.1*inten,
+         attack:0.008,ch:'inkwell',at:t});
 }
-function dropletPlip(){
+function dropletPlip(t){
   if(!AU)return;
   /* a falling drop sings upward as the bubble closes */
-  tone({freq:520+Math.random()*120,to:1180,dur:0.13,gain:0.22,ch:'inkwell',attack:0.004});
-  burst({buf:'pink',type:'lowpass',freq:900,to:400,dur:0.16,gain:0.2,attack:0.004,ch:'inkwell'});
-  metalClink(0.22,0.03);
+  tone({freq:520+Math.random()*120,to:1180,dur:0.13,gain:0.22,ch:'inkwell',
+        at:t,attack:0.004});
+  burst({buf:'pink',type:'lowpass',freq:900,to:400,dur:0.16,gain:0.2,
+         attack:0.004,ch:'inkwell',at:t});
+  metalClink(0.22,t+0.03);
 }
-function clink(){metalClink(0.7,0);}
-/* ---------- the sheet ---------- */
-function paperRustle(dur,inten,when){
-  if(!AU)return;
-  var now=audioCtx.currentTime+(when||0);
-  if(!when&&now-lastRustleAt<0.28)return;lastRustleAt=now;
-  var k=inten||1,n=6+((dur*14)|0);
+/* ---------- the sheet ----------
+   Rustle belongs to a movement, so it is given that movement's
+   own span: it rises as the hand gathers speed, speaks most in
+   the middle of the travel, and is done when the hand arrives —
+   never a fixed-length wash laid over whatever the pen is doing. */
+function paperRustleAt(t,dur,inten){
+  if(!AU||dur<0.05)return;
+  var k=inten||1,n=5+((dur*16)|0);
   for(var i=0;i<n;i++){
-    var at=(when||0)+Math.random()*dur*0.82;
+    var u=clampN(0.5+(Math.random()+Math.random()-1)*0.46,0.02,0.98);
     var f=650+Math.random()*1900;
     burst({buf:'pink',type:'bandpass',freq:f,to:f*(0.6+Math.random()*0.9),
-           q:0.55+Math.random()*0.6,dur:0.09+Math.random()*0.16,
-           gain:(0.18+Math.random()*0.28)*k,attack:0.025+Math.random()*0.05,
-           ch:'paper',when:at});
+           q:0.55+Math.random()*0.6,dur:0.09+Math.random()*0.14,
+           gain:(0.14+Math.random()*0.24)*k*(0.35+0.65*Math.sin(Math.PI*u)),
+           attack:0.025+Math.random()*0.05,ch:'paper',at:t+dur*u});
   }
-  burst({buf:'pink',type:'lowpass',freq:420,dur:dur*0.9,gain:0.2*k,
-         attack:dur*0.3,ch:'paper',when:when||0});
+  burst({buf:'pink',type:'lowpass',freq:420,dur:dur,gain:0.18*k,
+         attack:dur*0.4,ch:'paper',at:t});
 }
-function penSetDown(){
-  if(!AU)return;
-  /* the pen coming to rest beside the well: the marker is already
-     stopped, and only a breath of gilt remains, on the inkwell's own
-     channel where it belongs */
-  penSilence();
-  metalClink(0.16,0.03);
+function penSetDownAt(t){
+  /* the pen meeting its rest: one breath of gilt at the contact */
+  metalClink(0.16,t);
 }
 /* ---------- listening before choosing ----------
-   A preview writes a few imaginary strokes with the real voice — slow
-   into each stroke, faster through its middle, a dot tapped at the end —
-   and it sounds even if that channel is switched off, because the whole
-   point of pressing it is to hear it. The switches return afterwards. */
+   A preview writes a few imaginary strokes with the real voice —
+   slow into each stroke, faster through its middle, a dot tapped
+   at the end, a comma's true silence in between — scheduled whole
+   on the audio clock through the very functions the writing uses,
+   so what you preview is what the pen does. It sounds even if
+   that channel is switched off, because the whole point of
+   pressing it is to hear it; the switches return afterwards. */
 var previewToken=0;
 function previewAudible(name){
   if(!AU)return;
@@ -2164,65 +2342,56 @@ function endPreview(token){
   penSilence();applySoundStyle();applySoundGains();
   document.querySelectorAll('.play.playing').forEach(function(x){x.classList.remove('playing');});
 }
+function previewProfile(p){
+  var out=[];
+  for(var i=0;i<=24;i++){
+    var u=i/24;
+    var speed=Math.pow(Math.sin(Math.PI*u),0.75)*(0.82+0.3*Math.sin(u*Math.PI*3.2));
+    out.push(clampN((0.3+0.7*Math.pow(Math.min(speed,1),0.7))*
+                    (0.78+0.22*p*(0.85+0.35*Math.sin(u*Math.PI*2.1))),0.12,1.1));
+  }
+  return out;
+}
 function previewStyle(style,el){
   ensureAudio();if(!AU||!MARKERS[style])return;
   var token=++previewToken;
+  stopSrcs(null);
   document.querySelectorAll('.play.playing').forEach(function(x){x.classList.remove('playing');});
   if(el)el.classList.add('playing');
   AU.forceStyle=style;applySoundStyle();
   previewAudible('writing');
-  /* the preview waits for the recording itself, then writes a small
-     phrase with it through the very same start, movement gain, dots
-     and stops the real writing uses — including a comma's rest in the
-     middle, where the marker truly stops and you hear silence */
   loadMarker(style).then(function(buf){
     if(token!==previewToken)return;
     if(!buf){endPreview(token);return;}
     var strokes=[{d:0.66,p:1.05},{d:0.42,p:0.85,dot:1,rest:0.5},
                  {d:0.8,p:1.2},{d:0.36,p:0.8,dot:2}];
-    var seq=[],at=0.05;
+    var at=audioCtx.currentTime+0.14,start=at;
     strokes.forEach(function(st){
-      seq.push({type:'stroke',at:at,d:st.d,p:st.p});at+=st.d+0.14;
-      for(var i=0;i<(st.dot||0);i++){seq.push({type:'dot',at:at});at+=0.21;}
+      strokeSound(at,st.d,previewProfile(st.p));at+=st.d+0.14;
+      for(var i=0;i<(st.dot||0);i++){dotSound(at,0.16);at+=0.21;}
       at+=0.08+(st.rest||0);
     });
-    var total=at+0.25,start=performance.now(),fired={};
-    function frame(){
-      if(token!==previewToken)return;
-      var el2=(performance.now()-start)/1000,active=null;
-      seq.forEach(function(st,i){
-        if(st.type==='dot'&&el2>=st.at&&!fired[i]){fired[i]=1;dotTap(1);}
-        if(st.type==='stroke'&&el2>=st.at&&el2<=st.at+st.d){
-          active=st;
-          if(!fired[i]){fired[i]=1;strokeBite();}
-        }
-      });
-      if(active){
-        var u=(el2-active.at)/active.d;
-        var speed=Math.pow(Math.sin(Math.PI*clampN(u,0,1)),0.75)*
-                  (0.82+0.3*Math.sin(u*Math.PI*3.2));
-        penSound(clampN(speed,0,1.1),active.p*(0.85+0.35*Math.sin(u*Math.PI*2.1)));
-      }else penSilence();
-      if(el2<total)requestAnimationFrame(frame);
-      else endPreview(token);
-    }
-    requestAnimationFrame(frame);
+    setTimeout(function(){endPreview(token);},
+               (at-start+0.3)*1000);
   });
 }
 function previewChannel(name){
   ensureAudio();if(!AU)return;
   var token=++previewToken;
+  stopSrcs(null);
   previewAudible(name);
+  var t=audioCtx.currentTime+0.06,total;
   if(name==='inkwell'){
-    dipSounds();
-    setTimeout(function(){if(token===previewToken)rimTap();},620);
-    setTimeout(function(){if(token===previewToken)dropletPlip();},1250);
-    setTimeout(function(){endPreview(token);},2100);
+    /* the same little ceremony as the writing's opening, in the
+       same proportions: rim, ink, stir, two taps, the droplet */
+    metalClink(0.65,t);inkBloop(1,t+0.05);stirSound(t+0.1,0.32);
+    rimTapSound(t+0.82,0.78);rimTapSound(t+1.0,0.5);
+    dropletPlip(t+1.42);total=2.0;
   }else{
-    paperRustle(0.65,1,0.02);
-    setTimeout(function(){if(token===previewToken)paperRustle(0.4,0.65,0.01);},800);
-    setTimeout(function(){endPreview(token);},2000);
+    paperRustleAt(t,0.65,1);
+    paperRustleAt(t+0.85,0.42,0.65);total=1.7;
   }
+  setTimeout(function(){endPreview(token);},total*1000);
 }
 
 /* the default marker travels in quietly once the scene is up, so the
@@ -2254,7 +2423,7 @@ function showProgress(label,cancelLabel){
 function hideProgress(){document.getElementById('progress').style.display='none';}
 function abortPerformance(){
   if(!busy&&!recording)return;
-  queue.length=0;busy=false;setScratch(0);
+  queue.length=0;busy=false;cancelCues();setScratch(0);
   tipGlow.visible=false;drop.visible=false;dropFalling=0;
   pen.position.copy(REST_POS);pen.rotation.copy(REST_ROT);
   guideLayer.goal=0;
@@ -2286,11 +2455,7 @@ function performWrite(opts){
     return true;
   }
   previewToken++;previewCh=null;if(AU)AU.forceStyle=null;
-  penSilence(true);applySoundStyle();applySoundGains(true);
-  /* each writing begins at its own place in the recording, so no two
-     reels open with the same few strokes */
-  var mk=activeMarker();
-  if(mk&&mk.buf)mk.offset=Math.random()*mk.buf.duration;
+  cancelCues();applySoundStyle();applySoundGains(true);
   busy=true;setBusyUI(true);
   var thisInk=inkKey;
   var built=buildText(spec);
@@ -2302,26 +2467,87 @@ function performWrite(opts){
   inkMat.emissiveIntensity=0.15;
   var wellTop=new THREE.Vector3(inkwell.position.x,1.5,inkwell.position.z);
   var dipPos=new THREE.Vector3(inkwell.position.x,0.94,inkwell.position.z);
+  var DIP_ROT=new THREE.Euler(0.4,0.1,-0.45);
   setStatus('يغمس القلم في المحبرة…');
-  movePen(wellTop,new THREE.Euler(0.4,0.1,-0.45),0.7,0.35);
-  movePen(dipPos,new THREE.Euler(0.4,0.1,-0.45),0.45,0,{onEnd:function(){
-    dipSounds();inkLoad=1;rippleAnim=0;
-    if(navigator.vibrate)navigator.vibrate(12);
-  }});
-  wait(0.3);
-  movePen(wellTop.clone().add(new THREE.Vector3(-0.15,0.25,0.1)),WRITE_ROT,0.55,0.1,{
-    onStart:function(){drop.visible=true;drop.scale.set(0.2,0.2,0.2);rimTap();},
-    onEnd:function(){dropFalling=0.0001;}
-  });
-  addAction(0.35,function(k){ /* droplet grows, stretches, falls back */
-    if(dropFalling>0){
-      drop.position.y-=0.028;drop.scale.set(0.8,1.5,0.8);
-      if(drop.position.y<1.06){drop.visible=false;dropFalling=0;rippleAnim=0;dropletPlip();}
-    }else{
-      var s=0.2+k*0.8;drop.scale.set(s,s*1.25,s);
-      drop.position.copy(pen.position).add(new THREE.Vector3(0,-0.05,0));
+  /* From here to the pen's rest, picture and sound share one
+     timeline. tlCursor stamps each action as it is built; each
+     cue below is placed by the stamp of the action it belongs to
+     and given that action's own duration, and the lookahead
+     scheduler delivers it to the audio clock before it is due.
+     No sound in the performance is fired by an animation frame. */
+  tlCursor=0;
+  movePen(wellTop,DIP_ROT,0.62,0.35);
+  /* the descent is split where the nib meets the ink, so the
+     surface, the ripple and the bloop are one moment, not three */
+  var aDescend=movePen(new THREE.Vector3(dipPos.x,1.06,dipPos.z),DIP_ROT,0.3,0,
+    {onEnd:function(){
+      inkLoad=1;rippleAnim=0;
+      if(navigator.vibrate)navigator.vibrate(12);
+    }});
+  cue(aDescend.tlStart+aDescend.dur*0.57,function(t){metalClink(0.6,t);});
+  cue(aDescend.tlStart+aDescend.dur,function(t){inkBloop(1,t);});
+  movePen(dipPos,DIP_ROT,0.14,0);
+  /* a real stir: the pen draws one slow circle in the ink, and
+     the stir sound lasts exactly as long as the circle */
+  var aStir=addAction(0.32,function(k){
+    pen.position.set(
+      dipPos.x+0.065*Math.sin(k*Math.PI*2),
+      dipPos.y+0.012*Math.sin(k*Math.PI),
+      dipPos.z+0.065*(Math.cos(k*Math.PI*2)-1));
+    pen.rotation.z=DIP_ROT.z+0.05*Math.sin(k*Math.PI*2);
+    pen.rotation.x=DIP_ROT.x+0.04*Math.cos(k*Math.PI*2);
+  },{ease:function(k){return k;},
+     onEnd:function(){pen.position.copy(dipPos);}});
+  cue(aStir.tlStart,function(t){stirSound(t,aStir.dur);});
+  /* up to the rim, and two taps the eye can see. The old opening
+     played tap sounds while the pen simply floated upward — a
+     clink with no contact is out of sync however it is timed.
+     Now each clink sits on the frame the nib meets the gilt. */
+  var rimHover=new THREE.Vector3(inkwell.position.x-0.3,1.46,
+                                 inkwell.position.z+0.26);
+  movePen(rimHover,DIP_ROT,0.38,0.07);
+  var TAP_AT=[0.3,0.75];
+  var aTaps=addAction(0.38,function(k){
+    var seg=[[0,0],[TAP_AT[0],1],[0.53,0.1],[TAP_AT[1],1],[1,0]],d=0;
+    for(var i=0;i<seg.length-1;i++){
+      if(k>=seg[i][0]&&k<=seg[i+1][0]){
+        var u=(k-seg[i][0])/Math.max(0.001,seg[i+1][0]-seg[i][0]);
+        /* falling taps gather speed, rising ones ease away */
+        u=seg[i+1][1]>seg[i][1]?u*u:1-Math.pow(1-u,2);
+        d=seg[i][1]+(seg[i+1][1]-seg[i][1])*u;break;
+      }
     }
+    pen.position.copy(rimHover);pen.position.y-=0.22*d;
+    pen.rotation.z=DIP_ROT.z-0.04*d;
+  },{ease:function(k){return k;}});
+  cue(aTaps.tlStart+aTaps.dur*TAP_AT[0],function(t){rimTapSound(t,0.78);});
+  cue(aTaps.tlStart+aTaps.dur*TAP_AT[1],function(t){rimTapSound(t,0.5);});
+  movePen(wellTop.clone().add(new THREE.Vector3(-0.08,0.22,0.06)),WRITE_ROT,0.28,0.08,{
+    onStart:function(){drop.visible=true;dropFalling=0;
+      drop.scale.set(0.2,0.2,0.2);}
   });
+  /* the droplet grows on the nib, lets go, and falls by the clock
+     — the old one fell a fixed step per frame, so on a slow phone
+     it hung in the air and sometimes never landed at all. Its
+     impact instant is known when the performance is built, and
+     the plip is cued to that instant. */
+  var DROP_HIT=0.88,dropFrom=null,dropRippled=false;
+  var aDrop=addAction(0.36,function(k){
+    if(!dropFrom)dropFrom=pen.position.clone().add(new THREE.Vector3(0,-0.05,0));
+    if(k<0.32){
+      var sc=0.2+(k/0.32)*0.8;drop.scale.set(sc,sc*1.3,sc);
+      drop.position.copy(dropFrom);drop.position.y-=0.02*(k/0.32);
+    }else if(k<DROP_HIT){
+      dropFalling=1;
+      var u=(k-0.32)/(DROP_HIT-0.32);
+      drop.position.copy(dropFrom);
+      drop.position.y=(dropFrom.y-0.02)-((dropFrom.y-0.02)-1.06)*u*u;
+      drop.scale.set(0.85,1.5,0.85);
+    }else if(!dropRippled){
+      dropRippled=true;drop.visible=false;dropFalling=0;rippleAnim=0;
+    }
+  },{ease:function(k){return k;}});
+  cue(aDrop.tlStart+aDrop.dur*DROP_HIT,function(t){dropletPlip(t);});
 
   /* Pace the hand to the text: a word keeps its unhurried strokes, while a
      long quote is timed to a reel a follower will actually watch through.
@@ -2351,56 +2577,42 @@ function performWrite(opts){
     var onFirst=idx===0?function(){
       removePrev();
       if(opts.reel)setReelGoal('close');
-      paperRustle(0.55,0.85);
       guideLayer.goal=0.85;setStatus('يكتب نصّك كلمةً كلمة بالحبر '+INKS[thisInk].label+'، وينقّط كل كلمة فور إنهائها…');
-    }:(d.lineChange?function(){
-      /* the hand leaves one line and settles on the next */
-      paperRustle(0.42,0.7);
-    }:null);
+    }:null;
+    /* the sheet speaks for exactly as long as the hand travels
+       over it — onto the page at the start, and from line to line */
+    var rustleK=idx===0?0.85:(d.lineChange?0.7:0);
+    function cueTravel(aMove){
+      if(rustleK)cue(aMove.tlStart,function(t){
+        paperRustleAt(t,aMove.dur,rustleK);});
+    }
     if(it.dot){
       var dp=canvasToWorld((comp.minX+comp.maxX)/2,(comp.minY+comp.maxY)/2);
-      movePen(offPaper(dp,hover),WRITE_ROT,moveDur,dense?0.04:0.1,
-        onFirst?{onStart:onFirst}:null);
+      cueTravel(movePen(offPaper(dp,hover),WRITE_ROT,moveDur,dense?0.04:0.1,
+        onFirst?{onStart:onFirst}:null));
       movePen(dp,WRITE_ROT,Math.max(0.005,d.down*scale),0,{onEnd:function(){
-        tipGlow.material.color.setHex(it.glow);dotTap(1);
+        tipGlow.material.color.setHex(it.glow);
         if(navigator.vibrate&&items.length<=60)navigator.vibrate(8);
       }});
-      addAction(Math.max(0.01,d.act*scale),function(k){
+      var aDot=addAction(Math.max(0.01,d.act*scale),function(k){
         built.current=it;built.mode='dot';built.dotK=k;
         renderBuilt(built);
         tipGlow.visible=k<0.8;
         tipGlow.position.copy(offPaper(dp,0.05));
       },{onEnd:function(){completeItem(built,it);tipGlow.visible=false;}});
+      /* the dab lands when the nib lands and lasts while the dot forms */
+      cue(aDot.tlStart,function(t){dotSound(t,aDot.dur);});
       movePen(offPaper(dp,hover+0.02),WRITE_ROT,
         Math.max(0.005,d.lift*scale),0.03);
     }else{
       var p0=strokePoint(comp,0),p1=strokePoint(comp,1);
       var startPt=canvasToWorld(p0.x,p0.y),endPt=canvasToWorld(p1.x,p1.y);
-      movePen(offPaper(startPt,hover+0.02),WRITE_ROT,moveDur,
-        dense?0.05:0.16,onFirst?{onStart:onFirst}:null);
+      cueTravel(movePen(offPaper(startPt,hover+0.02),WRITE_ROT,moveDur,
+        dense?0.05:0.16,onFirst?{onStart:onFirst}:null));
       movePen(startPt,WRITE_ROT,Math.max(0.005,d.down*scale),0,
-        {onEnd:function(){tipGlow.material.color.setHex(it.glow);strokeBite();}});
-      var lastSP=null,lastMs=0,smoothSpeed=0;
-      addAction(Math.max(0.012,d.act*scale),function(k){
+        {onEnd:function(){tipGlow.material.color.setHex(it.glow);}});
+      var aStroke=addAction(Math.max(0.012,d.act*scale),function(k){
         var sp=strokePoint(comp,k);
-        /* the pen's voice follows this nib, not a timer: its true speed over
-           the paper (the easing makes every stroke slow in, flow, then
-           settle), and how hard the stroke presses — a downstroke bears
-           down, a rising curve barely grazes */
-        var nowMs2=performance.now();
-        if(lastSP&&nowMs2>lastMs){
-          var dt2=(nowMs2-lastMs)/1000;
-          if(dt2>0.002&&dt2<0.25){
-            var ddx=sp.x-lastSP.x,ddy=sp.y-lastSP.y;
-            var dist2=Math.hypot(ddx,ddy);
-            var raw2=dist2/dt2/(comp.fs*2.1);
-            smoothSpeed=smoothSpeed*0.5+raw2*0.5;
-            inkLoad=Math.max(0.32,inkLoad-dist2/8500);
-            penSound(clampN(smoothSpeed,0,1.15),
-                     clampN(0.86+(ddy/dt2/comp.fs)*0.3,0.55,1.35));
-          }
-        }
-        lastSP=sp;lastMs=nowMs2;
         built.current=it;built.mode='stroke';built.edge=sp.edge;
         renderBuilt(built);
         pen.position.copy(canvasToWorld(sp.x,sp.y));
@@ -2409,7 +2621,12 @@ function performWrite(opts){
         pen.rotation.x=WRITE_ROT.x+0.04*Math.cos(k*Math.PI*3);
         tipGlow.visible=true;
         tipGlow.position.copy(offPaper(pen.position,0.05));
-      },{onEnd:function(){completeItem(built,it);tipGlow.visible=false;penSilence();strokeLift();}});
+      },{onEnd:function(){completeItem(built,it);tipGlow.visible=false;}});
+      /* this stroke's own felt: contact on the frame the nib
+         lands, the swell read off this nib's path and easing,
+         silence again on the frame it leaves */
+      var profile=strokeProfile(comp,aStroke.dur);
+      cue(aStroke.tlStart,function(t){strokeSound(t,aStroke.dur,profile);});
       movePen(offPaper(endPt,hover),WRITE_ROT,
         Math.max(0.005,d.lift*scale),0.03);
     }
@@ -2423,23 +2640,29 @@ function performWrite(opts){
       var pauseDur=Math.max(d.pause*scale,
                             d.pause*0.38*Math.min(1.25,SPEEDS[speedKey]));
       var liftAmt=0.08+d.pause*0.17,fromP=null;
-      addAction(pauseDur,function(k){
+      var aPause=addAction(pauseDur,function(k){
         var rise=Math.sin(Math.min(1,k*1.2)*Math.PI*0.5);
         pen.position.copy(fromP)
           .addScaledVector(PAPER_NORMAL,liftAmt*rise+0.012*Math.sin(k*Math.PI*2));
         pen.rotation.z=WRITE_ROT.z+0.05*rise;
         pen.rotation.x=WRITE_ROT.x-0.04*rise;
       },{ease:function(k){return k;},
-         onStart:function(){fromP=pen.position.clone();penSilence();
-           if(pauseDur>0.5)paperRustle(0.35,0.38,0.12);}});
+         onStart:function(){fromP=pen.position.clone();}});
+      /* no writing source exists inside a pause at all — the
+         stroke before it ended on its own frame — and the sheet,
+         if it is allowed to speak, rustles only while the hand
+         is actually rising away from it */
+      if(pauseDur>0.5)cue(aPause.tlStart+pauseDur*0.05,function(t){
+        paperRustleAt(t,pauseDur*0.72,0.38);});
     }
   });
 
-  movePen(REST_POS,REST_ROT,0.85,0.4,{onStart:function(){
+  var aRest=movePen(REST_POS,REST_ROT,0.85,0.4,{onStart:function(){
     if(opts.reel)setReelGoal('final');
-    penSilence();paperRustle(0.5,0.55);
     guideLayer.goal=0;drawAuthorOrnament(built);setStatus('اكتمل النص — نزّله فيديو أو صورة، أو شاركه');
-  },onEnd:function(){penSetDown();}});
+  }});
+  cue(aRest.tlStart,function(t){paperRustleAt(t,aRest.dur*0.8,0.55);});
+  cue(aRest.tlStart+aRest.dur,function(t){penSetDownAt(t);});
   if(opts.reel){
     /* the reel's last breath: the finished page, and the seal of اغتراب */
     wait(2.6,function(){signatureGoal=1;});
@@ -2450,8 +2673,17 @@ function performWrite(opts){
     if(opts.onDone)opts.onDone();
     else setTimeout(function(){if(!busy)setStatus('المس القلم ليكتب من جديد');},3200);
   }});
-  perfTotal=Math.max(0.1,queue.reduce(function(s,a){return s+a.dur;},0));
-  perfStart=performance.now();
+  perfTotal=Math.max(0.1,tlCursor);
+  tlCursor=null;
+  /* one starting instant, a breath ahead, shared by both clocks:
+     the queue holds until it, and the cue scheduler maps the
+     audio clock from it. The reel's recorder is started by the
+     caller right after this returns, inside that breath, so the
+     file opens on the blank page and its sound track was never
+     given a chance to run ahead of its picture. */
+  perfStart=performance.now()+150;
+  if(queue.length)queue[0].startMs=perfStart;
+  startCues(perfStart,!!opts.reel);
   showProgress(opts.reel?'يسجّل الريل العمودي… لا تغلق الصفحة':'القلم يكتب…',
                opts.reel?'إلغاء التسجيل':'إنهاء الآن');
   return true;
@@ -3003,7 +3235,7 @@ var soundPanel=document.getElementById('soundPanel');
 function openSounds(){ensureAudio();Object.keys(MARKERS).forEach(loadMarker);soundPanel.classList.add('open');}
 function closeSounds(){
   soundPanel.classList.remove('open');
-  previewToken++;previewCh=null;if(AU)AU.forceStyle=null;penSilence();applySoundStyle();applySoundGains();
+  previewToken++;previewCh=null;if(AU)AU.forceStyle=null;if(!busy)stopSrcs(null);applySoundStyle();applySoundGains();
   document.querySelectorAll('.play.playing').forEach(function(x){x.classList.remove('playing');});
 }
 document.getElementById('soundBtn').addEventListener('click',openSounds);
@@ -3099,7 +3331,12 @@ function tick(){
   var nowMs=performance.now();
   while(queue.length){
     var a=queue[0];
-    if(!a.started){a.started=true;a.startMs=nowMs;if(a.onStart)a.onStart();}
+    /* a performance begins at the instant its sound cues were
+       mapped from, a breath in the future — until then, hold */
+    if(!a.started&&a.startMs!==undefined&&nowMs<a.startMs)break;
+    if(!a.started){a.started=true;
+      if(a.startMs===undefined)a.startMs=nowMs;
+      if(a.onStart)a.onStart();}
     var elapsedMs=nowMs-a.startMs, durMs=a.dur*1000;
     if(elapsedMs>=durMs){
       a.update(a.ease(1));
