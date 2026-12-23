@@ -13,7 +13,7 @@
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v23';
+var CACHE = 'ightirab-v25';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
@@ -217,6 +217,16 @@ function rangeFetch(event, request, url, fullKey) {
   });
 }
 
+function navKey(url) {
+  var p = url.pathname.replace(/index\.html$/, '');
+  return new Request(url.origin + p);
+}
+function bodySig(text) {
+  var h = 5381;
+  for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return text.length + ':' + (h >>> 0);
+}
+
 function cachePut(request, response) {
   return caches.open(CACHE).then(function (cache) {
     return cache.put(request, response);
@@ -302,7 +312,7 @@ function mediaFetch(event, request, url) {
    and '/index.html' share one entry. */
 function staleWhileRevalidate(event, request, url) {
   var isNav = request.mode === 'navigate';
-  var key = isNav ? new Request(url.origin + url.pathname) : request;
+  var key = isNav ? navKey(url) : request;
   return caches.open(CACHE).then(function (cache) {
     return cache.match(key, { ignoreSearch: isNav }).then(function (cached) {
       if (cached && cacheAgeMs(cached) < JSON_REVALIDATE_AFTER) return markCached(cached);
@@ -313,16 +323,27 @@ function staleWhileRevalidate(event, request, url) {
         }
         if (resp && resp.status === 200) {
           var newTag = resp.headers.get('etag') || resp.headers.get('last-modified') || '';
-          return cache.put(key, resp.clone()).then(function () {
-            if (cached && newTag && oldTag && newTag !== oldTag && (/\.json$/i.test(url.pathname) || isNav)) {
+          var maybeChanged = cached && newTag && oldTag && newTag !== oldTag &&
+            (/\.json$/i.test(url.pathname) || isNav);
+          if (!maybeChanged) {
+            return cache.put(key, resp.clone()).then(function () { return resp; });
+          }
+          /* ETag/Last-Modified can differ for identical bytes (the '/'
+             and '/index.html' variants, CDN edges): compare the actual
+             body before announcing an update, so the page is not told
+             "new update" on every entry. */
+          return Promise.all([cached.clone().text(), resp.clone().text()]).then(function (bodies) {
+            var oldSig = bodySig(bodies[0]), newSig = bodySig(bodies[1]);
+            return cache.put(key, resp.clone()).then(function () {
+              if (oldSig === newSig) return resp;
               return self.clients.matchAll({ type: 'window' }).then(function (cs) {
                 cs.forEach(function (c) {
-                  c.postMessage({ type: 'ightirab-updated', path: isNav ? 'index.html' : url.pathname.split('/').pop() });
+                  c.postMessage({ type: 'ightirab-updated', sig: newSig,
+                    path: isNav ? 'index.html' : url.pathname.split('/').pop() });
                 });
               }).then(function () { return resp; });
-            }
-            return resp;
-          });
+            });
+          }).catch(function () { return resp; });
         }
         return resp;
       });
@@ -421,7 +442,7 @@ self.addEventListener('fetch', function (event) {
           if (resp && resp.status === 200) {
             var copy = resp.clone();
             event.waitUntil(caches.open(CACHE).then(function (cache) {
-              return cache.put(new Request(url.origin + url.pathname), copy);
+              return cache.put(navKey(url), copy);
             }).catch(function () {}));
           }
           return resp;
