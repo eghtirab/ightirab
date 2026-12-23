@@ -1685,10 +1685,22 @@
       .zad-misbaha-center .of{ display:block; font-size:.85rem; color:rgba(241,201,164,.8); font-family:var(--font-ui); font-weight:700; }
       @media (max-width:420px){ .zad-misbaha-wrap canvas{ height:500px; } .zad-misbaha-center .num{ font-size:2.5rem; } }
       .zad-tasbeeh{ text-align:center; padding:1rem 0; }
-      .zad-qalbi-wrap{ position:relative; margin:.2rem auto 0; width:min(460px,100%); height:calc(100dvh - 235px); min-height:540px; border-radius:28px; overflow:hidden;
-        background:#160a12; border:1px solid rgba(255,203,105,.65); box-shadow:inset 0 1px 0 rgba(241,201,164,.28), 0 18px 44px rgba(0,0,0,.45); }
-      .zad-qalbi-wrap iframe{ display:block; width:100%; height:100%; border:0; background:#160a12; }
-      @media (max-width:420px){ .zad-tas-mode button{ padding:.55rem .8rem; font-size:.92rem; } .zad-qalbi-wrap{ min-height:500px; } }
+      .zad-qalbi-launch{ margin:1.2rem auto 0; width:min(460px,100%); padding:1.6rem 1rem; border-radius:28px; text-align:center;
+        background:radial-gradient(ellipse at 50% 30%, #2a1a24, #160a12 75%); border:1px solid rgba(255,203,105,.65);
+        box-shadow:inset 0 1px 0 rgba(241,201,164,.28), 0 18px 44px rgba(0,0,0,.45); }
+      .zad-qalbi-launch .t{ display:block; font-family:var(--font-art,serif); font-size:1.9rem; line-height:2; color:#F1C9A4; }
+      .zad-qalbi-launch p{ margin:.2rem 0 1rem; color:rgba(241,201,164,.85); font-size:.95rem; }
+      .zad-qalbi-open{ font-family:var(--font-ui); font-weight:800; font-size:1rem; color:#241118; cursor:pointer;
+        background:linear-gradient(115deg,#f7dda3,#c9974d); border:1px solid rgba(255,203,105,.8); border-radius:999px; padding:.65rem 1.6rem; }
+      /* طهّر قلبك opens as its own full-screen page, not a box inside Zad */
+      .zad-qalbi-full{ position:fixed; inset:0; z-index:960; background:#031314; }
+      .zad-qalbi-full iframe{ display:block; width:100%; height:100dvh; border:0; background:#031314; }
+      .zad-qalbi-back{ position:absolute; z-index:2; top:calc(env(safe-area-inset-top,0px) + 10px); inset-inline-start:12px;
+        font-family:var(--font-ui); font-weight:700; font-size:.85rem; color:#ffeac1; cursor:pointer;
+        background:rgba(10,39,40,.72); border:1px solid rgba(196,162,91,.55); border-radius:999px; padding:.4rem .95rem;
+        backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+      html.qalbi-full-open, html.qalbi-full-open body{ overflow:hidden; }
+      @media (max-width:420px){ .zad-tas-mode button{ padding:.55rem .8rem; font-size:.92rem; } }
       .zad-bead{ width:210px; height:210px; margin:1.2rem auto; border-radius:50%; cursor:pointer; border:2px solid rgba(241,201,164,.65); color:#F5E7DD;
         background:radial-gradient(circle at 35% 30%, #4A2738, #211620 72%); box-shadow:0 0 0 10px rgba(74,39,56,.45), 0 0 44px rgba(206,151,111,.35), inset 0 2px 14px rgba(241,201,164,.25);
         font-family:var(--font-art,serif); }
@@ -6671,7 +6683,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       var __igZadSig = "", __igZadPrevSig = "", __igZadPublishAt = 0;
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
       /* ================= init ================= */
-      try { var cu = new URL(location.href); if (cu.searchParams.has("v")){ cu.searchParams.delete("v"); history.replaceState(null, "", cu.toString()); } } catch(e){}
+      try { var cu = new URL(location.href); if (cu.searchParams.has("v")){ window.__igFreshLoad = 1; cu.searchParams.delete("v"); history.replaceState(null, "", cu.toString()); } } catch(e){}
       var deepLinkDone = false;
       function openFromHash(){ if (deepLinkDone) return; var m = /^#t=(\d+)$/.exec(location.hash || ""); if (!m){ deepLinkDone = true; return; } var id = parseInt(m[1], 10); if (byId(id)){ deepLinkDone = true; openReader(id); } }
       var __igCachedData = igCacheRead("ightirab_data_cache_v1");
@@ -6722,9 +6734,17 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
             loadZad();
           } else if (d.path === "index.html" || d.path === ""){
             /* A newer page was just cached by the service worker: reload
-               once so code fixes (e.g. reciter audio sources) actually
-               reach this device instead of waiting for a future open. */
+               once so code fixes actually reach this device. The guard is
+               keyed by the new page signature in localStorage, so it fires
+               once per real version ever — not once per app session (the
+               old sessionStorage guard reset on every close, so the toast
+               greeted every entry after any publish). A fresh ?v= load
+               already shows the newest page: record silently, no toast. */
             try {
+              var __sig = d.sig || "";
+              if (__sig && localStorage.getItem("ightirab_index_sig") === __sig) return;
+              if (__sig) localStorage.setItem("ightirab_index_sig", __sig);
+              if (window.__igFreshLoad) return;
               if (sessionStorage.getItem("ightirab_index_reloaded")) return;
               sessionStorage.setItem("ightirab_index_reloaded", "1");
             } catch(e){}
@@ -9095,8 +9115,12 @@ document.addEventListener("click", function(e){
           '<button type="button" data-zad-tasmode="misbaha" class="' + (mis ? "on" : "") + '">مسبحة حقيقية</button>' +
           '<button type="button" data-zad-tasmode="qalbi" class="' + (qal ? "on" : "") + '">طهّر قلبك</button></div>';
         if (qal){
-          /* طهّر قلبك: the heavy 3D page loads only when this option is opened */
-          h += '<div class="zad-qalbi-wrap"><iframe id="zadQalbiFrame" title="طهّر قلبك — مسبحة" loading="lazy"></iframe></div></div>';
+          /* طهّر قلبك: tapping the option opens its own full-screen page;
+             the heavy 3D page loads only on that tap. This panel is what
+             shows behind it / when returning with the mode remembered. */
+          h += '<div class="zad-qalbi-launch"><span class="t">طَهِّرْ قَلْبَكَ</span>' +
+            '<p>مسبحة القلب — تفتح بملء الشاشة</p>' +
+            '<button type="button" class="zad-qalbi-open" data-qalbi-open>افتح طهّر قلبك</button></div></div>';
           return h;
         }
         h += '<div class="zad-chips">';
@@ -10699,7 +10723,13 @@ document.addEventListener("click", function(e){
         var rst = document.getElementById("zadTasReset");
         if (rst) rst.addEventListener("click", function(){ zadTas.count = 0; zadSaveTas(); zadRender(); });
         box.querySelectorAll("[data-zad-tasmode]").forEach(function(el){
-          el.addEventListener("click", function(){ zadTas.mode = el.getAttribute("data-zad-tasmode"); zadSaveTas(); zadRender(); });
+          el.addEventListener("click", function(){
+            zadTas.mode = el.getAttribute("data-zad-tasmode"); zadSaveTas(); zadRender();
+            if (zadTas.mode === "qalbi") zadQalbiOpen();
+          });
+        });
+        box.querySelectorAll("[data-qalbi-open]").forEach(function(el){
+          el.addEventListener("click", function(){ zadQalbiOpen(); });
         });
         var vibBtn = document.getElementById("zadTasVib");
         if (vibBtn) vibBtn.addEventListener("click", function(){
@@ -10709,9 +10739,6 @@ document.addEventListener("click", function(e){
           if (zadTas.vibrate && navigator.vibrate) navigator.vibrate(25);
         });
         if (document.getElementById("zadMisbaha")) zadMisInit();
-        var qf = document.getElementById("zadQalbiFrame");
-        if (qf && !qf.dataset.igLoaded){ qf.dataset.igLoaded = "1";
-          try { qf.contentWindow.location.replace("qalbi.html"); } catch(e){ qf.setAttribute("src", "qalbi.html"); } }
         box.querySelectorAll("[data-zad-edit]").forEach(function(el){ if (el.__zadAdmBound) return; el.__zadAdmBound = true;
           el.addEventListener("click", function(e){ e.stopPropagation(); zadEditor(el.getAttribute("data-zad-edit"), el.getAttribute("data-zad-id")); });
         });
@@ -10732,6 +10759,35 @@ document.addEventListener("click", function(e){
         });
       }
       function zadSaveTas(){ try { localStorage.setItem("ightirab_zad_tasbeeh", JSON.stringify(zadTas)); } catch(e){} }
+      /* طهّر قلبك full-screen page: fixed overlay + iframe filling the
+         viewport, small «رجوع» button. Registered as a history modal
+         (histModal/histCloseModal) so the phone back button returns to
+         the tasbeeh page instead of leaving the app. */
+      function zadQalbiOpen(){
+        var ov = document.getElementById("zadQalbiFull");
+        if (!ov){
+          ov = document.createElement("div");
+          ov.id = "zadQalbiFull"; ov.className = "zad-qalbi-full";
+          ov.innerHTML = '<button type="button" class="zad-qalbi-back" aria-label="رجوع إلى السبحة">↩ رجوع</button>' +
+            '<iframe id="zadQalbiFrame" title="طهّر قلبك — مسبحة بملء الشاشة"></iframe>';
+          document.body.appendChild(ov);
+          ov.querySelector(".zad-qalbi-back").addEventListener("click", function(){ zadQalbiClose(); });
+        }
+        ov.hidden = false;
+        document.documentElement.classList.add("qalbi-full-open");
+        var qf = document.getElementById("zadQalbiFrame");
+        if (qf && !qf.dataset.igLoaded){ qf.dataset.igLoaded = "1";
+          try { qf.contentWindow.location.replace("qalbi.html"); } catch(e){ qf.setAttribute("src", "qalbi.html"); } }
+      }
+      function zadQalbiClose(){
+        var ov = document.getElementById("zadQalbiFull");
+        if (ov) ov.hidden = true;
+        document.documentElement.classList.remove("qalbi-full-open");
+      }
+      function zadQalbiIsOpen(){
+        var ov = document.getElementById("zadQalbiFull");
+        return !!(ov && !ov.hidden);
+      }
 
       /* ================= deep links (روابط مباشرة لكل عنصر) =================
          Every item has its own hash link; cold-opening a link lands on the
@@ -10986,6 +11042,7 @@ document.addEventListener("click", function(e){
       var histSuppress = 0, histLastDesc = null, histPushTimer = null;
       var histInitHash = location.hash || "";
       function histModal(){
+        if (typeof zadQalbiIsOpen === "function" && zadQalbiIsOpen()) return "qalbi";
         if (exploreOpen) return "explore";
         if (document.querySelector("#cardOverlay.on")) return "card";
         if (document.getElementById("zadAyahSheet")) return "ayah";
@@ -11042,7 +11099,8 @@ document.addEventListener("click", function(e){
         try { history.back(); } catch(e){ histSuppress--; }
       }
       function histCloseModal(kind){
-        if (kind === "card") closeCardStudio();
+        if (kind === "qalbi") zadQalbiClose();
+        else if (kind === "card") closeCardStudio();
         else if (kind === "video") closeVideo();
         else if (kind === "ayah"){
           var zs = document.getElementById("zadAyahSheet"); if (zs) zs.remove();
@@ -11236,6 +11294,7 @@ document.addEventListener("click", function(e){
          (coalesced: openReader+showView in one tap = one entry) */
       (function(){ var o = showView; showView = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
       (function(){ var o = zadGo; zadGo = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
+      (function(){ if (typeof zadQalbiOpen === "function"){ var o = zadQalbiOpen; zadQalbiOpen = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; } })();
       (function(){ var o = openReader; openReader = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
       (function(){ var o = openBook; openBook = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
       (function(){ var o = openVideo; openVideo = function(){ var r = o.apply(null, arguments); histSchedule(); return r; }; })();
@@ -11341,7 +11400,7 @@ document.addEventListener("click", function(e){
       })();
 </script>
   
-  <script>if('serviceWorker' in navigator && location.protocol==='https:'){var __hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!__hadController)return;try{if(sessionStorage.getItem('ightirab_index_reloaded'))return;sessionStorage.setItem('ightirab_index_reloaded','1');}catch(e){}location.reload();});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{var k='ightirab_sw_check',last=+localStorage.getItem(k)||0;if(r&&r.update&&Date.now()-last>60000){localStorage.setItem(k,String(Date.now()));r.update();}}catch(e){}}).catch(function(){});});}</script>
+  <script>if('serviceWorker' in navigator && location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{var k='ightirab_sw_check',last=+localStorage.getItem(k)||0;if(r&&r.update&&Date.now()-last>60000){localStorage.setItem(k,String(Date.now()));r.update();}}catch(e){}}).catch(function(){});});}</script>
   <script>/* reduced-motion: pause autoplay hero video */
 (function(){try{var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
 function apply(){document.querySelectorAll('video[autoplay]').forEach(function(v){if(mq.matches){v.removeAttribute('autoplay');v.pause();}});}
