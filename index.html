@@ -1685,6 +1685,10 @@
       .zad-misbaha-center .of{ display:block; font-size:.85rem; color:rgba(241,201,164,.8); font-family:var(--font-ui); font-weight:700; }
       @media (max-width:420px){ .zad-misbaha-wrap canvas{ height:500px; } .zad-misbaha-center .num{ font-size:2.5rem; } }
       .zad-tasbeeh{ text-align:center; padding:1rem 0; }
+      .zad-qalbi-wrap{ position:relative; margin:.2rem auto 0; width:min(460px,100%); height:calc(100dvh - 235px); min-height:540px; border-radius:28px; overflow:hidden;
+        background:#160a12; border:1px solid rgba(255,203,105,.65); box-shadow:inset 0 1px 0 rgba(241,201,164,.28), 0 18px 44px rgba(0,0,0,.45); }
+      .zad-qalbi-wrap iframe{ display:block; width:100%; height:100%; border:0; background:#160a12; }
+      @media (max-width:420px){ .zad-tas-mode button{ padding:.55rem .8rem; font-size:.92rem; } .zad-qalbi-wrap{ min-height:500px; } }
       .zad-bead{ width:210px; height:210px; margin:1.2rem auto; border-radius:50%; cursor:pointer; border:2px solid rgba(241,201,164,.65); color:#F5E7DD;
         background:radial-gradient(circle at 35% 30%, #4A2738, #211620 72%); box-shadow:0 0 0 10px rgba(74,39,56,.45), 0 0 44px rgba(206,151,111,.35), inset 0 2px 14px rgba(241,201,164,.25);
         font-family:var(--font-art,serif); }
@@ -9084,10 +9088,17 @@ document.addEventListener("click", function(e){
       function zadTasbeehHTML(){
         var words = ["سُبْحَانَ الله","الْحَمْدُ لِلَّه","اللهُ أَكْبَر","لَا إِلَهَ إِلَّا الله","أَسْتَغْفِرُ الله","سُبْحَانَ اللهِ وَبِحَمْدِهِ"];
         var mis = zadTas.mode === "misbaha";
+        var qal = zadTas.mode === "qalbi";
         var h = '<button type="button" class="zad-back" data-zad-go="home">↩ زاد القلوب</button><div class="zad-tasbeeh"><h3 class="zad-sec">السُّبحة</h3>';
         h += '<div class="zad-tas-mode" role="tablist" aria-label="نوع السبحة">' +
-          '<button type="button" data-zad-tasmode="classic" class="' + (mis ? "" : "on") + '">◉ السبحة</button>' +
-          '<button type="button" data-zad-tasmode="misbaha" class="' + (mis ? "on" : "") + '">مسبحة حقيقية</button></div>';
+          '<button type="button" data-zad-tasmode="classic" class="' + (!mis && !qal ? "on" : "") + '">◉ السبحة</button>' +
+          '<button type="button" data-zad-tasmode="misbaha" class="' + (mis ? "on" : "") + '">مسبحة حقيقية</button>' +
+          '<button type="button" data-zad-tasmode="qalbi" class="' + (qal ? "on" : "") + '">طهّر قلبك</button></div>';
+        if (qal){
+          /* طهّر قلبك: the heavy 3D page loads only when this option is opened */
+          h += '<div class="zad-qalbi-wrap"><iframe id="zadQalbiFrame" title="طهّر قلبك — مسبحة" loading="lazy"></iframe></div></div>';
+          return h;
+        }
         h += '<div class="zad-chips">';
         words.forEach(function(w){ h += '<button type="button" class="zad-chip' + (zadTas.word===w?" on":"") + '" data-zad-word="' + esc(w) + '">' + esc(w) + '</button>'; });
         h += '</div><div class="zad-chips">';
@@ -10698,6 +10709,9 @@ document.addEventListener("click", function(e){
           if (zadTas.vibrate && navigator.vibrate) navigator.vibrate(25);
         });
         if (document.getElementById("zadMisbaha")) zadMisInit();
+        var qf = document.getElementById("zadQalbiFrame");
+        if (qf && !qf.dataset.igLoaded){ qf.dataset.igLoaded = "1";
+          try { qf.contentWindow.location.replace("qalbi.html"); } catch(e){ qf.setAttribute("src", "qalbi.html"); } }
         box.querySelectorAll("[data-zad-edit]").forEach(function(el){ if (el.__zadAdmBound) return; el.__zadAdmBound = true;
           el.addEventListener("click", function(e){ e.stopPropagation(); zadEditor(el.getAttribute("data-zad-edit"), el.getAttribute("data-zad-id")); });
         });
