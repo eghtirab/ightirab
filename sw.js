@@ -13,7 +13,7 @@
    error falls back to a plain
    network fetch, so the site behaves exactly as without a service worker. */
 
-var CACHE = 'ightirab-v22';
+var CACHE = 'ightirab-v23';
 var BOOK_CACHE = 'ightirab-books-v1';
 var MEDIA_RE = /\.(mp4|mp3|jpe?g|png|webp|js)$/i; /* js = lazy engines (sky.js, story-video.js): fetched only on tap, then cached on-device */
 
