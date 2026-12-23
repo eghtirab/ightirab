@@ -45,11 +45,25 @@ footer{width:min(92vw,455px);margin:5px 0}
 #more{border:none;background:none;color:#d8bc83;padding:2px 15px}
 #list button,#tap,#undo,#more{touch-action:manipulation}
 @media(max-height:760px){main{gap:5px}#stage{width:min(92vw,43dvh)}#list button{padding:4px 1px}}
+
+/* fit-to-viewport + reset (2026-12-23): whole interface visible, no page scroll */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+main{height:100dvh;min-height:0;justify-content:flex-start;gap:clamp(2px,.6dvh,7px);padding:6px 0 8px;overflow:hidden}
+main>*{flex:none}
+#stage{flex:1 1 auto;min-height:0;width:min(100vw,570px);aspect-ratio:auto;container-type:size;display:grid;place-items:center}
+#stage:before,#stage:after{display:none}
+#frame{width:min(99vw,46dvh,490px);height:min(99vw,46dvh,490px);width:min(99cqw,100cqh,490px);height:min(99cqw,100cqh,490px);position:relative}
+#frame:before,#frame:after{content:'';position:absolute;inset:2%;border:1px solid #e1c17b35;border-radius:100%;pointer-events:none}
+#frame:after{inset:10%;border-style:dashed;opacity:.6}
+#reset{touch-action:manipulation;color:#e8cf9a}
+#reset.armed{background:linear-gradient(115deg,#8a4b3a,#6d3527);border-color:#e0a37e;color:#ffe9d6}
+@media(max-height:700px){h1{font-size:27px;line-height:1.45}header button{width:38px;height:38px}#hint{font-size:13px}#say{font-size:21px}strong{font-size:28px}#count{font-size:15px}footer button{padding:6px 11px}#tap{font-size:18px;padding:4px}#list{gap:4px}#list button{padding:2px 1px;font-size:15px;line-height:1.55}#list button:nth-child(n+7){font-size:14px}#more{padding:0 12px;font-size:15px}}
 </style>
 <main><header><button id=sound aria-label="صوت الحبات" aria-pressed=true><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><h1>طَهِّرْ قَلْبَكَ</h1><button id=preview aria-label="معاينة القلب"><svg viewBox="0 0 24 24"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx=12 cy=12 r="3"/></svg></button></header>
-<div id=stage><canvas></canvas></div>
+<div id=stage><div id=frame><canvas></canvas></div></div>
 <div id=hint></div><div id=readout><button id=say></button><div dir=ltr id=count><strong id=num>٠</strong> &nbsp;/&nbsp; <span id=total></span></div></div><div id=bar><div id=fill></div></div>
-<footer><button id=settings>العدد</button><button id=tap>تسبيح</button><button id=undo aria-label="تراجع عن آخر حبّة"><svg viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 1 1 0 10H9M9 5l-5 5 5 5"/></svg></button></footer><nav id=list aria-label="الأذكار"></nav><button id=more>＋ أضف ذِكرًا</button></main>
+<footer><button id=settings>العدد</button><button id=tap>تسبيح</button><button id=reset aria-label="تصفير العدّاد">تصفير</button><button id=undo aria-label="تراجع عن آخر حبّة"><svg viewBox="0 0 24 24"><path d="M4 10h10a5 5 0 1 1 0 10H9M9 5l-5 5 5 5"/></svg></button></footer><nav id=list aria-label="الأذكار"></nav><button id=more>＋ أضف ذِكرًا</button></main>
 <dialog id=dlg><form id=form><h2 id=heading>عدد الحبّات</h2><input id=custom placeholder="اكتب ذِكرك هنا" maxlength=85 hidden><label>عدد الحبّات<input type=number inputmode=numeric min=1 max=9999 required id=goal></label><section><button type=button>١٠</button> <button type=button>٣٣</button> <button type=button>١٠٠</button></section>
 <div><button id=save>حفظ</button><button type=button id=closeDlg>رجوع</button></div><small>يُحفظ تقدّم كلّ ذِكر وعدد بشكل مستقل.</small></form></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -74,7 +88,7 @@ $('hint').textContent=peek?'معاينة القلب  ·  اضغط العين ل�
 $('tap').textContent=peek?'عودة':n==state.target?'جولة جديدة':'تسبيح'
 }
 const beadAudio=(()=>{
- let clips=[],bus,next=0,epoch=0,players=new Set(),fallbacks=new Set()
+ let ac=null,clips=[],bus,epoch=0,players=new Set(),fallbacks=new Set()
  function sample(end){
   const hz=44100, data=new Float32Array(Math.round(hz*(end?.68:.205)))
   for(let i=0;i<data.length;i++){
@@ -91,17 +105,27 @@ const beadAudio=(()=>{
   return {data,url:URL.createObjectURL(new Blob([wav],{type:'audio/wav'}))}
  }
  const sounds=[sample(false),sample(true)]
+ function build(){
+  const Context=window.AudioContext||window.webkitAudioContext
+  if(!Context)return null
+  ac=new Context({latencyHint:'interactive'})
+  bus=ac.createGain();bus.connect(ac.destination)
+  clips=sounds.map(({data})=>{let b=ac.createBuffer(1,data.length,44100);b.getChannelData(0).set(data);return b})
+  ac.onstatechange=()=>{if(ac&&ac.state!=='running'&&ac.state!=='closed'&&state.audio&&!document.hidden)ac.resume().catch(()=>{})}
+  return ac
+ }
+ function rebuild(){
+  const old=ac;ac=null
+  if(old){old.onstatechange=null;try{old.close()}catch{}}
+  for(let p of players){try{p.stop()}catch{}}
+  players.clear()
+  return build()
+ }
  function ready(){
   if(!state.audio||document.hidden)return
   try{
-   if(!ac||ac.state==='closed'){
-    const Context=window.AudioContext||window.webkitAudioContext
-    if(!Context)return
-    ac=new Context({latencyHint:'interactive'});next=0
-    bus=ac.createGain();bus.connect(ac.destination)
-    clips=sounds.map(({data})=>{let b=ac.createBuffer(1,data.length,44100);b.getChannelData(0).set(data);return b})
-   }
-   if(ac.state!=='running')ac.resume().catch(()=>{})
+   if(!ac||ac.state==='closed')build()
+   if(ac&&ac.state!=='running')ac.resume().catch(()=>{})
    return ac
   }catch(e){console.warn(e)}
  }
@@ -110,25 +134,39 @@ const beadAudio=(()=>{
   p.onended=p.onerror=()=>fallbacks.delete(p)
   p.play().catch(()=>{fallbacks.delete(p);$('hint').textContent='تعذّر تشغيل الصوت، اضغط رمز السماعة لتجربته مجددًا'})
  }
+ function fire(i,id){
+  if(id!==epoch||document.hidden||!state.audio)return
+  const ctx=ac
+  if(!ctx||ctx.state!=='running')return backup(i)
+  try{
+   while(players.size>=6){const oldest=players.values().next().value;try{oldest.stop()}catch{}players.delete(oldest)}
+   const p=ctx.createBufferSource();p.buffer=clips[i];p.connect(bus)
+   p.onended=()=>{players.delete(p);p.disconnect()}
+   p.start();players.add(p)
+  }catch(e){backup(i)}
+ }
  function play(end=false){
   if(!state.audio||document.hidden)return
-  const ctx=ready(),i=Number(end),id=epoch
+  const i=Number(end),id=epoch
+  let ctx
+  try{ctx=ready()}catch(e){}
   if(!ctx)return backup(i)
-  function fire(){
-   if(id!==epoch||document.hidden||!state.audio)return
-   if(ctx!==ac||ctx.state!=='running')return backup(i)
-   try{
-    const p=ctx.createBufferSource();p.buffer=clips[i];p.connect(bus)
-    let start=Math.max(ctx.currentTime+.009,next);next=start+.045
-    p.onended=()=>{players.delete(p);p.disconnect()}
-    p.start(start);players.add(p)
-   }catch(e){backup(i)}
-  }
-  if(ctx.state==='running')fire()
-  else Promise.race([ctx.resume(),new Promise(resolve=>setTimeout(resolve,240))]).then(fire,fire)
+  if(ctx.state==='running')return fire(i,id)
+  // Suspended/interrupted (call, notification, background): resume inside
+  // this tap gesture; if it will not wake, rebuild a fresh context in the
+  // same gesture instead of falling back to the weak backup player.
+  let settled=false
+  const wake=()=>{if(settled)return;settled=true
+   if(ac&&ac.state==='running')return fire(i,id)
+   try{ctx=rebuild()}catch(e){}
+   if(ctx&&ctx.state==='running')return fire(i,id)
+   if(ctx)ctx.resume().then(()=>fire(i,id),()=>backup(i))
+   else backup(i)}
+  ctx.resume().then(wake,wake)
+  setTimeout(wake,350)
  }
  function stop(){
-  epoch++;next=0
+  epoch++
   for(let p of players){try{p.stop()}catch{}}
   players.clear();for(let p of fallbacks)p.pause();fallbacks.clear()
  }
@@ -148,6 +186,7 @@ beadAudio.play(n===state.target)
 }}
 $('tap').onclick=()=>{if(!peek&&n==state.target){n=0;update()}else step()}
 $('undo').onclick=()=>step(-1)
+let resetArm=0;$('reset').onclick=()=>{let b=$('reset');if(!resetArm){resetArm=setTimeout(()=>{resetArm=0;b.textContent='تصفير';b.classList.remove('armed')},3000);b.textContent='متأكد؟';b.classList.add('armed');return}clearTimeout(resetArm);resetArm=0;b.textContent='تصفير';b.classList.remove('armed');n=0;peek=false;update();navigator.vibrate?.(18)}
 $('preview').onclick=()=>{peek=!peek;update()}
 $('sound').onclick=()=>{state.audio=!state.audio;update();if(state.audio)beadAudio.play();else beadAudio.stop()}
 function populate(){
@@ -339,13 +378,13 @@ let q=idx*9+j*3;dust[q]=c.x+t*(m.x*.36+.18*sin(idx+j*12));dust[q+1]=c.y+t*(.32+j
 if(changed){attr.needsUpdate=true;sparks.attributes.position.needsUpdate=true}}
 
 let stage=$('stage'),renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),alpha:true,antialias:true})
-function size(){let w=Math.min(stage.clientWidth*devicePixelRatio,1000);renderer.setSize(w,w,false)}
-size();onresize=size;cam.left=cam.bottom=-2.24;cam.right=cam.top=2.24;cam.updateProjectionMatrix()
+function size(){let c=document.querySelector('canvas'),w=Math.min(c.clientWidth*devicePixelRatio,1000);renderer.setSize(w,w,false)}
+size();onresize=size;new ResizeObserver(size).observe($('frame'));cam.left=cam.bottom=-2.24;cam.right=cam.top=2.24;cam.updateProjectionMatrix()
 let drag=null,angle=0,tilt=0,slide=0,shown=n,offset=0
 stage.onpointerdown=e=>{
 if(drag||!e.isPrimary||e.button!==0)return
 stage.setPointerCapture(e.pointerId)
-let r=stage.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+let r=$('frame').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
 drag={x,y,id:e.pointerId,s:e.clientX,t:e.clientY,outer:Math.hypot(x,y)>.36*r.width,dist:0,w:r.width}}
 stage.onpointermove=e=>{
 if(!drag||drag.id!=e.pointerId)return
