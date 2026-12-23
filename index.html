@@ -1694,6 +1694,7 @@
         background:linear-gradient(115deg,#f7dda3,#c9974d); border:1px solid rgba(255,203,105,.8); border-radius:999px; padding:.65rem 1.6rem; }
       /* طهّر قلبك opens as its own full-screen page, not a box inside Zad */
       .zad-qalbi-full{ position:fixed; inset:0; z-index:960; background:#031314; }
+      .zad-qalbi-full[hidden]{ display:none !important; }
       .zad-qalbi-full iframe{ display:block; width:100%; height:100dvh; border:0; background:#031314; }
       .zad-qalbi-back{ position:absolute; z-index:2; top:calc(env(safe-area-inset-top,0px) + 10px); inset-inline-start:12px;
         font-family:var(--font-ui); font-weight:700; font-size:.85rem; color:#ffeac1; cursor:pointer;
@@ -10773,7 +10774,7 @@ document.addEventListener("click", function(e){
           document.body.appendChild(ov);
           ov.querySelector(".zad-qalbi-back").addEventListener("click", function(){ zadQalbiClose(); });
         }
-        ov.hidden = false;
+        ov.hidden = false; ov.style.display = "block";
         document.documentElement.classList.add("qalbi-full-open");
         var qf = document.getElementById("zadQalbiFrame");
         if (qf && !qf.dataset.igLoaded){ qf.dataset.igLoaded = "1";
@@ -10781,7 +10782,7 @@ document.addEventListener("click", function(e){
       }
       function zadQalbiClose(){
         var ov = document.getElementById("zadQalbiFull");
-        if (ov) ov.hidden = true;
+        if (ov){ ov.hidden = true; ov.style.display = "none"; }
         document.documentElement.classList.remove("qalbi-full-open");
       }
       function zadQalbiIsOpen(){
