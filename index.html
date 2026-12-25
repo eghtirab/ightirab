@@ -2265,6 +2265,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           <a href="#" data-nav="favorites">المفضلة</a>
           <button type="button" id="privacyBtn">الخصوصية</button>
           <button type="button" id="adminBtn" style="display:none">دخول المدير</button>
+          <span id="igVisits" style="display:none"></span>
         </div>
         <p class="fsmall">اغتراب © ٢٠٢٦ — تُحفظ النصوص لأصحابها، وتُنسب الكلمات إلى قائليها.</p>
       </footer>
@@ -11440,6 +11441,15 @@ document.addEventListener("click", function(e){
 (function(){try{var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
 function apply(){document.querySelectorAll('video[autoplay]').forEach(function(v){if(mq.matches){v.removeAttribute('autoplay');v.pause();}});}
 apply();if(mq.addEventListener)mq.addEventListener('change',apply);}catch(e){}})();
+</script>
+<script>
+(function(){try{
+var W="https://ask-rafii-proxy.eghtirab.workers.dev/";
+var owner="";try{owner=localStorage.getItem("rafii-owner")||"";}catch(e){}
+var admin=false;try{admin=!!localStorage.getItem("ightirab_gh_token");}catch(e){}
+if(!owner&&!admin){fetch(W+"?visit=1",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({site:"ightirab"})}).catch(function(){});}
+else if(owner){fetch(W+"?stats=1",{headers:{"X-Owner-Token":owner}}).then(function(r){return r.json();}).then(function(d){if(d&&d.ok&&d.ightirab){var el=document.getElementById("igVisits");if(el){el.textContent="زيارات اغتراب: "+d.ightirab.total+" (اليوم "+d.ightirab.today+")";el.style.display="";}}}).catch(function(){});}
+}catch(e){}})();
 </script>
 </body>
 </html>
