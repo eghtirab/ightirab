@@ -7,7 +7,7 @@
     <meta name="description" content="اغتراب — منصّة أدبية عربية: كلامٌ مَنثورٌ وشِعرٌ مَرصوفٌ ومَوعِظةٌ بالِغةٌ ورسالةٌ بَليغة" />
     <meta name="theme-color" content="#041928" />
     <script>window.__ightirabInstallPromptEvent=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__ightirabInstallPromptEvent=e;});window.__igFresh=0;window.__igAdminData=0;try{var __igq=new URLSearchParams(location.search);if(__igq.has("v"))window.__igFresh=Date.now();if(localStorage.getItem("ightirab_gh_token")||location.hash==="#admin")window.__igAdminData=Date.now();}catch(e){}window.igJsonUrl=function(n){return window.__igFresh?n+"?v="+window.__igFresh:n;};window.igDataUrl=function(){return window.__igFresh?"data.json?v="+window.__igFresh:"data.json";};window.__welEarlyGesture=0;["pointerdown","touchstart","click","keydown"].forEach(function(ev){window.addEventListener(ev,function(){if(!window.__welEarlyGesture)window.__welEarlyGesture=Date.now();},{passive:true,capture:true});});</script>
-    <script>try{var __dlh=location.hash||"";window.__dlRoute=/[?&]dl=/.test(location.search)||/^#(t=\d+|door=[a-z]+|feel=.+|library|qalami|favorites|home|books|book=.+|anasheed|nash=.+|videos|video=.+|apps|app=.+|qalam|sky(=\d+)?|zad|zad-cat=.+|zad-item=.+|zad-theme=.+|zad-tasbeeh|zad-quran|page=\d+|surah=\d+|ayah=\d+:\d+)$/.test(__dlh);if(window.__dlRoute){document.documentElement.classList.add("dl-pending");setTimeout(function(){document.documentElement.classList.remove("dl-pending");},9000);}}catch(e){}</script>
+    <script>try{var __dlh=location.hash||"";window.__dlRoute=/[?&]dl=/.test(location.search)||/^#(t=\d+|door=[a-z]+|feel=.+|library|qalami|favorites|home|books|book=.+|anasheed|nash=.+|videos|video=.+|apps|app=.+|qalam|rafii|sky(=\d+)?|zad|zad-cat=.+|zad-item=.+|zad-theme=.+|zad-tasbeeh|zad-quran|page=\d+|surah=\d+|ayah=\d+:\d+)$/.test(__dlh);if(window.__dlRoute){document.documentElement.classList.add("dl-pending");setTimeout(function(){document.documentElement.classList.remove("dl-pending");},9000);}}catch(e){}</script>
     <style>html.dl-pending body>*{visibility:hidden!important}html.dl-pending body::after{content:"اغتراب ✦";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#041928;color:#F9BA26;font-family:'Aref Ruqaa',serif;font-size:2rem;z-index:9999}.dl-hit{outline:2px solid #F9BA26!important;outline-offset:3px;transition:outline-color .4s}</style>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="logo.jpg" />
@@ -822,6 +822,17 @@
       @keyframes qalamDip{ 0%,100%{ transform:translateY(0) rotate(-6deg);} 50%{ transform:translateY(7px) rotate(4deg);} }
       .qalam-loading.done{ opacity:0; }
       @media (max-width:820px){ .qalam-frame{ height:calc(100svh - 4.1rem - 3.9rem); } }
+      .rafii-home-btn{ background:linear-gradient(160deg,#0E4D64 0%,#08384C 40%,#5C3A08 82%,#3A2404 100%); color:#FFF7E0; border:1px solid rgba(246,215,137,.85); box-shadow:0 10px 24px rgba(4,20,28,.6), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -10px 18px rgba(0,0,0,.35), 0 0 18px rgba(33,168,151,.25); padding:.55rem 1.15rem; font-size:.95rem; font-weight:700; min-height:0; text-shadow:0 1px 6px rgba(0,0,0,.5); }
+      .rafii-home-btn svg{ width:1.15em; height:1.15em; flex:none; color:#FFE9A8; }
+      .rafii-home-btn:hover{ border-color:#FFE9A8; filter:brightness(1.12) saturate(1.12); }
+      .rafii-home-btn:active{ transform:scale(.98); }
+      #view-rafii{ min-height:100svh; background:radial-gradient(90% 42% at 50% -4%, rgba(33,168,151,.16), transparent 60%), linear-gradient(180deg,#07131F 0%,#040B13 100%); }
+      .rafii-shell{ position:relative; padding-top:4.1rem; }
+      .rafii-frame{ display:block; width:100%; height:calc(100svh - 4.1rem); border:0; background:#07131F; }
+      .rafii-loading{ position:absolute; inset:4.1rem 0 0; display:flex; flex-direction:column; gap:.6rem; align-items:center; justify-content:center; color:#E8DCC0; font-family:var(--font-lit); font-size:1rem; pointer-events:none; transition:opacity .45s ease; }
+      .rafii-loading .rafii-star{ font-size:1.7rem; color:#E9CD8A; animation:qalamDip 1.6s ease-in-out infinite; }
+      .rafii-loading.done{ opacity:0; }
+      @media (max-width:820px){ .rafii-frame{ height:calc(100svh - 4.1rem - 3.9rem); } }
       #view-apps{ background:
         linear-gradient(115deg, transparent 42%, rgba(246,215,137,.16) 42.15%, transparent 42.4%),
         linear-gradient(63deg, transparent 68%, rgba(246,215,137,.10) 68.12%, transparent 68.35%),
@@ -2232,6 +2243,10 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8c-4.6.4-9.4 3.2-12.3 7.4-1.9 2.8-3 6-3.4 9.3l-.2 1.7 1.7-.2c3.3-.4 6.5-1.5 9.3-3.4 4.2-2.9 7-7.7 7.4-12.3l.1-2.6z"/><path d="M4.5 20.5C7 15.8 11.4 11 16.8 7.2"/></svg>
           اكتب بالقلم
         </button>
+        <button type="button" class="btn rafii-home-btn" data-nav="rafii" aria-label="اسأل والرافعي يجيبك">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+          اسأل والرافعي يجيبك
+        </button>
       </div>
 
       <!-- closing -->
@@ -2385,6 +2400,13 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
       <div class="qalam-shell">
         <div class="qalam-loading" id="qalamLoading"><span class="qalam-pen" aria-hidden="true">✒</span><span>جارٍ تجهيز المحبرة والقلم…</span></div>
         <iframe class="qalam-frame" id="qalamFrame" title="اكتب بالقلم" allow="autoplay; clipboard-write; web-share" allowfullscreen></iframe>
+      </div>
+    </main>
+
+    <main class="view" id="view-rafii">
+      <div class="rafii-shell">
+        <div class="rafii-loading" id="rafiiLoading"><span class="rafii-star" aria-hidden="true">✦</span><span>جارٍ فتح مجلس الرافعي…</span></div>
+        <iframe class="rafii-frame" id="rafiiFrame" title="اسأل والرافعي يجيبك" allow="clipboard-write; web-share" allowfullscreen></iframe>
       </div>
     </main>
 
@@ -4431,6 +4453,15 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
            history entry and swallow one phone-back press */
         try { f.contentWindow.location.replace("qalam.html"); } catch(e){ f.setAttribute("src", "qalam.html"); }
       }
+      /* اسأل والرافعي يجيبك: same-origin tab, loads only on first opening */
+      function loadRafii(){
+        var f = $("#rafiiFrame"); if (!f || f.getAttribute("src") || f.dataset.igLoaded) return;
+        f.dataset.igLoaded = "1";
+        f.addEventListener("load", function(){
+          var l = $("#rafiiLoading"); if (l){ l.classList.add("done"); setTimeout(function(){ l.remove(); }, 600); }
+        });
+        try { f.contentWindow.location.replace("../ask-alrafii/"); } catch(e){ f.setAttribute("src", "../ask-alrafii/"); }
+      }
       function showViewCore(v, restoreY){
         if (v==="search"){ showViewCore("home"); setTimeout(function(){ var s=$("#searchSec"); if(s) s.scrollIntoView({behavior:"smooth"}); var inp=$("#homeSearchInput"); if(inp) inp.focus({preventScroll:true}); }, 60); return; }
         if (v==="qalami"){ state.door="all"; state.topic="all"; state.author="all"; state.ownOnly=true; state.query=""; showViewCore("library"); return; }
@@ -4457,6 +4488,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           if (v==="videos") loadVideos();
           if (v==="apps") loadApps();
           if (v==="qalam") loadQalam();
+          if (v==="rafii") loadRafii();
           if (v==="favorites") renderFavorites();
           if (v==="admin") renderAdmin();
           observeRise();
@@ -4465,6 +4497,7 @@ border:3px solid rgba(235,203,139,.55);border-top-color:transparent;transform:ro
           var im = new Image(); im.src = (v==="zad" ? "images/zad-ultra.webp" : "images/anasheed-ultra.webp"); if (im.decode) im.decode().catch(function(){}); }
         if (v==="apps") loadApps();
         if (v==="qalam") loadQalam();
+          if (v==="rafii") loadRafii();
         if (v==="zad"){ showViewCore.zadImmediate = true; loadZad(); }
         if (restoring){
           /* Back: render + restore scroll in the SAME task, before the browser
@@ -10890,6 +10923,7 @@ document.addEventListener("click", function(e){
         }
         if (h === "#apps"){ showViewCore("apps"); updateBackBtn(); dlDone(); return; }
         if (h === "#qalam"){ showViewCore("qalam"); updateBackBtn(); dlDone(); return; }
+        if (h === "#rafii"){ showViewCore("rafii"); updateBackBtn(); dlDone(); return; }
         if ((m = /^#app=(.+)$/.exec(h))){
           var aname = decodeURIComponent(m[1]);
           showViewCore("apps"); updateBackBtn();
